@@ -11,7 +11,8 @@
     "status": "System status",
     "quizzes": "My quizzes",
     "security": "Security",
-    "general": "General"
+    "general": "General",
+    "play": "Play"
   },
   "lang": {
     "label": "Language",
@@ -83,7 +84,9 @@
     "session_not_found": "Learning session not found.",
     "session_ended": "This learning session has ended.",
     "not_current_question": "This question is no longer active. Refresh the page.",
-    "quiz_empty": "This quiz has no questions yet."
+    "quiz_empty": "This quiz has no questions yet.",
+    "mode_unavailable": "This quiz can't be played in this mode.",
+    "mode_not_found": "No such game mode."
   },
   "health": {
     "title": "System status",

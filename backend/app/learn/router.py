@@ -7,7 +7,7 @@ from app.auth.deps import getCurrentUser
 from app.auth.models import User
 from app.common.storage import Storage, getStorage
 from app.db.session import getDb
-from app.learn import service
+from app.learn import algo, service, settings
 from app.learn.models import LearningSession
 from app.learn.schemas import (
     AnswerIn,
@@ -16,6 +16,7 @@ from app.learn.schemas import (
     PlayOption,
     PlayQuestion,
     SessionOut,
+    SetupIO,
     StartIn,
     Stats,
 )
@@ -30,6 +31,8 @@ def sessionOut(s: LearningSession, quiz: Quiz, stats: Stats) -> SessionOut:
         id=s.id,
         quizId=quiz.id,
         quizTitle=quiz.title,
+        boxes=s.boxes,
+        chance=s.chance,
         startedAt=s.startedAt,
         endedAt=s.endedAt,
         answered=s.answered,
@@ -70,10 +73,9 @@ async def startSession(
     data: StartIn, user: User = Depends(getCurrentUser), db: AsyncSession = Depends(getDb)
 ) -> SessionOut:
     quiz = await service.quizForLearning(db, user, data.quizId, data.token)
-    if not quiz.questions:
-        raise HTTPException(409, "quiz_empty")
+    service.checkPlayable(quiz)
     s = await service.start(db, user, quiz)
-    return sessionOut(s, quiz, await service.quizStats(db, user, quiz))
+    return sessionOut(s, quiz, await service.quizStats(db, user, quiz, s.boxes))
 
 
 @router.get("/learn/sessions/{sessionId}/next")
@@ -89,7 +91,7 @@ async def nextQuestion(
     p = progress.get(q.id) if q else None
     return NextOut(
         question=playOut(q, p.box if p else None, store) if q else None,
-        stats=service.statsOf(quiz, progress),
+        stats=service.statsOf(quiz, progress, s.boxes),
     )
 
 
@@ -119,7 +121,7 @@ async def answer(
         box=box,
         answered=s.answered,
         correctCount=s.correct,
-        stats=await service.quizStats(db, user, quiz),
+        stats=await service.quizStats(db, user, quiz, s.boxes),
     )
 
 
@@ -132,7 +134,7 @@ async def endSession(
     if not quiz:
         raise HTTPException(404, "quiz_not_found")
     await service.end(db, s)
-    return sessionOut(s, quiz, await service.quizStats(db, user, quiz))
+    return sessionOut(s, quiz, await service.quizStats(db, user, quiz, s.boxes))
 
 
 # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -149,6 +151,33 @@ async def progress(
 ) -> Stats:
     quiz = await service.quizForLearning(db, user, quizId, token)
     return await service.quizStats(db, user, quiz)
+
+
+@router.get("/learn/quizzes/{quizId}/settings")
+async def getSettings(
+    quizId: uuid.UUID,
+    token: str | None = None,
+    user: User = Depends(getCurrentUser),
+    db: AsyncSession = Depends(getDb),
+) -> SetupIO:
+    quiz = await service.quizForLearning(db, user, quizId, token)
+    setup = await settings.getSetup(db, user, quiz)
+    return SetupIO(boxes=setup.boxes, chance=setup.chance)
+
+
+# zapis ustawien przed nauka (mniej pudelek = pytania z wyzszych trafiaja do ostatniego)
+@router.put("/learn/quizzes/{quizId}/settings")
+async def saveSettings(
+    quizId: uuid.UUID,
+    data: SetupIO,
+    token: str | None = None,
+    user: User = Depends(getCurrentUser),
+    db: AsyncSession = Depends(getDb),
+) -> SetupIO:
+    quiz = await service.quizForLearning(db, user, quizId, token)
+    setup = algo.Setup(data.boxes, round(data.chance, 2))
+    await settings.saveSetup(db, user, quiz, setup)
+    return SetupIO(boxes=setup.boxes, chance=setup.chance)
 
 
 @router.delete("/learn/quizzes/{quizId}/progress", status_code=204)

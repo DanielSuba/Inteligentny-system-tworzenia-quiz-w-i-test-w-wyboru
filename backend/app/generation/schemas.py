@@ -98,6 +98,7 @@ class JobOut(BaseModel):
     calls: int
     tokensIn: int
     tokensOut: int
+    tokensEstimated: bool = False
     costUsd: float | None
     durationMs: int
     retries: int

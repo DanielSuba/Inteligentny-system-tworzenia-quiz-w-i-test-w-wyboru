@@ -1,6 +1,8 @@
 from app.auth.models import User
 from app.common.storage import Storage
 from app.media.service import toOut as mediaOut
+from app.modes.base import QuizFacts
+from app.modes.registry import factsOf, statusOf
 from app.quizzes.models import Question, Quiz
 from app.quizzes.schemas import OptionOut, QuestionOut, QuizDetail, QuizOut
 
@@ -29,7 +31,7 @@ def questionOut(q: Question, store: Storage) -> QuestionOut:
     )
 
 
-def quizOut(quiz: Quiz, user: User | None, author: str, count: int, store: Storage) -> QuizOut:
+def quizOut(quiz: Quiz, user: User | None, author: str, facts: QuizFacts, store: Storage) -> QuizOut:
     owner = user is not None and user.id == quiz.ownerId
     return QuizOut(
         id=quiz.id,
@@ -42,12 +44,13 @@ def quizOut(quiz: Quiz, user: User | None, author: str, count: int, store: Stora
         cover=mediaOut(quiz.cover, store) if quiz.cover else None,
         isOwner=owner,
         authorName=author,
-        questionCount=count,
+        questionCount=facts.count,
+        modes=statusOf(facts, quiz.disabledModes or []),
         createdAt=quiz.createdAt,
         updatedAt=quiz.updatedAt,
     )
 
 
 def quizDetail(quiz: Quiz, user: User | None, author: str, store: Storage) -> QuizDetail:
-    base = quizOut(quiz, user, author, len(quiz.questions), store)
+    base = quizOut(quiz, user, author, factsOf(quiz.questions), store)
     return QuizDetail(**base.model_dump(), questions=[questionOut(q, store) for q in quiz.questions])

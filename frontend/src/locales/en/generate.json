@@ -37,13 +37,12 @@
     "cost": "cost about {{c}} USD",
     "costUnknown": "cost unknown (no prices in the model registry)",
     "free": "free (local model)",
-    "start": "Generate questions",
-    "needSource": "Pick a material or enter a topic."
+    "start": "Generate questions"
   },
   "review": {
     "title": "Question review",
     "queued": "Queued…",
-    "running": "Generating… {{p}}%",
+    "running": "Question {{n}} of {{total}} ready · {{p}}%",
     "interrupted": "Generation was interrupted (server restart or worker crash). Start it again.",
     "error": "Generation failed: {{e}}",
     "partial": "Some model calls failed: {{e}}",
@@ -78,6 +77,15 @@
       "analyze": "analyze",
       "evaluate": "evaluate",
       "create": "create"
-    }
+    },
+    "reading": "The model is reading the material…",
+    "thinking": "The model is starting to write…",
+    "estimated": " (estimated tokens)"
+  },
+  "missing": {
+    "docs": "Select at least one material or upload a new one.",
+    "topic": "Enter a topic.",
+    "model": "Choose a model.",
+    "summary": "Fill in the marked fields."
   }
 }

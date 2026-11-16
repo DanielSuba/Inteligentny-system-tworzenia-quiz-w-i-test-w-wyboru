@@ -19,10 +19,18 @@ class Stats(BaseModel):
     masteredPct: int
 
 
+# ustawienia nauki: liczba pudelek i szansa powrotu pytania z wyzszego pudelka
+class SetupIO(BaseModel):
+    boxes: int = Field(default=5, ge=2, le=10)
+    chance: float = Field(default=0.5, ge=0.1, le=0.9)
+
+
 class SessionOut(BaseModel):
     id: uuid.UUID
     quizId: uuid.UUID
     quizTitle: str
+    boxes: int
+    chance: float
     startedAt: datetime
     endedAt: datetime | None
     answered: int

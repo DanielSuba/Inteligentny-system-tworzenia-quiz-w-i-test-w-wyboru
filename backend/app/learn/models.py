@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import ARRAY, Boolean, DateTime, ForeignKey, Integer, SmallInteger, Uuid, func
+from sqlalchemy import ARRAY, Boolean, DateTime, Float, ForeignKey, Integer, SmallInteger, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -45,3 +45,20 @@ class LearningSession(Base):
     currentId: Mapped[uuid.UUID | None] = mapped_column("current_question_id", Uuid)
     # ostatnio pokazane pytania (bez powtorek w krotkim oknie)
     recent: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(Uuid), default=list)
+    # kopia ustawien z chwili startu (do badan)
+    boxes: Mapped[int] = mapped_column(SmallInteger, default=5, server_default="5")
+    chance: Mapped[float] = mapped_column(Float, default=0.5, server_default="0.5")
+
+
+# ustawienia nauki ucznia w danym quizie (podpowiadane przy kolejnej nauce)
+class LearnSettings(Base):
+    __tablename__ = "learn_settings"
+
+    userId: Mapped[uuid.UUID] = mapped_column(
+        "user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    quizId: Mapped[uuid.UUID] = mapped_column(
+        "quiz_id", ForeignKey("quizzes.id", ondelete="CASCADE"), primary_key=True
+    )
+    boxes: Mapped[int] = mapped_column(SmallInteger, default=5)
+    chance: Mapped[float] = mapped_column(Float, default=0.5)  # szansa powrotu z wyzszego pudelka

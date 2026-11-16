@@ -6,6 +6,7 @@ import { getQuiz, type QuizDetail } from "@/api/quizzes";
 import { getModels, type Model } from "@/api/security";
 import { GenSettings } from "@/components/generation/GenSettings";
 import { MaterialsPicker } from "@/components/generation/MaterialsPicker";
+import { missingFields, showField } from "@/components/generation/validate";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
@@ -25,6 +26,7 @@ export function GeneratePage() {
   const [est, setEst] = useState<Est | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [checked, setChecked] = useState(false); // po pierwszej probie startu pokazujemy braki
   const [form, setForm] = useState<JobIn>({
     quizId: id,
     provider: "",
@@ -57,9 +59,9 @@ export function GeneratePage() {
       .catch((e) => setError(errorText(e)));
   }, [id]);
 
-  const ready =
-    !!form.model &&
-    (form.mode === "material" ? form.documentIds.length > 0 : form.topic.trim() !== "");
+  const missing = missingFields(form);
+  const ready = missing.length === 0;
+  const bad = (f: (typeof missing)[number]) => checked && missing.includes(f);
 
   // szacunek tokenow i kosztu odswiezany po zmianie ustawien
   useEffect(() => {
@@ -75,6 +77,12 @@ export function GeneratePage() {
   const patch = (p: Partial<JobIn>) => setForm((f) => ({ ...f, ...p }));
 
   async function start() {
+    // brakujace pola: czerwona ramka, opis i przewiniecie do pierwszego
+    if (!ready) {
+      setChecked(true);
+      showField(missing[0]);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -128,6 +136,7 @@ export function GeneratePage() {
               selected={form.documentIds}
               onSelect={(documentIds) => patch({ documentIds })}
               onDocs={setDocs}
+              error={bad("docs") ? t("missing.docs") : undefined}
             />
             <Field
               label={t("source.focus")}
@@ -139,6 +148,8 @@ export function GeneratePage() {
           </>
         ) : (
           <Field
+            id="gen-topic"
+            error={bad("topic") ? t("missing.topic") : undefined}
             label={t("source.topicLabel")}
             value={form.topic}
             maxLength={300}
@@ -150,7 +161,12 @@ export function GeneratePage() {
 
       <section className="flex flex-col gap-4 border-t border-line pt-5">
         <h2 className="pixel uppercase text-mut">{t("settings.title")}</h2>
-        <GenSettings form={form} models={models} onChange={patch} />
+        <GenSettings
+          form={form}
+          models={models}
+          onChange={patch}
+          modelError={bad("model") ? t("missing.model") : undefined}
+        />
       </section>
 
       <section className="flex flex-col gap-3 border-t border-line pt-5">
@@ -164,9 +180,9 @@ export function GeneratePage() {
                 : t("settings.costUnknown")}
           </p>
         )}
-        {!ready && <p className="text-sm text-mut">{t("settings.needSource")}</p>}
+        {checked && !ready && <Notice kind="error">{t("missing.summary")}</Notice>}
         {error && <Notice kind="error">{error}</Notice>}
-        <Button className="self-start" onClick={start} busy={busy} disabled={!ready}>
+        <Button className="self-start" onClick={start} busy={busy}>
           {t("settings.start")}
         </Button>
       </section>

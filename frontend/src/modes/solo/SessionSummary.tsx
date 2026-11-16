@@ -23,7 +23,12 @@ export function SessionSummary({ s, onAgain, back, token }: Props) {
     if (!window.confirm(t("resetConfirm"))) return;
     try {
       await resetLearning(s.quizId, token);
-      setStats({ ...stats, boxes: [stats.total, 0, 0, 0, 0, 0], mastered: 0, masteredPct: 0 });
+      setStats({
+        ...stats,
+        boxes: stats.boxes.map((_, b) => (b === 0 ? stats.total : 0)),
+        mastered: 0,
+        masteredPct: 0,
+      });
       setMsg(t("resetDone"));
     } catch (e) {
       setMsg(errorText(e));

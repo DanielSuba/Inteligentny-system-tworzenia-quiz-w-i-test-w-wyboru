@@ -116,9 +116,9 @@ export function QuizzesPage() {
               <Link to={`/quizzes/${quiz.id}/preview`} className="text-mut hover:text-fg">
                 {t("list.preview")}
               </Link>
-              {quiz.questionCount > 0 && (
-                <Link to={`/learn/${quiz.id}`} className="text-mut hover:text-fg">
-                  {t("learn:start")}
+              {quiz.modes.some((m) => m.available && m.ready) && (
+                <Link to={`/play?quiz=${quiz.id}`} className="text-mut hover:text-fg">
+                  {t("play:short")}
                 </Link>
               )}
             </span>

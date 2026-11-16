@@ -11,7 +11,8 @@
     "status": "Stan systemu",
     "quizzes": "Moje quizy",
     "security": "Bezpieczeństwo",
-    "general": "Ogólne"
+    "general": "Ogólne",
+    "play": "Graj"
   },
   "lang": {
     "label": "Język",
@@ -83,7 +84,9 @@
     "session_not_found": "Nie znaleziono sesji nauki.",
     "session_ended": "Ta sesja nauki już się zakończyła.",
     "not_current_question": "To pytanie nie jest teraz aktywne. Odśwież stronę.",
-    "quiz_empty": "Ten quiz nie ma jeszcze pytań."
+    "quiz_empty": "Ten quiz nie ma jeszcze pytań.",
+    "mode_unavailable": "Tym quizem nie można grać w ten tryb.",
+    "mode_not_found": "Nie ma takiego trybu gry."
   },
   "health": {
     "title": "Stan systemu",

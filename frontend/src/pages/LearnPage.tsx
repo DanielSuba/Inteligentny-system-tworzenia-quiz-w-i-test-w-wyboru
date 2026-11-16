@@ -156,7 +156,7 @@ export function LearnPage() {
           />
           {feedback && (
             <>
-              <LearnFeedback q={q} f={feedback} />
+              <LearnFeedback q={q} f={feedback} boxes={session.boxes} />
               <Button className="self-start" onClick={next} busy={busy} autoFocus>
                 {t("next")}
               </Button>

@@ -26,6 +26,10 @@ class Quiz(Base):
         "cover_media_id", ForeignKey("media.id", ondelete="SET NULL")
     )
     tags: Mapped[list[str]] = mapped_column(ARRAY(String(30)), default=list, server_default="{}")
+    # tryby gry wylaczone przez autora (zgodnosc liczy app/modes; autor moze ja tylko zawezic)
+    disabledModes: Mapped[list[str]] = mapped_column(
+        "disabled_modes", ARRAY(String(20)), default=list, server_default="{}"
+    )
     originQuizId: Mapped[uuid.UUID | None] = mapped_column(
         "origin_quiz_id", ForeignKey("quizzes.id", ondelete="SET NULL")
     )

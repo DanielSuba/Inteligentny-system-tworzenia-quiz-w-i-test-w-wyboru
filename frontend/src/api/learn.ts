@@ -9,6 +9,8 @@ export type LearnSession = {
   id: string;
   quizId: string;
   quizTitle: string;
+  boxes: number;
+  chance: number;
   startedAt: string;
   endedAt: string | null;
   answered: number;
@@ -60,3 +62,15 @@ export const learnProgress = (quizId: string, token?: string | null) =>
 
 export const resetLearning = (quizId: string, token?: string | null) =>
   api<void>(`/learn/quizzes/${quizId}/progress${tokenQuery(token)}`, { method: "DELETE" });
+
+// ustawienia nauki ucznia w quizie: liczba pudelek (2-10) i szansa powrotu (0,1-0,9)
+export type LearnSetup = { boxes: number; chance: number };
+
+export const getLearnSetup = (quizId: string, token?: string | null) =>
+  api<LearnSetup>(`/learn/quizzes/${quizId}/settings${tokenQuery(token)}`);
+
+export const saveLearnSetup = (quizId: string, setup: LearnSetup, token?: string | null) =>
+  api<LearnSetup>(`/learn/quizzes/${quizId}/settings${tokenQuery(token)}`, {
+    method: "PUT",
+    json: setup,
+  });

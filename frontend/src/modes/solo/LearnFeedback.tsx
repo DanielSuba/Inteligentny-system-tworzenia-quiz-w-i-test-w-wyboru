@@ -4,7 +4,7 @@ import { Notice } from "@/components/ui/Notice";
 import { boxColor } from "@/modes/solo/boxColor";
 
 // informacja zwrotna po odpowiedzi: wynik, poprawna odpowiedz, wyjasnienie, cytat ze zrodla, pudelko
-export function LearnFeedback({ q, f }: { q: PlayQuestion; f: Feedback }) {
+export function LearnFeedback({ q, f, boxes }: { q: PlayQuestion; f: Feedback; boxes: number }) {
   const { t } = useTranslation("learn");
   const answer =
     q.type === "open"
@@ -37,14 +37,14 @@ export function LearnFeedback({ q, f }: { q: PlayQuestion; f: Feedback }) {
       )}
 
       <p className="flex items-center gap-2 text-sm text-mut">
-        <i className="block size-2.5" style={{ background: boxColor[f.box] }} />
+        <i className="block size-2.5" style={{ background: boxColor(f.box, boxes) }} />
         {f.prevBox == null
-          ? t("boxFirst", { box: f.box })
+          ? t("boxFirst", { box: f.box, n: boxes })
           : f.box > f.prevBox
-            ? t("boxUp", { from: f.prevBox, box: f.box })
+            ? t("boxUp", { from: f.prevBox, box: f.box, n: boxes })
             : f.box < f.prevBox
               ? t("boxDown", { box: f.box })
-              : t("boxSame", { box: f.box })}
+              : t("boxSame", { box: f.box, n: boxes })}
       </p>
     </div>
   );

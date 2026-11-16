@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -19,21 +20,27 @@ from app.generation.stale import interruptAll
 from app.generation.tasks import broker
 from app.learn.router import router as learnRouter
 from app.media.router import router as mediaRouter
+from app.modes.router import router as modesRouter
 from app.profile.router import router as meRouter
 from app.quizzes.router import router as quizRouter
 from app.sources.router import router as sourcesRouter
 from app.twofactor.router import router as twofactorRouter
 
 settings = getSettings()
+log = logging.getLogger("apocrypha")
 
 
 # start i stop kolejki zadan razem z API
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # kolejka w pamieci: zadania sprzed restartu juz sie nie wykonaja
+    # brak bazy nie blokuje startu API (strona /status pokaze, co nie dziala)
     if settings.taskBroker == "memory" and settings.appEnv != "test":
-        async with makeSession() as db:
-            await interruptAll(db)
+        try:
+            async with makeSession() as db:
+                await interruptAll(db)
+        except Exception as e:
+            log.warning("nie udalo sie oznaczyc przerwanych zadan: %s", e)
     await broker.startup()
     yield
     await broker.shutdown()
@@ -65,6 +72,7 @@ app.include_router(aiRouter, prefix="/api")
 app.include_router(sourcesRouter, prefix="/api")
 app.include_router(generationRouter, prefix="/api")
 app.include_router(learnRouter, prefix="/api")
+app.include_router(modesRouter, prefix="/api")
 
 # pliki uzytkownikow (avatary)
 app.mount(URL_PREFIX.rstrip("/"), StaticFiles(directory=getStorage().root), name="media")

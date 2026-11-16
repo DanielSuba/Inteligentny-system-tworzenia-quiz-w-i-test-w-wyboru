@@ -1,0 +1,62 @@
+{
+  "title": "Play",
+  "intro": "Pick a mode, then a quiz and settings.",
+  "forQuiz": "Modes for the quiz “{{title}}”",
+  "soon": "soon",
+  "unavailable": "not available for this quiz",
+  "choose": "Choose",
+  "allModes": "All modes",
+  "modes": {
+    "learn": {
+      "name": "Learning",
+      "desc": "Spaced repetition in boxes: questions you don't know come back more often."
+    },
+    "kahoot": {
+      "name": "Kahoot",
+      "desc": "Timed group game, phones as controllers."
+    },
+    "jeopardy": {
+      "name": "Jeopardy",
+      "desc": "A board of categories and points."
+    }
+  },
+  "pick": {
+    "title": "Choose a quiz",
+    "search": "Search by title",
+    "mine": "mine",
+    "by": "by {{name}}",
+    "empty": "No quizzes can be played in this mode.",
+    "hidden": "Hidden quizzes not compatible with this mode or disabled by their author: {{n}}.",
+    "link": "Or paste a share link",
+    "linkGo": "Open",
+    "badLink": "This is not a quiz share link.",
+    "notForMode": "This quiz can't be used in this mode."
+  },
+  "issues": {
+    "min_questions": "needs at least {{need}} questions (has {{have}})",
+    "jeopardy_categories": "needs {{need}} categories with at least 2 questions (has {{have}})"
+  },
+  "quizModes": {
+    "title": "Game modes",
+    "hint": "The app checks which modes this quiz can be played in. You can turn off modes you don't want.",
+    "on": "compatible",
+    "off": "turned off by you",
+    "toggle": "Mode {{name}} on",
+    "saved": "Modes saved."
+  },
+  "learnSetup": {
+    "title": "Learning settings",
+    "boxes": "Number of boxes: {{n}}",
+    "boxesHint": "A correct answer moves the question to the next box, a wrong one sends it back to the first.",
+    "chance": "Chance of return from a higher box: {{p}}%",
+    "chanceHint": "A question from each next box appears with this chance relative to the previous one. Lower = mastered questions come back less often.",
+    "preview": "How often a question from a box appears (relative to box 1):",
+    "mastered": "Mastered: boxes {{from}}–{{n}}.",
+    "masteredOne": "Mastered: box {{n}}.",
+    "clampNote": "Questions in boxes higher than {{n}} will move to box {{n}}.",
+    "start": "Start learning",
+    "progress": "Your progress: mastered {{pct}}%"
+  },
+  "short": "Play",
+  "setupTitle": "Settings"
+}

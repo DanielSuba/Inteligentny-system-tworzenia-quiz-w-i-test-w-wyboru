@@ -43,7 +43,7 @@ async def fakeModel(monkeypatch):
     await broker.startup()
     calls = []
 
-    async def fake(provider, model, key, messages, temperature):
+    async def fake(provider, model, key, messages, temperature, onProgress=None):
         calls.append(messages)
         n = int(messages[1]["content"].split("Write ")[1].split(" ")[0])
         batch = GenBatch(questions=ANSWERS[(len(calls) - 1) % 2][:n])

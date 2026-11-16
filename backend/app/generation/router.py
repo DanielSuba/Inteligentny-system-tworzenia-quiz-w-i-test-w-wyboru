@@ -124,6 +124,7 @@ async def startJob(
         calls=0,
         tokensIn=0,
         tokensOut=0,
+        tokensEstimated=False,
         durationMs=0,
         retries=0,
     )

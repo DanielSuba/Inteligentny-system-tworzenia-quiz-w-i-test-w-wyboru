@@ -80,3 +80,47 @@ def test_simulation_unknown_questions_come_back_more_often():
     assert shown["B"] >= 2 * shown["A"], shown
     # opanowane pytania nadal czasem wracaja (powtorka)
     assert shown["A"] > 0
+
+
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+# @@@@@@@@@@@@@@ Ustawienia @@@@@@@@@@@@@@
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+
+def test_default_setup_keeps_old_weights():
+    assert [algo.baseWeight(b) for b in range(1, 6)] == [16, 8, 4, 2, 1]
+    assert algo.UNSEEN == 24
+
+
+def test_chance_controls_return_of_higher_boxes():
+    fresh = NOW - timedelta(minutes=1)
+    often = algo.Setup(boxes=5, chance=0.9)
+    rare = algo.Setup(boxes=5, chance=0.1)
+
+    def ratio(s):
+        return algo.weight(Card("x", 2, fresh), NOW, s) / algo.weight(Card("x", 1, fresh), NOW, s)
+
+    assert round(ratio(often), 6) == 0.9 and round(ratio(rare), 6) == 0.1
+
+
+def test_box_count_limits_and_mastery():
+    assert algo.nextBox(3, True, boxes=3) == 3
+    assert algo.nextBox(9, True, boxes=10) == 10
+    assert algo.masteredFrom(5) == 4 and algo.masteredFrom(10) == 9
+    assert algo.masteredFrom(3) == 3 and algo.masteredFrom(2) == 2
+
+
+# kryterium etapu 5 przy innych ustawieniach: nieznane pytania nadal wracaja czesciej
+def test_simulation_with_other_setups():
+    for setup in (algo.Setup(3, 0.5), algo.Setup(10, 0.7), algo.Setup(5, 0.2)):
+        rng = random.Random(7)
+        cards = {c: Card(c) for c in [f"A{i}" for i in range(6)] + [f"B{i}" for i in range(6)]}
+        recent, shown, now = [], Counter(), NOW
+        for _ in range(600):
+            c = algo.pick(list(cards.values()), recent, now, rng, setup)
+            c.box = algo.nextBox(c.box, c.id[0] == "A", setup.boxes)
+            c.lastSeen = now
+            recent = algo.remember(recent, c.id)
+            shown[c.id[0]] += 1
+            now += timedelta(seconds=30)
+        assert shown["B"] > 1.5 * shown["A"], (setup, shown)

@@ -37,13 +37,12 @@
     "cost": "koszt ok. {{c}} USD",
     "costUnknown": "koszt nieznany (brak cen w rejestrze modeli)",
     "free": "bez kosztu (model lokalny)",
-    "start": "Generuj pytania",
-    "needSource": "Wybierz materiał albo wpisz temat."
+    "start": "Generuj pytania"
   },
   "review": {
     "title": "Recenzja pytań",
     "queued": "W kolejce…",
-    "running": "Generowanie… {{p}}%",
+    "running": "Pytanie {{n}} z {{total}} gotowe · {{p}}%",
     "interrupted": "Generowanie zostało przerwane (restart serwera albo awaria workera). Uruchom je ponownie.",
     "error": "Generowanie nie powiodło się: {{e}}",
     "partial": "Część wywołań modelu się nie udała: {{e}}",
@@ -78,6 +77,15 @@
       "analyze": "analiza",
       "evaluate": "ocena",
       "create": "tworzenie"
-    }
+    },
+    "reading": "Model czyta materiał…",
+    "thinking": "Model zaczyna pisać…",
+    "estimated": " (tokeny szacunkowe)"
+  },
+  "missing": {
+    "docs": "Zaznacz co najmniej jeden materiał albo wgraj nowy.",
+    "topic": "Wpisz temat pytań.",
+    "model": "Wybierz model.",
+    "summary": "Uzupełnij zaznaczone pola."
   }
 }

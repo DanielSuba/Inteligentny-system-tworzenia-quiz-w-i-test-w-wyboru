@@ -67,6 +67,7 @@ export type Job = {
   calls: number;
   tokensIn: number;
   tokensOut: number;
+  tokensEstimated: boolean;
   costUsd: number | null;
   durationMs: number;
   retries: number;

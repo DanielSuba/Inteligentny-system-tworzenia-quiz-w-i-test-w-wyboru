@@ -8,6 +8,7 @@ from app.auth.deps import getCurrentUser, getOptionalUser
 from app.auth.models import User
 from app.common.storage import Storage, getStorage
 from app.db.session import getDb
+from app.modes.registry import factsFor
 from app.quizzes import service
 from app.quizzes.checking import checkOpen
 from app.quizzes.convert import questionOut, quizDetail, quizOut
@@ -45,7 +46,8 @@ async def listQuizzes(
 ) -> list[QuizOut]:
     rows = await service.listMine(db, user, q, visibility)
     name = await service.authorName(db, user.id)
-    return [quizOut(quiz, user, name, n, store) for quiz, n in rows]
+    facts = await factsFor(db, [quiz.id for quiz, _ in rows])
+    return [quizOut(quiz, user, name, facts[quiz.id], store) for quiz, _ in rows]
 
 
 @router.post("/quizzes", status_code=201)

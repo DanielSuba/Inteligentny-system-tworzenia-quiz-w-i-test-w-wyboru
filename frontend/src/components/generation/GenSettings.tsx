@@ -5,7 +5,12 @@ import type { Model } from "@/api/security";
 import { Field } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
 
-type Props = { form: JobIn; models: Model[]; onChange: (patch: Partial<JobIn>) => void };
+type Props = {
+  form: JobIn;
+  models: Model[];
+  onChange: (patch: Partial<JobIn>) => void;
+  modelError?: string; // brak wybranego modelu
+};
 
 const types: QType[] = ["single", "multi", "true_false", "open"];
 const select =
@@ -15,7 +20,7 @@ const chip = (on: boolean) =>
   cn("border px-3 py-1 text-sm", on ? "border-acc text-acc" : "border-line text-mut hover:text-fg");
 
 // ustawienia generowania: model, strategia, liczba i typy pytan, trudnosc, jezyk, temperatura
-export function GenSettings({ form, models, onChange }: Props) {
+export function GenSettings({ form, models, onChange, modelError }: Props) {
   const { t } = useTranslation(["generate", "quiz"]);
   const modelKey = `${form.provider}::${form.model}`;
 
@@ -30,12 +35,14 @@ export function GenSettings({ form, models, onChange }: Props) {
         {t("settings.model")}
         {models.length ? (
           <select
+            id="gen-model"
+            aria-invalid={!!modelError}
             value={modelKey}
             onChange={(e) => {
               const [provider, model] = e.target.value.split("::");
               onChange({ provider, model });
             }}
-            className={select}
+            className={cn(select, modelError && "border-bad")}
           >
             {models.map((m) => (
               <option key={`${m.provider}::${m.id}`} value={`${m.provider}::${m.id}`}>
@@ -44,8 +51,11 @@ export function GenSettings({ form, models, onChange }: Props) {
             ))}
           </select>
         ) : (
-          <span className="text-bad">{t("settings.noModels")}</span>
+          <span id="gen-model" className="text-bad">
+            {t("settings.noModels")}
+          </span>
         )}
+        {modelError && models.length > 0 && <span className="text-bad">{modelError}</span>}
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">

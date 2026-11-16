@@ -1,0 +1,62 @@
+{
+  "title": "Graj",
+  "intro": "Wybierz tryb, potem quiz i ustawienia.",
+  "forQuiz": "Tryby dla quizu „{{title}}”",
+  "soon": "wkrótce",
+  "unavailable": "niedostępny dla tego quizu",
+  "choose": "Wybierz",
+  "allModes": "Wszystkie tryby",
+  "modes": {
+    "learn": {
+      "name": "Nauka",
+      "desc": "Powtórki w pudełkach: pytania, których nie znasz, wracają częściej."
+    },
+    "kahoot": {
+      "name": "Kahoot",
+      "desc": "Gra na czas dla grupy, telefony jako piloty."
+    },
+    "jeopardy": {
+      "name": "Jeopardy",
+      "desc": "Plansza z kategoriami i punktami."
+    }
+  },
+  "pick": {
+    "title": "Wybierz quiz",
+    "search": "Szukaj po tytule",
+    "mine": "mój",
+    "by": "autor: {{name}}",
+    "empty": "Brak quizów, którymi można zagrać w ten tryb.",
+    "hidden": "Ukryto quizy niezgodne z tym trybem albo wyłączone przez autora: {{n}}.",
+    "link": "Albo wklej link udostępniania",
+    "linkGo": "Otwórz",
+    "badLink": "To nie jest link udostępniania quizu.",
+    "notForMode": "Tego quizu nie da się użyć w tym trybie."
+  },
+  "issues": {
+    "min_questions": "potrzeba co najmniej {{need}} pytań (jest {{have}})",
+    "jeopardy_categories": "potrzeba {{need}} kategorii z co najmniej 2 pytaniami (jest {{have}})"
+  },
+  "quizModes": {
+    "title": "Tryby gry",
+    "hint": "Program sprawdza, w jakie tryby można zagrać tym quizem. Możesz wyłączyć tryby, których nie chcesz.",
+    "on": "zgodny",
+    "off": "wyłączony przez ciebie",
+    "toggle": "Tryb {{name}} włączony",
+    "saved": "Zapisano tryby."
+  },
+  "learnSetup": {
+    "title": "Ustawienia nauki",
+    "boxes": "Liczba pudełek: {{n}}",
+    "boxesHint": "Dobra odpowiedź przesuwa pytanie do następnego pudełka, zła cofa je do pierwszego.",
+    "chance": "Szansa powrotu z wyższego pudełka: {{p}}%",
+    "chanceHint": "Pytanie z każdego kolejnego pudełka pojawia się z taką szansą względem poprzedniego. Mniej = opanowane pytania wracają rzadziej.",
+    "preview": "Jak często pojawia się pytanie z pudełka (względem pudełka 1):",
+    "mastered": "Opanowane: pudełka {{from}}–{{n}}.",
+    "masteredOne": "Opanowane: pudełko {{n}}.",
+    "clampNote": "Pytania z pudełek wyższych niż {{n}} trafią do pudełka {{n}}.",
+    "start": "Zacznij naukę",
+    "progress": "Twój postęp: opanowane {{pct}}%"
+  },
+  "short": "Graj",
+  "setupTitle": "Ustawienia"
+}

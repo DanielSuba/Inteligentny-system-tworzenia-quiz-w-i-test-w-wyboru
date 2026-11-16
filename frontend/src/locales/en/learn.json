@@ -8,10 +8,10 @@
   "correctWas": "Correct answer: {{answer}}",
   "explanation": "Explanation",
   "source": "From the source",
-  "boxFirst": "First answer: box {{box}} of 5.",
-  "boxUp": "Box {{from}} → {{box}} of 5. The question will come back less often.",
+  "boxFirst": "First answer: box {{box}} of {{n}}.",
+  "boxUp": "Box {{from}} → {{box}} of {{n}}. The question will come back less often.",
   "boxDown": "Back to box {{box}}. The question will come back more often.",
-  "boxSame": "Box {{box}} of 5.",
+  "boxSame": "Box {{box}} of {{n}}.",
   "next": "Next question",
   "end": "Finish",
   "back": "Back",
@@ -28,12 +28,8 @@
     "title": "Progress",
     "mastered": "mastered {{pct}}%",
     "aria": "Questions by box: {{boxes}}",
-    "box0": "new",
-    "box1": "box 1",
-    "box2": "box 2",
-    "box3": "box 3",
-    "box4": "box 4",
-    "box5": "box 5"
+    "new": "new",
+    "box": "box {{n}}"
   },
   "summary": {
     "title": "Session finished",

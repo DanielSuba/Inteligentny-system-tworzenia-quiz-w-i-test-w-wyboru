@@ -5,6 +5,8 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from app.media.schemas import MediaOut
+from app.modes.registry import BY_ID
+from app.modes.schemas import ModeStatus
 
 QType = Literal["single", "multi", "true_false", "open"]
 Visibility = Literal["public", "unlisted", "friends", "private"]
@@ -135,6 +137,16 @@ class QuizUpdate(BaseModel):
     visibility: Visibility | None = None
     tags: list[str] | None = Field(default=None, max_length=10)
     coverMediaId: uuid.UUID | None = None
+    disabledModes: list[str] | None = Field(default=None, max_length=20)
+
+    @model_validator(mode="after")
+    def knownModes(self):
+        if self.disabledModes is not None:
+            unknown = [m for m in self.disabledModes if m not in BY_ID]
+            if unknown:
+                raise ValueError("unknown_mode")
+            self.disabledModes = sorted(set(self.disabledModes))
+        return self
 
 
 class QuizOut(BaseModel):
@@ -149,6 +161,7 @@ class QuizOut(BaseModel):
     isOwner: bool
     authorName: str
     questionCount: int
+    modes: list[ModeStatus]
     createdAt: datetime
     updatedAt: datetime
 

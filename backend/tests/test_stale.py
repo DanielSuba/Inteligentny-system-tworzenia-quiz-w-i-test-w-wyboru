@@ -17,7 +17,7 @@ from tests.test_generation import jobBody, q, setup
 async def fakeModel(monkeypatch):
     await broker.startup()
 
-    async def fake(provider, model, key, messages, temperature):
+    async def fake(provider, model, key, messages, temperature, onProgress=None):
         batch = GenBatch(questions=[q("Gdzie zachodzi fotosynteza?")])
         return CallResult(batch=batch, raw=batch.model_dump(), tokensIn=10, tokensOut=10, retries=0)
 

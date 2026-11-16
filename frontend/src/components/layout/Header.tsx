@@ -26,6 +26,10 @@ export function Header() {
 
   const links = user ? (
     <>
+      <NavLink to="/play" className={linkStyle} onClick={() => setOpen(false)}>
+        <PixelIcon name="play" scale={1} />
+        {t("nav.play")}
+      </NavLink>
       <NavLink to="/quizzes" className={linkStyle} onClick={() => setOpen(false)}>
         <PixelIcon name="sq" scale={1} />
         {t("nav.quizzes")}

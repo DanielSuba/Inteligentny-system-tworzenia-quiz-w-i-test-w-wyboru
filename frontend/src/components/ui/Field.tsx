@@ -10,7 +10,8 @@ const box =
 
 // pole formularza z etykieta, podpowiedzia i bledem
 export function Field(props: InputProps | AreaProps) {
-  const id = useId();
+  const autoId = useId();
+  const id = props.id ?? autoId; // podany id wygrywa (np. przewijanie do pola z bledem)
   const { label, error, hint } = props;
   const describe = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
   const look = cn(box, error ? "border-bad" : "border-line");

@@ -107,7 +107,17 @@ async def runJob(jobId: uuid.UUID) -> None:
             known = [(t, None) for t in existing.all()]
             idx, failures, costs = 0, [], []
 
+            total = max(1, sum(size for _, size in steps))
+
             for n, (chunk, size) in enumerate(steps):
+                base = idx
+
+                # postep na biezaco: gotowe pytania z calego zadania (strumien z modelu)
+                async def onProgress(done: int, base=base, size=size) -> None:
+                    job.progress = min(99, round(100 * (base + min(done, size)) / total))
+                    job.heartbeatAt = datetime.now(UTC)
+                    await db.commit()
+
                 req = GenRequest(
                     size, p["types"], p["difficulty"], p["language"], p.get("focus", ""), p.get("topic", "")
                 )
@@ -118,6 +128,7 @@ async def runJob(jobId: uuid.UUID) -> None:
                         key,
                         strategy.messages(req, chunk.text if chunk else None),
                         p["temperature"],
+                        onProgress=onProgress,
                     )
                 except Exception as e:
                     failures.append(redact(str(e))[:300])
@@ -130,12 +141,13 @@ async def runJob(jobId: uuid.UUID) -> None:
                 job.tokensOut += res.tokensOut
                 job.retries += res.retries
                 job.actualProvider = res.actualProvider or job.actualProvider
+                job.tokensEstimated = job.tokensEstimated or res.tokensEstimated
                 if res.cost is not None:
                     costs.append(res.cost)
                 for q in res.raw["questions"]:
                     await store(db, job, idx, q, chunk, known)
                     idx += 1
-                job.progress = round(100 * (n + 1) / len(steps))
+                job.progress = min(99, round(100 * idx / total)) if n + 1 < len(steps) else 99
                 job.heartbeatAt = datetime.now(UTC)
                 await db.commit()
 

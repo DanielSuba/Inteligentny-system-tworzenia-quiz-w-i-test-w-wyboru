@@ -167,3 +167,53 @@ async def test_quiz_made_private_stops_session(client, other, outbox):
     s = await start(other, quiz["id"])
     await client.patch(f"/api/quizzes/{quiz['id']}", json={"visibility": "private"})
     assert (await other.get(f"/api/learn/sessions/{s['id']}/next")).status_code == 404
+
+
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+# @@@@@@@@@@@@@@ Ustawienia @@@@@@@@@@@@@@
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+
+async def test_settings_default_save_and_session_snapshot(client, outbox):
+    await registerAndLogin(client, outbox)
+    quiz = await quizWith(client, OPEN)
+    url = f"/api/learn/quizzes/{quiz['id']}/settings"
+    assert (await client.get(url)).json() == {"boxes": 5, "chance": 0.5}
+    assert (await client.put(url, json={"boxes": 11, "chance": 0.5})).status_code == 422
+    assert (await client.put(url, json={"boxes": 3, "chance": 0.95})).status_code == 422
+    assert (await client.put(url, json={"boxes": 3, "chance": 0.7})).json() == {"boxes": 3, "chance": 0.7}
+
+    s = await start(client, quiz["id"])
+    assert s["boxes"] == 3 and s["chance"] == 0.7 and len(s["stats"]["boxes"]) == 4
+    for expected in (1, 2, 3, 3):
+        q = (await nextQ(client, s["id"]))["question"]
+        out = (
+            await client.post(
+                f"/api/learn/sessions/{s['id']}/answer", json={"questionId": q["id"], "odp": "Warszawa"}
+            )
+        ).json()
+        assert out["box"] == expected
+    # przy 3 pudelkach opanowane = tylko najwyzsze
+    assert out["stats"]["boxes"] == [0, 0, 0, 1] and out["stats"]["masteredPct"] == 100
+
+
+async def test_fewer_boxes_moves_progress_to_last_box(client, outbox):
+    await registerAndLogin(client, outbox)
+    quiz = await quizWith(client, OPEN)
+    s = await start(client, quiz["id"])
+    for _ in range(4):
+        q = (await nextQ(client, s["id"]))["question"]
+        await client.post(
+            f"/api/learn/sessions/{s['id']}/answer", json={"questionId": q["id"], "odp": "Warszawa"}
+        )
+    assert (await client.get(f"/api/learn/quizzes/{quiz['id']}/progress")).json()["boxes"] == [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+    ]
+    await client.put(f"/api/learn/quizzes/{quiz['id']}/settings", json={"boxes": 2, "chance": 0.5})
+    stats = (await client.get(f"/api/learn/quizzes/{quiz['id']}/progress")).json()
+    assert stats["boxes"] == [0, 0, 1] and stats["mastered"] == 1

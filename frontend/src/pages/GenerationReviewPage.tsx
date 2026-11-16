@@ -14,6 +14,7 @@ import { GeneratedCard } from "@/components/generation/GeneratedCard";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { errorText } from "@/lib/errors";
+import { playUrl } from "@/api/modes";
 
 // recenzja pytan z jednego generowania; dopoki model pracuje, strona pyta o postep co 1,5 s
 export function GenerationReviewPage() {
@@ -61,6 +62,7 @@ export function GenerationReviewPage() {
       <p className="pixel text-mut">{t("common:loading")}</p>
     );
 
+  const total = Number(job.params.count) || 0;
   const visible = job.questions.filter((q) => q.status !== "replaced");
   const pending = visible.filter((q) => q.status === "pending");
   const accepted = visible.filter((q) => q.status === "accepted" || q.status === "edited").length;
@@ -83,6 +85,7 @@ export function GenerationReviewPage() {
           s: (job.durationMs / 1000).toFixed(1),
         })}
         {job.costUsd != null && t("review.cost", { c: job.costUsd })}
+        {job.tokensEstimated && t("review.estimated")}
       </p>
 
       {working && (
@@ -90,7 +93,13 @@ export function GenerationReviewPage() {
           <p className="pixel text-acc">
             {job.status === "queued"
               ? t("review.queued")
-              : t("review.running", { p: job.progress })}
+              : job.progress === 0
+                ? t(job.sourceMode === "material" ? "review.reading" : "review.thinking")
+                : t("review.running", {
+                    n: Math.max(1, Math.round((job.progress * total) / 100)),
+                    total,
+                    p: job.progress,
+                  })}
           </p>
           <div className="flex h-2 gap-0.5">
             {Array.from({ length: 20 }, (_, i) => (
@@ -132,7 +141,7 @@ export function GenerationReviewPage() {
             onClick={() =>
               act(async () => {
                 await acceptAll(job.id);
-                navigate(`/learn/${job.quizId}`);
+                navigate(playUrl("learn", job.quizId));
               })
             }
           >
@@ -141,8 +150,8 @@ export function GenerationReviewPage() {
         </div>
       )}
       {job.status === "done" && pending.length === 0 && accepted > 0 && (
-        <Link to={`/learn/${job.quizId}`} className="self-start text-acc hover:underline">
-          {t("learn:start")}
+        <Link to={`/play?quiz=${job.quizId}`} className="self-start text-acc hover:underline">
+          {t("play:short")}
         </Link>
       )}
 

@@ -9,6 +9,8 @@ from app.auth.models import User
 from app.learn import algo
 from app.learn.models import LearningProgress, LearningSession
 from app.learn.schemas import AnswerIn, Stats
+from app.learn.settings import getSetup
+from app.modes.registry import factsOf, isAvailable
 from app.quizzes import service as quizzes
 from app.quizzes.checking import checkOpen
 from app.quizzes.models import Question, Quiz
@@ -26,6 +28,14 @@ async def quizForLearning(db: AsyncSession, user: User, quizId: uuid.UUID, token
             raise HTTPException(404, "quiz_not_found")
         return quiz
     return await quizzes.getForView(db, user, quizId)
+
+
+# nauka tylko z quizem zgodnym z trybem i niewylaczonym przez autora
+def checkPlayable(quiz: Quiz) -> None:
+    if not quiz.questions:
+        raise HTTPException(409, "quiz_empty")
+    if not isAvailable(factsOf(quiz.questions), quiz.disabledModes or [], "learn"):
+        raise HTTPException(409, "mode_unavailable")
 
 
 async def ownSession(db: AsyncSession, user: User, sessionId: uuid.UUID) -> LearningSession:
@@ -53,20 +63,23 @@ async def progressMap(db: AsyncSession, userId: uuid.UUID, quiz: Quiz) -> dict:
     return {p.questionId: p for p in rows.all()}
 
 
-def statsOf(quiz: Quiz, progress: dict) -> Stats:
-    boxes = [0] * (algo.BOXES + 1)
+# rozklad pytan w pudelkach (boxes[0] = niewidziane) i procent opanowania
+def statsOf(quiz: Quiz, progress: dict, nBoxes: int = algo.BOXES) -> Stats:
+    boxes = [0] * (nBoxes + 1)
     for q in quiz.questions:
         p = progress.get(q.id)
-        boxes[p.box if p else 0] += 1
+        boxes[min(p.box, nBoxes) if p else 0] += 1
     total = len(quiz.questions)
-    mastered = sum(boxes[algo.MASTERED_BOX :])
+    mastered = sum(boxes[algo.masteredFrom(nBoxes) :])
     return Stats(
         total=total, boxes=boxes, mastered=mastered, masteredPct=round(100 * mastered / total) if total else 0
     )
 
 
-async def quizStats(db: AsyncSession, user: User, quiz: Quiz) -> Stats:
-    return statsOf(quiz, await progressMap(db, user.id, quiz))
+async def quizStats(db: AsyncSession, user: User, quiz: Quiz, nBoxes: int | None = None) -> Stats:
+    if nBoxes is None:
+        nBoxes = (await getSetup(db, user, quiz)).boxes
+    return statsOf(quiz, await progressMap(db, user.id, quiz), nBoxes)
 
 
 async def resetProgress(db: AsyncSession, user: User, quiz: Quiz) -> None:
@@ -85,8 +98,10 @@ async def resetProgress(db: AsyncSession, user: User, quiz: Quiz) -> None:
 # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 
+# nowa sesja z kopia aktualnych ustawien ucznia
 async def start(db: AsyncSession, user: User, quiz: Quiz) -> LearningSession:
-    s = LearningSession(userId=user.id, quizId=quiz.id, recent=[])
+    setup = await getSetup(db, user, quiz)
+    s = LearningSession(userId=user.id, quizId=quiz.id, recent=[], boxes=setup.boxes, chance=setup.chance)
     db.add(s)
     await db.commit()
     await db.refresh(s)
@@ -104,7 +119,8 @@ async def nextQuestion(db: AsyncSession, s: LearningSession, quiz: Quiz, progres
         else algo.Card(q.id)
         for q in quiz.questions
     ]
-    card = algo.pick(cards, list(s.recent or []), datetime.now(UTC))
+    setup = algo.Setup(s.boxes, s.chance)
+    card = algo.pick(cards, list(s.recent or []), datetime.now(UTC), setup=setup)
     if not card:
         return None
     s.currentId = card.id
@@ -132,7 +148,7 @@ async def answer(db: AsyncSession, user: User, s: LearningSession, q: Question, 
     if not p:
         p = LearningProgress(userId=user.id, questionId=q.id, correctCount=0, wrongCount=0)
         db.add(p)
-    p.box = algo.nextBox(prevBox, ok)
+    p.box = algo.nextBox(min(prevBox, s.boxes) if prevBox else None, ok, s.boxes)
     p.lastSeenAt = datetime.now(UTC)
     p.lastResult = ok
     if ok:

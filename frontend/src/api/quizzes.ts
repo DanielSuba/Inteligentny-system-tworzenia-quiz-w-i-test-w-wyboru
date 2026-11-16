@@ -1,5 +1,6 @@
 import { api } from "@/api/client";
 import type { Media } from "@/api/media";
+import type { ModeStatus } from "@/api/modes";
 
 export type QType = "single" | "multi" | "true_false" | "open";
 export type Visibility = "public" | "unlisted" | "friends" | "private";
@@ -44,6 +45,7 @@ export type Quiz = {
   isOwner: boolean;
   authorName: string;
   questionCount: number;
+  modes: ModeStatus[];
   createdAt: string;
   updatedAt: string;
 };
@@ -56,6 +58,7 @@ export type QuizIn = {
   language?: Lang;
   visibility?: Visibility;
   tags?: string[];
+  disabledModes?: string[];
 };
 
 export function listQuizzes(q = "", visibility = "") {

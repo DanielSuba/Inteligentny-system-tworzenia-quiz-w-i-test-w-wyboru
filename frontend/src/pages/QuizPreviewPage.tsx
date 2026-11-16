@@ -29,12 +29,12 @@ export function QuizPreviewPage() {
         <p className="text-sm text-mut">
           {t("preview.author", { name: quiz.authorName })} · {t("preview.asPlayer")}
         </p>
-        {quiz.questions.length > 0 && (
+        {quiz.modes.some((m) => m.available && m.ready) && (
           <Link
-            to={`/learn/${quiz.id}${token ? `?token=${encodeURIComponent(token)}` : ""}`}
+            to={`/play?quiz=${quiz.id}${token ? `&token=${encodeURIComponent(token)}` : ""}`}
             className="self-start text-sm text-acc hover:underline"
           >
-            {t("learn:start")}
+            {t("play:short")}
           </Link>
         )}
         {quiz.isOwner && (

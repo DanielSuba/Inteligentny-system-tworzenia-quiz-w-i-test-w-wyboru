@@ -8,6 +8,9 @@ import { GenerationReviewPage } from "@/pages/GenerationReviewPage";
 import { HealthPage } from "@/pages/HealthPage";
 import { HomePage } from "@/pages/HomePage";
 import { LearnPage } from "@/pages/LearnPage";
+import { ModeSetupPage } from "@/pages/ModeSetupPage";
+import { PlayPage } from "@/pages/PlayPage";
+import { PlayPickPage } from "@/pages/PlayPickPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ProfilePage } from "@/pages/ProfilePage";
@@ -103,6 +106,30 @@ const router = createBrowserRouter([
       },
       { path: "/quizzes/:id/preview", element: <QuizPreviewPage /> },
       { path: "/share/:token", element: <QuizPreviewPage /> },
+      {
+        path: "/play",
+        element: (
+          <RequireAuth>
+            <PlayPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/play/:modeId",
+        element: (
+          <RequireAuth>
+            <PlayPickPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/play/:modeId/:quizId",
+        element: (
+          <RequireAuth>
+            <ModeSetupPage />
+          </RequireAuth>
+        ),
+      },
       {
         path: "/learn/:quizId",
         element: (

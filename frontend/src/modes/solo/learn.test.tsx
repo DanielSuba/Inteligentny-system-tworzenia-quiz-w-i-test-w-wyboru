@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Feedback, PlayQuestion } from "@/api/learn";
 import { BoxBar } from "@/modes/solo/BoxBar";
+import { boxColor, masteredFrom } from "@/modes/solo/boxColor";
 import { LearnFeedback } from "@/modes/solo/LearnFeedback";
 import { LearnQuestion } from "@/modes/solo/LearnQuestion";
 
@@ -50,7 +51,7 @@ describe("nauka solo", () => {
   });
 
   it("po zlej odpowiedzi pokazuje poprawna, wyjasnienie, cytat i spadek pudelka", () => {
-    render(<LearnFeedback q={single} f={wrong} />);
+    render(<LearnFeedback q={single} f={wrong} boxes={5} />);
     expect(screen.getByText("Poprawna odpowiedź: Chloroplasty")).toBeInTheDocument();
     expect(screen.getByText("Barwnik jest w chloroplastach.")).toBeInTheDocument();
     expect(screen.getByText(/Fotosynteza zachodzi w chloroplastach/).tagName).toBe("BLOCKQUOTE");
@@ -63,5 +64,21 @@ describe("nauka solo", () => {
     );
     expect(screen.getByText("opanowane 50%")).toBeInTheDocument();
     expect(screen.getByRole("img").getAttribute("aria-label")).toContain("nowe: 1");
+  });
+
+  it("pasek dziala dla dowolnej liczby pudelek", () => {
+    render(<BoxBar stats={{ total: 3, boxes: [1, 0, 2], mastered: 2, masteredPct: 67 }} />);
+    const aria = screen.getByRole("img").getAttribute("aria-label") ?? "";
+    expect(aria).toContain("pudełko 2: 2");
+    expect(aria).not.toContain("pudełko 3");
+  });
+
+  it("kolory i opanowanie zaleza od liczby pudelek", () => {
+    expect(boxColor(0, 5)).toBe("var(--line)");
+    expect(boxColor(1, 5)).toContain("0%");
+    expect(boxColor(5, 5)).toContain("var(--ok) 100%");
+    expect([masteredFrom(2), masteredFrom(3), masteredFrom(5), masteredFrom(10)]).toEqual([
+      2, 3, 4, 9,
+    ]);
   });
 });

@@ -60,6 +60,7 @@ const quiz: QuizDetail = {
   tags: [],
   shareToken: null,
   cover: null,
+  modes: [],
   isOwner: true,
   authorName: "Ania",
   questionCount: 1,

@@ -6,16 +6,18 @@ import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { errorText } from "@/lib/errors";
+import { cn } from "@/lib/utils";
 
 type Props = {
   docs: SourceDoc[];
   selected: string[];
   onSelect: (ids: string[]) => void;
   onDocs: (docs: SourceDoc[]) => void;
+  error?: string; // brak wybranego materialu
 };
 
 // lista materialow z wyborem, wgrywanie pliku i dodawanie strony WWW
-export function MaterialsPicker({ docs, selected, onSelect, onDocs }: Props) {
+export function MaterialsPicker({ docs, selected, onSelect, onDocs, error: missing }: Props) {
   const { t } = useTranslation("generate");
   const fileRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState("");
@@ -65,39 +67,51 @@ export function MaterialsPicker({ docs, selected, onSelect, onDocs }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <span className="text-sm text-mut">{t("source.docs")}</span>
-      {docs.length === 0 ? (
-        <p className="text-sm text-mut">{t("source.noDocs")}</p>
-      ) : (
-        <ul className="flex flex-col">
-          {docs.map((d) => (
-            <li
-              key={d.id}
-              className="flex items-center gap-3 border-b border-dashed border-line py-2"
-            >
-              <input
-                type="checkbox"
-                checked={selected.includes(d.id)}
-                onChange={() => toggle(d.id)}
-                aria-label={d.name}
-                className="size-4 accent-[var(--acc)]"
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{d.name}</span>
-                <span className="text-sm text-mut">
-                  {t("source.size", {
-                    n: Math.max(1, Math.round(d.tokenCount / 1000)),
-                    chunks: d.chunks,
-                  })}
+      <div
+        id="gen-docs"
+        aria-invalid={!!missing}
+        aria-describedby={missing ? "gen-docs-err" : undefined}
+        className={cn("flex flex-col gap-2", missing && "border border-bad p-3 shadow-ring")}
+      >
+        <span className="text-sm text-mut">{t("source.docs")}</span>
+        {docs.length === 0 ? (
+          <p className="text-sm text-mut">{t("source.noDocs")}</p>
+        ) : (
+          <ul className="flex flex-col">
+            {docs.map((d) => (
+              <li
+                key={d.id}
+                className="flex items-center gap-3 border-b border-dashed border-line py-2"
+              >
+                <input
+                  type="checkbox"
+                  checked={selected.includes(d.id)}
+                  onChange={() => toggle(d.id)}
+                  aria-label={d.name}
+                  className="size-4 accent-[var(--acc)]"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{d.name}</span>
+                  <span className="text-sm text-mut">
+                    {t("source.size", {
+                      n: Math.max(1, Math.round(d.tokenCount / 1000)),
+                      chunks: d.chunks,
+                    })}
+                  </span>
                 </span>
-              </span>
-              <button onClick={() => remove(d.id)} className="text-sm text-mut hover:text-bad">
-                {t("source.delete")}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                <button onClick={() => remove(d.id)} className="text-sm text-mut hover:text-bad">
+                  {t("source.delete")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {missing && (
+          <p id="gen-docs-err" className="text-sm text-bad">
+            {missing}
+          </p>
+        )}
+      </div>
 
       <input
         ref={fileRef}
