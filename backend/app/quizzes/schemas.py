@@ -98,12 +98,42 @@ class QuestionOut(BaseModel):
     ignoreAccents: bool
 
 
+# pytanie dla gracza (nie-wlasciciela): bez poprawnych odpowiedzi, wyjasnienia i cytatu
+class PlayerOption(BaseModel):
+    id: uuid.UUID
+    text: str
+
+
+class PlayerQuestionOut(BaseModel):
+    id: uuid.UUID
+    position: int
+    type: QType
+    text: str
+    difficulty: int
+    timeLimitS: int | None
+    points: int | None
+    category: str | None
+    media: MediaOut | None
+    options: list[PlayerOption]
+
+
 class OrderIn(BaseModel):
     ids: list[uuid.UUID]
 
 
+# odpowiedz gracza: wybrane opcje albo tekst (pytanie otwarte)
 class CheckIn(BaseModel):
-    odp: str = Field(max_length=500)
+    odp: str = Field(default="", max_length=500)
+    optionIds: list[uuid.UUID] = Field(default_factory=list, max_length=10)
+
+
+# wynik sprawdzenia: dopiero po odpowiedzi gracz dostaje poprawne odpowiedzi i wyjasnienie
+class CheckOut(BaseModel):
+    correct: bool
+    correctOptionIds: list[uuid.UUID]
+    accepted: list[str]
+    explanation: str
+    sourceQuote: str | None
 
 
 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
@@ -166,5 +196,6 @@ class QuizOut(BaseModel):
     updatedAt: datetime
 
 
+# wlasciciel dostaje pelne pytania (edytor), pozostali wersje gracza
 class QuizDetail(QuizOut):
-    questions: list[QuestionOut]
+    questions: list[QuestionOut] | list[PlayerQuestionOut]

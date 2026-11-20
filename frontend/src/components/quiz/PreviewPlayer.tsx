@@ -1,20 +1,23 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { checkOpenAnswer, type QuizDetail } from "@/api/quizzes";
+import { checkAnswer, type CheckResult, type QuizView } from "@/api/quizzes";
 import { AnswerButton } from "@/components/quiz/AnswerButton";
 import { MediaView } from "@/components/quiz/MediaView";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
+import { errorText } from "@/lib/errors";
 
-type Props = { quiz: QuizDetail; token?: string };
+type Props = { quiz: QuizView; token?: string };
 
-// podglad quizu jako gracz: pytanie po pytaniu, bez punktacji
+// podglad quizu jako gracz: pytanie po pytaniu, bez punktacji; odpowiedzi sprawdza serwer
 export function PreviewPlayer({ quiz, token }: Props) {
   const { t } = useTranslation("quiz");
   const [n, setN] = useState(0);
-  const [picked, setPicked] = useState<number[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
   const [odp, setOdp] = useState("");
-  const [result, setResult] = useState<boolean | null>(null);
+  const [result, setResult] = useState<CheckResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [good, setGood] = useState(0);
   const [done, setDone] = useState(false);
 
@@ -34,7 +37,6 @@ export function PreviewPlayer({ quiz, token }: Props) {
 
   const q = quiz.questions[n];
   const revealed = result !== null;
-  const correctIdx = q.options.map((o, i) => (o.isCorrect ? i : -1)).filter((i) => i >= 0);
 
   function restart() {
     setN(0);
@@ -47,35 +49,38 @@ export function PreviewPlayer({ quiz, token }: Props) {
     setPicked([]);
     setOdp("");
     setResult(null);
+    setError("");
   }
 
-  function finish(ok: boolean) {
-    setResult(ok);
-    if (ok) setGood((g) => g + 1);
-  }
-
-  // klikniecie odpowiedzi: przy jednokrotnym wyborze od razu sprawdza
-  function pick(i: number) {
-    if (revealed) return;
-    if (q.type === "multi") {
-      setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
-    } else {
-      setPicked([i]);
-      finish(q.options[i].isCorrect);
+  // wysyla odpowiedz na serwer; wynik zawiera poprawne odpowiedzi i wyjasnienie
+  async function send(answer: { optionIds?: string[]; odp?: string }) {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await checkAnswer(q.id, answer, token);
+      setResult(res);
+      if (res.correct) setGood((g) => g + 1);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
     }
   }
 
-  function checkMulti() {
-    const same = picked.length === correctIdx.length && picked.every((i) => correctIdx.includes(i));
-    finish(same);
+  // klikniecie odpowiedzi: przy jednokrotnym wyborze od razu sprawdza
+  function pick(id: string) {
+    if (revealed || busy) return;
+    if (q.type === "multi") {
+      setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+    } else {
+      setPicked([id]);
+      void send({ optionIds: [id] });
+    }
   }
 
-  // odpowiedz otwarta sprawdzana przez serwer (ta sama funkcja co w grze)
-  async function checkOpen(e: FormEvent) {
+  function checkOpen(e: FormEvent) {
     e.preventDefault();
-    if (!odp.trim()) return;
-    const res = await checkOpenAnswer(q.id, odp, token).catch(() => ({ correct: false }));
-    finish(res.correct);
+    if (odp.trim()) void send({ odp });
   }
 
   function next() {
@@ -84,8 +89,14 @@ export function PreviewPlayer({ quiz, token }: Props) {
     reset();
   }
 
-  const answerText =
-    q.type === "open" ? q.accepted[0] : correctIdx.map((i) => q.options[i].text).join(", ");
+  const answerText = !result
+    ? ""
+    : q.type === "open"
+      ? result.accepted[0]
+      : q.options
+          .filter((o) => result.correctOptionIds.includes(o.id))
+          .map((o) => o.text)
+          .join(", ");
 
   return (
     <div className="flex flex-col gap-5">
@@ -105,7 +116,11 @@ export function PreviewPlayer({ quiz, token }: Props) {
             aria-label={t("preview.answer")}
             className="min-w-0 flex-1 border border-line bg-surf2 px-3 py-2 text-lg shadow-ring outline-none focus:border-acc"
           />
-          {!revealed && <Button type="submit">{t("preview.check")}</Button>}
+          {!revealed && (
+            <Button type="submit" busy={busy}>
+              {t("preview.check")}
+            </Button>
+          )}
         </form>
       ) : (
         <>
@@ -115,30 +130,38 @@ export function PreviewPlayer({ quiz, token }: Props) {
           <div className={"grid gap-3 sm:grid-cols-2"}>
             {q.options.map((o, i) => (
               <AnswerButton
-                key={i}
+                key={o.id}
                 i={i}
                 text={o.text}
-                picked={picked.includes(i)}
+                picked={picked.includes(o.id)}
                 revealed={revealed}
-                good={o.isCorrect}
-                onClick={() => pick(i)}
+                good={!!result?.correctOptionIds.includes(o.id)}
+                onClick={() => pick(o.id)}
               />
             ))}
           </div>
           {q.type === "multi" && !revealed && (
-            <Button className="self-start" onClick={checkMulti} disabled={!picked.length}>
+            <Button
+              className="self-start"
+              onClick={() => send({ optionIds: picked })}
+              busy={busy}
+              disabled={!picked.length}
+            >
               {t("preview.check")}
             </Button>
           )}
         </>
       )}
 
+      {error && <Notice kind="error">{error}</Notice>}
       {revealed && (
         <div className="flex flex-col gap-3">
-          <Notice kind={result ? "ok" : "error"}>
-            {result ? t("preview.good") : t("preview.bad")}{" "}
-            {!result && t("preview.correctWas", { answer: answerText })}
-            {q.explanation && <span className="mt-1 block text-mut">{q.explanation}</span>}
+          <Notice kind={result?.correct ? "ok" : "error"}>
+            {result?.correct ? t("preview.good") : t("preview.bad")}{" "}
+            {!result?.correct && t("preview.correctWas", { answer: answerText })}
+            {result?.explanation && (
+              <span className="mt-1 block text-mut">{result.explanation}</span>
+            )}
           </Notice>
           <Button className="self-start" onClick={next}>
             {n + 1 >= total ? t("preview.finish") : t("preview.next")}

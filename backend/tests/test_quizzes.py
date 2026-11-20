@@ -147,9 +147,9 @@ async def test_check_open_answer(client, outbox):
     quiz = await newQuiz(client)
     q = (await addQ(client, quiz["id"], OPEN)).json()
     ok = await client.post(f"/api/questions/{q['id']}/check", json={"odp": "warszawa"})
-    assert ok.json() == {"correct": True}
+    assert ok.json()["correct"] is True
     bad = await client.post(f"/api/questions/{q['id']}/check", json={"odp": "Kraków"})
-    assert bad.json() == {"correct": False}
+    assert bad.json()["correct"] is False
 
 
 # %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

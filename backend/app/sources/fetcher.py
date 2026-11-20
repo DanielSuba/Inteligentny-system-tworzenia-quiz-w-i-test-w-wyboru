@@ -1,7 +1,9 @@
+import asyncio
 import ipaddress
 import socket
 from urllib.parse import urljoin, urlparse
 
+import httpcore
 import httpx
 from fastapi import HTTPException
 
@@ -21,24 +23,65 @@ def isPublic(ip: str) -> bool:
     return addr.is_global and not addr.is_multicast
 
 
-# sprawdza adres przed pobraniem: tylko http/https i tylko publiczne IP
-def checkUrl(url: str) -> None:
+# rozwiazanie nazwy bez blokowania petli asyncio
+async def lookup(host: str, port: int) -> list[str]:
+    infos = await asyncio.get_running_loop().getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    return [info[4][0] for info in infos]
+
+
+# sprawdza adres przed pobraniem: tylko http/https i tylko publiczne IP; zwraca adres do polaczenia
+async def checkUrl(url: str) -> str:
     p = urlparse(url)
     if p.scheme not in ("http", "https") or not p.hostname:
         raise HTTPException(400, "invalid_url")
     try:
-        infos = socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80))
+        ips = await lookup(p.hostname, p.port or (443 if p.scheme == "https" else 80))
     except socket.gaierror as e:
         raise HTTPException(400, "url_unreachable") from e
-    if not infos or not all(isPublic(info[4][0]) for info in infos):
+    if not ips or not all(isPublic(ip) for ip in ips):
         raise HTTPException(400, "url_blocked")
+    return ips[0]
 
 
-# pobiera strone; kazde przekierowanie jest sprawdzane od nowa, rozmiar i czas sa ograniczone
+# @@@@@@@@@@@@@@ Przypiety adres @@@@@@@@@@@@@@
+
+
+# polaczenie TCP tylko z adresem sprawdzonym wczesniej (DNS rozwiazywany raz: bez DNS rebinding);
+# adres w URL, naglowek Host i SNI zostaja z nazwa, wiec HTTPS dziala normalnie
+class PinnedBackend(httpcore.AsyncNetworkBackend):
+    def __init__(self, pins: dict[str, str]):
+        self.pins = pins
+        self.inner = httpcore.AnyIOBackend()
+
+    async def connect_tcp(self, host, port, timeout=None, local_address=None, socket_options=None):
+        ip = self.pins.get(host)
+        if not ip:
+            raise httpcore.ConnectError("adres nie zostal sprawdzony")
+        return await self.inner.connect_tcp(ip, port, timeout, local_address, socket_options)
+
+    async def connect_unix_socket(self, *a, **k):
+        raise httpcore.ConnectError("gniazda lokalne sa zablokowane")
+
+    async def sleep(self, seconds: float) -> None:
+        await self.inner.sleep(seconds)
+
+
+def pinnedTransport(pins: dict[str, str]) -> httpx.AsyncHTTPTransport:
+    transport = httpx.AsyncHTTPTransport()
+    transport._pool = httpcore.AsyncConnectionPool(network_backend=PinnedBackend(pins))
+    return transport
+
+
+# pobiera strone; kazde przekierowanie jest sprawdzane i przypinane od nowa, rozmiar i czas ograniczone
 async def fetchPage(url: str) -> tuple[str, str]:
-    async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+    pins: dict[str, str] = {}
+    # trust_env=False: zmienne HTTP_PROXY nie moga ominac przypietego adresu
+    transport = pinnedTransport(pins)
+    async with httpx.AsyncClient(
+        timeout=10, follow_redirects=False, transport=transport, trust_env=False
+    ) as client:
         for _ in range(MAX_REDIRECTS + 1):
-            checkUrl(url)
+            pins[urlparse(url).hostname or ""] = await checkUrl(url)
             try:
                 async with client.stream("GET", url, headers={"User-Agent": "ApocryphaBot/0.1"}) as res:
                     if res.is_redirect:

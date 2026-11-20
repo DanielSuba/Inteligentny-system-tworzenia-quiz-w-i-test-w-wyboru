@@ -33,6 +33,8 @@ npm install
 | Testy frontendu | `frontend/` | `npm test` |
 | Lint frontendu | `frontend/` | `npm run lint` i `npm run format` |
 | Nowa migracja | `backend/` | `uv run alembic revision --autogenerate -m "opis"` |
+| Zgodność modeli i migracji | `backend/` | `uv run alembic check` |
+| Typy API dla frontendu | `frontend/` | `npm run types:api` i `npm run types` |
 
 Usługi pomocnicze: podgląd poczty Mailpit http://localhost:8025, podgląd bazy Adminer http://localhost:8080
 (system: PostgreSQL, serwer: `db`, dane z `.env`). Dokumentacja API: http://localhost:8000/docs.

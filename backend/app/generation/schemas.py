@@ -79,8 +79,8 @@ class GenQuestionOut(BaseModel):
     grounded: bool | None
     groundingScore: float | None
     duplicateOf: str | None
-    validationErrors: list
-    status: str
+    validationErrors: list[str]
+    status: Literal["pending", "accepted", "edited", "rejected", "replaced"]
 
 
 class JobOut(BaseModel):
@@ -93,7 +93,7 @@ class JobOut(BaseModel):
     keySource: str
     promptVersion: str
     params: dict
-    status: str
+    status: Literal["queued", "running", "done", "error"]
     progress: int
     calls: int
     tokensIn: int

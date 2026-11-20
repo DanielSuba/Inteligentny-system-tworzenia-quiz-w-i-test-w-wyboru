@@ -21,6 +21,7 @@ from app.learn.schemas import (
     Stats,
 )
 from app.media.service import toOut as mediaOut
+from app.quizzes import answers
 from app.quizzes.models import Question, Quiz
 
 router = APIRouter(tags=["learn"])
@@ -113,7 +114,7 @@ async def answer(
     oa = q.openAnswer
     return AnswerOut(
         correct=ok,
-        correctOptionIds=[o.id for o in q.options if o.isCorrect],
+        correctOptionIds=answers.correctOptionIds(q),
         accepted=oa.accepted if oa else [],
         explanation=q.explanation,
         sourceQuote=q.sourceQuote,

@@ -1,29 +1,15 @@
 import { api } from "@/api/client";
+import type { S } from "@/api/types";
 
 export type TwoFactorStatus = { enabled: boolean; backupCodesLeft: number; stepUpActive: boolean };
-export type Setup = { secret: string; uri: string; qr: string };
+export type Setup = S["SetupOut"];
 export type Provider = "openrouter" | "openai" | "anthropic" | "google";
 
-export type ApiKey = {
-  id: string;
-  provider: Provider;
-  label: string;
-  last4: string;
-  createdAt: string;
-  lastUsedAt: string | null;
-};
+export type ApiKey = S["ApiKeyOut"];
 
-export type AuditEntry = { action: string; detail: string; ip: string; createdAt: string };
+export type AuditEntry = S["AuditOut"];
 
-export type Model = {
-  provider: string;
-  id: string;
-  name: string;
-  context: number | null;
-  priceIn: number | null;
-  priceOut: number | null;
-  source: "user" | "system" | "local";
-};
+export type Model = S["ModelOut"];
 
 // 2FA
 export const getTwoFactor = () => api<TwoFactorStatus>("/me/2fa");

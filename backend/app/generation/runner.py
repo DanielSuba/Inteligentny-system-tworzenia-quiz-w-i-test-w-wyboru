@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from rapidfuzz import fuzz
 from sqlalchemy import select
 
-from app.ai.embeddings import cosine, embed
+from app.ai.embeddings import cosine, embed, usableVectors
 from app.apikeys.service import keyForUse
 from app.common.safety import redact
 from app.db.session import makeSession
@@ -26,8 +26,8 @@ async def pickChunks(chunks: list[SourceChunk], focus: str, n: int) -> list[Sour
     if not chunks:
         return []
     if focus.strip():
-        vec = await embed([focus])
-        if vec and all(c.embedding is not None for c in chunks):
+        vec = await embed([focus]) if usableVectors(chunks) else None
+        if vec and len(vec[0]) == len(chunks[0].embedding):
             ranked = sorted(chunks, key=lambda c: cosine(vec[0], list(c.embedding)), reverse=True)
         else:
             ranked = sorted(

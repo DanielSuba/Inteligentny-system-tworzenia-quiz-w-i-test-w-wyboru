@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { getQuiz, getShared, type QuizDetail } from "@/api/quizzes";
+import { getQuizView, getShared, type QuizView } from "@/api/quizzes";
 import { PreviewPlayer } from "@/components/quiz/PreviewPlayer";
 import { Notice } from "@/components/ui/Notice";
 import { errorText } from "@/lib/errors";
@@ -10,11 +10,11 @@ import { errorText } from "@/lib/errors";
 export function QuizPreviewPage() {
   const { id, token } = useParams();
   const { t } = useTranslation("quiz");
-  const [quiz, setQuiz] = useState<QuizDetail | null>(null);
+  const [quiz, setQuiz] = useState<QuizView | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const load = token ? getShared(token) : getQuiz(id ?? "");
+    const load = token ? getShared(token) : getQuizView(id ?? "");
     load.then(setQuiz).catch((e) => setError(errorText(e)));
   }, [id, token]);
 

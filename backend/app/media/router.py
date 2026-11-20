@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.deps import getCurrentUser
 from app.auth.models import User
+from app.common.ratelimit import rateLimit
 from app.common.storage import Storage, getStorage
 from app.db.session import getDb
 from app.media import service
@@ -25,7 +26,7 @@ async def addLink(
 
 
 # plik czytany kawalkami: przerywamy, gdy przekroczy limit dla danego typu
-@router.post("/upload")
+@router.post("/upload", dependencies=[Depends(rateLimit("media-upload", 60, 3600))])
 async def upload(
     file: UploadFile,
     kind: Literal["image", "audio", "video"] = Form(),

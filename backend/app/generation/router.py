@@ -1,5 +1,4 @@
 import uuid
-from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 from redis.asyncio import Redis
@@ -10,12 +9,12 @@ from app.ai.registry import registry
 from app.apikeys.service import keyForUse
 from app.auth.deps import getCurrentUser
 from app.auth.models import User
+from app.common.ratelimit import rateLimit
 from app.common.safety import redact
 from app.common.storage import Storage, getStorage
-from app.config import getSettings
 from app.db.redis import getRedis
 from app.db.session import getDb
-from app.generation import review, runner
+from app.generation import limits, review, runner
 from app.generation.models import GeneratedQuestion, GenerationJob
 from app.generation.runner import PER_CALL_MATERIAL, PER_CALL_TOPIC
 from app.generation.schemas import EstimateOut, GenQuestionOut, JobIn, JobOut
@@ -98,12 +97,10 @@ async def startJob(
         if not found:
             raise HTTPException(400, "no_api_key")
         keySource = found[1]
-        # dzienny limit dla kluczy systemowych
+        # klucz systemowy: tylko modele z rejestru i dzienny limit wywolan modelu
         if keySource == "system":
-            day = f"daily:{user.id}:{date.today()}"
-            if await redis.incr(day) > getSettings().systemDailyCalls:
-                raise HTTPException(429, "daily_limit")
-            await redis.expire(day, 86400)
+            limits.checkSystemModel(data.provider, data.model)
+            await limits.useDaily(redis, user.id, limits.plannedCalls(data))
 
     strategy = STRATEGIES[data.strategy]
     job = GenerationJob(
@@ -206,13 +203,19 @@ async def acceptAll(
 
 
 # nowa wersja jednego pytania (to samo zadanie, ten sam fragment materialu)
-@router.post("/generated/{gid}/regenerate")
+@router.post("/generated/{gid}/regenerate", dependencies=[Depends(rateLimit("regenerate", 60, 3600))])
 async def regenerate(
-    gid: uuid.UUID, user: User = Depends(getCurrentUser), db: AsyncSession = Depends(getDb)
+    gid: uuid.UUID,
+    user: User = Depends(getCurrentUser),
+    db: AsyncSession = Depends(getDb),
+    redis: Redis = Depends(getRedis),
 ) -> GenQuestionOut:
     g, job = await review.getOwnGenerated(db, user, gid)
     if g.status != "pending":
         raise HTTPException(409, "already_reviewed")
+    # jedno wywolanie modelu: na kluczu systemowym liczy sie do limitu dziennego
+    if job.keySource == "system":
+        await limits.useDaily(redis, user.id, 1)
     try:
         new = await runner.regenerateOne(db, job, g)
     except RuntimeError as e:

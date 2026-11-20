@@ -1,22 +1,10 @@
 import { api } from "@/api/client";
+import type { S } from "@/api/types";
 
 export type MediaKind = "image" | "audio" | "video";
-export type Crop = { x: number; y: number; w: number; h: number };
+export type Crop = S["Crop"];
 
-export type Media = {
-  id: string;
-  kind: MediaKind;
-  source: "link" | "upload" | "youtube" | "soundcloud" | "spotify";
-  url: string;
-  youtubeId: string | null;
-  embedId: string | null;
-  startS: number | null;
-  endS: number | null;
-  mime: string | null;
-  crop: Crop | null;
-  displayWidth: number | null;
-  hideVideo: boolean;
-};
+export type Media = S["MediaOut"];
 
 export type MediaLinkIn = { kind: MediaKind; url: string; startS?: number; endS?: number };
 export type MediaUpdate = Partial<{

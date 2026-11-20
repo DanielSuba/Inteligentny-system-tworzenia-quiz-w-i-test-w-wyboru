@@ -1,15 +1,8 @@
 import { api } from "@/api/client";
 import type { Question, QuestionIn, QType } from "@/api/quizzes";
+import type { S } from "@/api/types";
 
-export type SourceDoc = {
-  id: string;
-  kind: "file" | "url";
-  name: string;
-  tokenCount: number;
-  chunks: number;
-  preview: string;
-  createdAt: string;
-};
+export type SourceDoc = S["DocOut"];
 
 export type JobIn = {
   quizId: string;
@@ -40,41 +33,10 @@ export type GenParsed = {
   topic?: string;
 };
 
-export type GenQuestion = {
-  id: string;
-  idx: number;
-  parsed: GenParsed;
-  chunkText: string | null;
-  grounded: boolean | null;
-  groundingScore: number | null;
-  duplicateOf: string | null;
-  validationErrors: string[];
-  status: "pending" | "accepted" | "edited" | "rejected" | "replaced";
-};
+// parsed: pytanie od modelu (backend zwraca je jako ogolny slownik)
+export type GenQuestion = Omit<S["GenQuestionOut"], "parsed"> & { parsed: GenParsed };
 
-export type Job = {
-  id: string;
-  quizId: string;
-  sourceMode: string;
-  strategy: string;
-  provider: string;
-  model: string;
-  keySource: string;
-  promptVersion: string;
-  params: Record<string, unknown>;
-  status: "queued" | "running" | "done" | "error";
-  progress: number;
-  calls: number;
-  tokensIn: number;
-  tokensOut: number;
-  tokensEstimated: boolean;
-  costUsd: number | null;
-  durationMs: number;
-  retries: number;
-  error: string | null;
-  createdAt: string;
-  questions: GenQuestion[];
-};
+export type Job = Omit<S["JobOut"], "questions"> & { questions: GenQuestion[] };
 
 // materialy
 export const listSources = () => api<SourceDoc[]>("/sources");

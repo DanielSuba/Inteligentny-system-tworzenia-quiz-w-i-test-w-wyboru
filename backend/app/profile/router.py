@@ -7,6 +7,7 @@ from app.auth.models import User
 from app.auth.schemas import StatusOut
 from app.auth.security import checkPassword, hashPassword
 from app.auth.sessions import COOKIE, deleteUserSessions
+from app.common.ratelimit import rateLimit
 from app.common.storage import Storage, getStorage
 from app.config import getSettings
 from app.db.redis import getRedis
@@ -30,7 +31,7 @@ async def updateMe(
 
 
 # wgranie avatara: limit rozmiaru sprawdzany przed odczytem calosci
-@router.post("/avatar")
+@router.post("/avatar", dependencies=[Depends(rateLimit("avatar", 20, 3600))])
 async def uploadAvatar(
     file: UploadFile,
     user: User = Depends(getCurrentUser),

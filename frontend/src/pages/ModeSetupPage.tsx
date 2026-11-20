@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
-import { getQuiz, getShared, type QuizDetail } from "@/api/quizzes";
+import { getQuizView, getShared, type QuizView } from "@/api/quizzes";
 import { Notice } from "@/components/ui/Notice";
 import { errorText } from "@/lib/errors";
 import { issueText } from "@/modes/issueText";
@@ -13,11 +13,13 @@ export function ModeSetupPage() {
   const [params] = useSearchParams();
   const token = params.get("token");
   const { t } = useTranslation("play");
-  const [quiz, setQuiz] = useState<QuizDetail | null>(null);
+  const [quiz, setQuiz] = useState<QuizView | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    (token ? getShared(token) : getQuiz(quizId)).then(setQuiz).catch((e) => setError(errorText(e)));
+    (token ? getShared(token) : getQuizView(quizId))
+      .then(setQuiz)
+      .catch((e) => setError(errorText(e)));
   }, [quizId, token]);
 
   if (error) return <Notice kind="error">{error}</Notice>;

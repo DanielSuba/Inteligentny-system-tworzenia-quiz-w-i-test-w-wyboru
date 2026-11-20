@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import type { QuizDetail } from "@/api/quizzes";
+import { describe, expect, it, vi } from "vitest";
+import { checkAnswer, type QuizView } from "@/api/quizzes";
 import { changeType, emptyDraft, toPayload, validate } from "@/components/quiz/draft";
 import { PreviewPlayer } from "@/components/quiz/PreviewPlayer";
+
+vi.mock("@/api/quizzes", () => ({ checkAnswer: vi.fn() }));
 
 const labels = { yes: "Prawda", no: "Fałsz" };
 
@@ -51,17 +53,18 @@ describe("walidacja pytania", () => {
   });
 });
 
-const quiz: QuizDetail = {
+// wersja gracza: bez poprawnych odpowiedzi; sprawdza serwer (tu atrapa)
+const quiz: QuizView = {
   id: "q1",
   title: "Chemia",
   description: "",
   language: "pl",
-  visibility: "private",
+  visibility: "public",
   tags: [],
   shareToken: null,
   cover: null,
   modes: [],
-  isOwner: true,
+  isOwner: false,
   authorName: "Ania",
   questionCount: 1,
   createdAt: "2026-11-01T10:00:00Z",
@@ -72,31 +75,32 @@ const quiz: QuizDetail = {
       position: 0,
       type: "single",
       text: "Który pierwiastek ma symbol Fe?",
-      explanation: "Ferrum.",
       difficulty: 2,
       timeLimitS: null,
       points: null,
       category: null,
-      origin: "manual",
-      sourceQuote: null,
       media: null,
       options: [
-        { text: "Fluor", isCorrect: false },
-        { text: "Żelazo", isCorrect: true },
+        { id: "o1", text: "Fluor" },
+        { id: "o2", text: "Żelazo" },
       ],
-      accepted: [],
-      fuzzyThreshold: 85,
-      caseSensitive: false,
-      ignoreAccents: true,
     },
   ],
 };
 
 describe("podglad jako gracz", () => {
-  it("pokazuje wynik po zlej odpowiedzi i podsumowanie", () => {
+  it("sprawdza odpowiedz na serwerze, pokazuje wynik i podsumowanie", async () => {
+    vi.mocked(checkAnswer).mockResolvedValue({
+      correct: false,
+      correctOptionIds: ["o2"],
+      accepted: [],
+      explanation: "Ferrum.",
+      sourceQuote: null,
+    });
     render(<PreviewPlayer quiz={quiz} />);
     fireEvent.click(screen.getByRole("button", { name: /Fluor/ }));
-    expect(screen.getByText(/Poprawna odpowiedź: Żelazo/)).toBeInTheDocument();
+    expect(checkAnswer).toHaveBeenCalledWith("a", { optionIds: ["o1"] }, undefined);
+    expect(await screen.findByText(/Poprawna odpowiedź: Żelazo/)).toBeInTheDocument();
     expect(screen.getByText("Ferrum.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Zakończ" }));
     expect(screen.getByText("Poprawne odpowiedzi: 0 z 1")).toBeInTheDocument();

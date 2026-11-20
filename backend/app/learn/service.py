@@ -11,8 +11,8 @@ from app.learn.models import LearningProgress, LearningSession
 from app.learn.schemas import AnswerIn, Stats
 from app.learn.settings import getSetup
 from app.modes.registry import factsOf, isAvailable
+from app.quizzes import answers
 from app.quizzes import service as quizzes
-from app.quizzes.checking import checkOpen
 from app.quizzes.models import Question, Quiz
 
 # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -129,20 +129,9 @@ async def nextQuestion(db: AsyncSession, s: LearningSession, quiz: Quiz, progres
     return byId[card.id]
 
 
-# sprawdza odpowiedz na serwerze (uczen nie zna poprawnych odpowiedzi przed wyslaniem)
-def isCorrect(q: Question, data: AnswerIn) -> bool:
-    if q.type == "open":
-        oa = q.openAnswer
-        return bool(oa) and checkOpen(
-            data.odp, oa.accepted, oa.fuzzyThreshold, oa.caseSensitive, oa.ignoreAccents
-        )
-    good = {o.id for o in q.options if o.isCorrect}
-    return set(data.optionIds) == good
-
-
 # zapisuje wynik: pudelko Leitnera, liczniki, statystyki sesji
 async def answer(db: AsyncSession, user: User, s: LearningSession, q: Question, data: AnswerIn):
-    ok = isCorrect(q, data)
+    ok = answers.isCorrect(q, data.optionIds, data.odp)
     p = await db.get(LearningProgress, (user.id, q.id))
     prevBox = p.box if p else None
     if not p:

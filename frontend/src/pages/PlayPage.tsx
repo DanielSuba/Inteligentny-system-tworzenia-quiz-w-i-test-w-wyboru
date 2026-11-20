@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { listModes, playUrl, type Mode } from "@/api/modes";
-import { getQuiz, getShared, type QuizDetail } from "@/api/quizzes";
+import { getQuizView, getShared, type QuizView } from "@/api/quizzes";
 import { Notice } from "@/components/ui/Notice";
 import { errorText } from "@/lib/errors";
 import { issueText } from "@/modes/issueText";
@@ -14,11 +14,15 @@ export function PlayPage() {
   const quizId = params.get("quiz");
   const token = params.get("token");
   const [modes, setModes] = useState<Mode[] | null>(null);
-  const [quiz, setQuiz] = useState<QuizDetail | null>(null);
+  const [quiz, setQuiz] = useState<QuizView | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const loadQuiz = quizId ? (token ? getShared(token) : getQuiz(quizId)) : Promise.resolve(null);
+    const loadQuiz = quizId
+      ? token
+        ? getShared(token)
+        : getQuizView(quizId)
+      : Promise.resolve(null);
     Promise.all([listModes(), loadQuiz])
       .then(([m, q]) => {
         setModes(m);

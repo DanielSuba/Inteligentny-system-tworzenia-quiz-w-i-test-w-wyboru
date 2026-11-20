@@ -4,7 +4,14 @@ from app.media.service import toOut as mediaOut
 from app.modes.base import QuizFacts
 from app.modes.registry import factsOf, statusOf
 from app.quizzes.models import Question, Quiz
-from app.quizzes.schemas import OptionOut, QuestionOut, QuizDetail, QuizOut
+from app.quizzes.schemas import (
+    OptionOut,
+    PlayerOption,
+    PlayerQuestionOut,
+    QuestionOut,
+    QuizDetail,
+    QuizOut,
+)
 
 
 # zamiana modeli z bazy na odpowiedzi API
@@ -31,6 +38,22 @@ def questionOut(q: Question, store: Storage) -> QuestionOut:
     )
 
 
+# pytanie bez poprawnych odpowiedzi, tolerancji, wyjasnienia i cytatu (podglad, gry, quizy cudze)
+def playerQuestionOut(q: Question, store: Storage) -> PlayerQuestionOut:
+    return PlayerQuestionOut(
+        id=q.id,
+        position=q.position,
+        type=q.type,
+        text=q.text,
+        difficulty=q.difficulty,
+        timeLimitS=q.timeLimitS,
+        points=q.points,
+        category=q.category,
+        media=mediaOut(q.media, store) if q.media else None,
+        options=[PlayerOption(id=o.id, text=o.text) for o in q.options],
+    )
+
+
 def quizOut(quiz: Quiz, user: User | None, author: str, facts: QuizFacts, store: Storage) -> QuizOut:
     owner = user is not None and user.id == quiz.ownerId
     return QuizOut(
@@ -53,4 +76,6 @@ def quizOut(quiz: Quiz, user: User | None, author: str, facts: QuizFacts, store:
 
 def quizDetail(quiz: Quiz, user: User | None, author: str, store: Storage) -> QuizDetail:
     base = quizOut(quiz, user, author, factsOf(quiz.questions), store)
-    return QuizDetail(**base.model_dump(), questions=[questionOut(q, store) for q in quiz.questions])
+    # pelne pytania tylko dla wlasciciela; reszta nie widzi poprawnych odpowiedzi w API
+    toOut = questionOut if base.isOwner else playerQuestionOut
+    return QuizDetail(**base.model_dump(), questions=[toOut(q, store) for q in quiz.questions])

@@ -38,3 +38,5 @@ class SourceChunk(Base):
     text: Mapped[str] = mapped_column(Text)
     tokenCount: Mapped[int] = mapped_column("token_count", Integer)
     embedding: Mapped[list[float] | None] = mapped_column(Vector())
+    # model, ktorym policzono wektor; wektory roznych modeli nie sa ze soba porownywane
+    embedModel: Mapped[str | None] = mapped_column("embed_model", String(120))

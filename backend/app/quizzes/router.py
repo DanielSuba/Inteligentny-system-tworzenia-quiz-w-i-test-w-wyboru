@@ -6,15 +6,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.deps import getCurrentUser, getOptionalUser
 from app.auth.models import User
+from app.common.ratelimit import rateLimit
 from app.common.storage import Storage, getStorage
 from app.db.session import getDb
 from app.modes.registry import factsFor
-from app.quizzes import service
-from app.quizzes.checking import checkOpen
+from app.quizzes import answers, service
 from app.quizzes.convert import questionOut, quizDetail, quizOut
 from app.quizzes.models import Question
 from app.quizzes.schemas import (
     CheckIn,
+    CheckOut,
     OrderIn,
     QuestionIn,
     QuestionOut,
@@ -164,15 +165,15 @@ async def duplicateQuestion(
     return questionOut(await service.duplicateQuestion(db, user, questionId), store)
 
 
-# sprawdza odpowiedz na pytanie otwarte (podglad quizu; ta sama funkcja posluzy w grze)
-@router.post("/questions/{questionId}/check")
+# sprawdza odpowiedz (podglad quizu): wybor albo tekst; dopiero potem zwraca poprawne i wyjasnienie
+@router.post("/questions/{questionId}/check", dependencies=[Depends(rateLimit("check", 300, 600))])
 async def checkAnswer(
     questionId: uuid.UUID,
     data: CheckIn,
     token: str | None = None,
     user: User | None = Depends(getOptionalUser),
     db: AsyncSession = Depends(getDb),
-) -> dict:
+) -> CheckOut:
     q = await db.get(Question, questionId)
     if not q:
         raise HTTPException(404, "question_not_found")
@@ -180,6 +181,10 @@ async def checkAnswer(
     quiz = await service.getShared(db, user, token) if token else await service.getForView(db, user, q.quizId)
     if quiz.id != q.quizId:
         raise HTTPException(404, "question_not_found")
-    oa = q.openAnswer
-    ok = bool(oa) and checkOpen(data.odp, oa.accepted, oa.fuzzyThreshold, oa.caseSensitive, oa.ignoreAccents)
-    return {"correct": ok}
+    return CheckOut(
+        correct=answers.isCorrect(q, data.optionIds, data.odp),
+        correctOptionIds=answers.correctOptionIds(q),
+        accepted=answers.acceptedAnswers(q),
+        explanation=q.explanation,
+        sourceQuote=q.sourceQuote,
+    )

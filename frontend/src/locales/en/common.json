@@ -86,7 +86,10 @@
     "not_current_question": "This question is no longer active. Refresh the page.",
     "quiz_empty": "This quiz has no questions yet.",
     "mode_unavailable": "This quiz can't be played in this mode.",
-    "mode_not_found": "No such game mode."
+    "mode_not_found": "No such game mode.",
+    "model_not_allowed": "This model is not available with the system key. Pick a model from the list or add your own key.",
+    "storage_quota": "Storage quota exceeded: remove unused media or pick a smaller file.",
+    "embeddings_unavailable": "Embeddings are unavailable: set EMBED_MODEL and load the model in LM Studio."
   },
   "health": {
     "title": "System status",

@@ -24,12 +24,34 @@ async def saveDocument(
     db.add(doc)
     await db.flush()
     parts = chunkText(text)
-    vectors = await embed(parts) or [None] * len(parts)
-    for i, (part, vec) in enumerate(zip(parts, vectors, strict=True)):
-        db.add(SourceChunk(documentId=doc.id, idx=i, text=part, tokenCount=countTokens(part), embedding=vec))
+    vectors = await embed(parts)
+    model = getSettings().embedModel if vectors else None
+    for i, (part, vec) in enumerate(zip(parts, vectors or [None] * len(parts), strict=True)):
+        db.add(
+            SourceChunk(
+                documentId=doc.id,
+                idx=i,
+                text=part,
+                tokenCount=countTokens(part),
+                embedding=vec,
+                embedModel=model,
+            )
+        )
     await db.commit()
     await db.refresh(doc)
     return doc
+
+
+# ponowne policzenie embeddingow materialu aktualnym modelem (np. po zmianie EMBED_MODEL)
+async def reembed(db: AsyncSession, doc: SourceDocument) -> bool:
+    chunks = await chunksOf(db, [doc.id])
+    vectors = await embed([c.text for c in chunks])
+    if not vectors:
+        return False
+    for c, vec in zip(chunks, vectors, strict=True):
+        c.embedding, c.embedModel = vec, getSettings().embedModel
+    await db.commit()
+    return True
 
 
 async def chunkCount(db: AsyncSession, docId: uuid.UUID) -> int:

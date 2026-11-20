@@ -1,20 +1,14 @@
 import { api } from "@/api/client";
 import type { Quiz } from "@/api/quizzes";
+import type { S } from "@/api/types";
 
 // brak quizu wzgledem trybu (code = klucz tlumaczenia w play:issues)
-export type ModeIssue = { code: string; need: number | null; have: number | null };
+export type ModeIssue = S["IssueOut"];
 
 // stan trybu dla quizu: mozliwy (regula), wylaczony przez autora, dostepny
-export type ModeStatus = {
-  id: string;
-  ready: boolean; // false = tryb "wkrotce"
-  possible: boolean;
-  disabled: boolean;
-  available: boolean;
-  issues: ModeIssue[];
-};
+export type ModeStatus = S["ModeStatus"];
 
-export type Mode = { id: string; ready: boolean };
+export type Mode = S["ModeOut"];
 
 export const listModes = () => api<Mode[]>("/modes");
 

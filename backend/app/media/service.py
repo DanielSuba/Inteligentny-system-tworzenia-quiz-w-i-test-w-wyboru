@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlparse
 import filetype
 from fastapi import HTTPException
 from PIL import Image
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.models import User
@@ -115,6 +116,15 @@ async def addLink(db: AsyncSession, user: User, data: MediaLinkIn, store: Storag
     return toOut(m, store)
 
 
+# przydzial miejsca: suma wgranych plikow uzytkownika nie przekracza MEDIA_QUOTA_MB
+async def checkQuota(db: AsyncSession, user: User, extra: int) -> None:
+    used = await db.scalar(
+        select(func.coalesce(func.sum(Media.sizeBytes), 0)).where(Media.ownerId == user.id)
+    )
+    if used + extra > getSettings().mediaQuotaMb * 1024 * 1024:
+        raise HTTPException(413, "storage_quota")
+
+
 # zapisuje wgrany plik po sprawdzeniu typu i rozmiaru
 async def addUpload(db: AsyncSession, user: User, kind: str, data: bytes, store: Storage) -> MediaOut:
     if len(data) > maxBytes(kind):
@@ -130,6 +140,7 @@ async def addUpload(db: AsyncSession, user: User, kind: str, data: bytes, store:
         except Exception as e:
             raise HTTPException(415, "invalid_file_type") from e
 
+    await checkQuota(db, user, len(data))
     m = Media(ownerId=user.id, kind=kind, source="upload", mime=mime, sizeBytes=len(data))
     m.path = f"media/{user.id}/{uuid.uuid4().hex}.{found.extension}"
     store.save(m.path, data)

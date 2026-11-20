@@ -84,3 +84,14 @@ async def deleteDoc(
 ) -> None:
     await db.delete(await service.getOwnDocument(db, user, docId))
     await db.commit()
+
+
+# embeddingi materialu od nowa aktualnym modelem (EMBED_MODEL); bez modelu albo serwera: 409
+@router.post("/{docId}/reembed", dependencies=[Depends(rateLimit("source", 30, 3600))])
+async def reembedDoc(
+    docId: uuid.UUID, user: User = Depends(getCurrentUser), db: AsyncSession = Depends(getDb)
+) -> DocOut:
+    doc = await service.getOwnDocument(db, user, docId)
+    if not await service.reembed(db, doc):
+        raise HTTPException(409, "embeddings_unavailable")
+    return await docOut(db, doc)

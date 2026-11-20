@@ -35,7 +35,12 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run alembic upgrade head
+      # modele i migracje musza sie zgadzac (blad, gdy autogenerate widzi roznice)
+      - run: uv run alembic check
       - run: uv run pytest
+      # schemat API dla frontendu musi byc aktualny (npm run types:api)
+      - run: uv run python -m app.openapi ../frontend/src/api/openapi.json
+      - run: git diff --exit-code ../frontend/src/api/openapi.json
 
   frontend:
     runs-on: ubuntu-latest
@@ -52,5 +57,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      # typy TypeScript wygenerowane z aktualnego schematu (npm run types)
+      - run: npm run types
+      - run: git diff --exit-code src/api/schema.ts
       - run: npm test
       - run: npm run build

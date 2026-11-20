@@ -97,9 +97,9 @@ def test_chunking_sizes_and_overlap():
         "file:///etc/passwd",
     ],
 )
-def test_ssrf_blocked(url):
+async def test_ssrf_blocked(url):
     with pytest.raises(HTTPException) as e:
-        fetcher.checkUrl(url)
+        await fetcher.checkUrl(url)
     assert e.value.status_code == 400
 
 
@@ -112,10 +112,11 @@ def test_public_ip_allowed():
 async def test_redirect_to_private_blocked(monkeypatch):
     checked = []
 
-    def fakeCheck(url):
+    async def fakeCheck(url):
         checked.append(url)
         if "127.0.0.1" in url:
             raise HTTPException(400, "url_blocked")
+        return "93.184.216.34"
 
     class FakeRes:
         is_redirect, status_code, headers, encoding = True, 302, {"location": "http://127.0.0.1/"}, None
@@ -131,6 +132,33 @@ async def test_redirect_to_private_blocked(monkeypatch):
     with pytest.raises(HTTPException) as e:
         await fetcher.fetchPage("https://example.com/")
     assert e.value.detail == "url_blocked" and checked == ["https://example.com/", "http://127.0.0.1/"]
+
+
+# DNS rebinding: nazwa za pierwszym razem publiczna, za drugim 127.0.0.1;
+# nazwa jest rozwiazywana raz, a polaczenie idzie dokladnie na sprawdzony adres
+async def test_dns_rebinding_connects_to_checked_address(monkeypatch):
+    answers = [["93.184.216.34"], ["127.0.0.1"]]
+    asked, connected = [], []
+
+    async def fakeLookup(host, port):
+        asked.append(host)
+        return answers.pop(0)
+
+    async def fakeConnect(self, host, port, *a, **k):
+        connected.append(host)
+        raise fetcher.httpcore.ConnectError("test: bez sieci")
+
+    monkeypatch.setattr(fetcher, "lookup", fakeLookup)
+    monkeypatch.setattr(fetcher.httpcore.AnyIOBackend, "connect_tcp", fakeConnect)
+    with pytest.raises(HTTPException):
+        await fetcher.fetchPage("http://rebind.example/")
+    assert asked == ["rebind.example"] and connected == ["93.184.216.34"]
+
+
+async def test_unchecked_host_never_connects():
+    backend = fetcher.PinnedBackend({"a.example": "93.184.216.34"})
+    with pytest.raises(fetcher.httpcore.ConnectError):
+        await backend.connect_tcp("b.example", 80)
 
 
 # %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

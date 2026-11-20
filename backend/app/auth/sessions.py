@@ -25,13 +25,10 @@ async def createSession(redis: Redis, userId: str) -> str:
     return sid
 
 
-# zwraca id uzytkownika z sesji i przedluza jej waznosc
+# zwraca id uzytkownika z sesji; bez przedluzania: sesja zyje SESSION_DAYS od logowania,
+# tak jak ciasteczko, a zbior usess (pelny czas od ostatniego logowania) zawsze ja przezywa
 async def getSessionUser(redis: Redis, sid: str) -> str | None:
-    key = SESS + hashToken(sid)
-    userId = await redis.get(key)
-    if userId:
-        await redis.expire(key, ttl())
-    return userId
+    return await redis.get(SESS + hashToken(sid))
 
 
 async def deleteSession(redis: Redis, sid: str) -> None:

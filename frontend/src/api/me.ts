@@ -1,21 +1,8 @@
 import { api } from "@/api/client";
-import type { Locale } from "@/lib/locale";
-import type { Palette } from "@/lib/palette";
+import type { S } from "@/api/types";
 
 // zalogowany uzytkownik (odpowiedz /api/me)
-export type Me = {
-  id: string;
-  email: string;
-  emailVerified: boolean;
-  twoFactorEnabled: boolean;
-  role: string;
-  username: string;
-  displayName: string;
-  avatarUrl: string | null;
-  bio: string;
-  locale: Locale;
-  palette: Palette;
-};
+export type Me = S["MeOut"];
 
 export type MeUpdate = Partial<Pick<Me, "username" | "displayName" | "bio" | "locale" | "palette">>;
 

@@ -1,11 +1,16 @@
+import logging
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic.alias_generators import to_snake
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # plik .env lezy w glownym folderze projektu
 ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_SECRET = "zmien-mnie"
+MIN_SECRET = 32
+log = logging.getLogger("apocrypha")
 
 
 # ustawienia aplikacji czytane z .env (DATABASE_URL -> databaseUrl)
@@ -18,7 +23,7 @@ class Settings(BaseSettings):
     )
 
     appEnv: str = "dev"
-    secretKey: str = "zmien-mnie"
+    secretKey: str = DEFAULT_SECRET
     frontendUrl: str = "http://localhost:5173"
 
     databaseUrl: str = "postgresql+asyncpg://quizforge:quizforge@localhost:5432/quizforge"
@@ -34,6 +39,8 @@ class Settings(BaseSettings):
     mediaImageMb: int = 5
     mediaAudioMb: int = 20
     mediaVideoMb: int = 100
+    # przydzial miejsca na pliki jednego uzytkownika (suma wgranych mediow)
+    mediaQuotaMb: int = 500
 
     sessionDays: int = 30
 
@@ -59,9 +66,31 @@ class Settings(BaseSettings):
     # kolejka zadan: "redis" (worker taskiq) albo "memory" (w tym samym procesie, testy i praca bez workera)
     taskBroker: str = "memory"
 
+    # adres klienta z X-Forwarded-For tylko za zaufanym proxy (np. Caddy na VPS)
+    trustProxy: bool = False
+
     @property
     def isProd(self) -> bool:
         return self.appEnv == "prod"
+
+    # bledne sekrety: w prod aplikacja nie startuje, w dev tylko ostrzezenie w logu
+    def secretProblems(self) -> list[str]:
+        problems = []
+        if self.secretKey == DEFAULT_SECRET or len(self.secretKey) < MIN_SECRET:
+            problems.append(f"SECRET_KEY jest domyslny albo krotszy niz {MIN_SECRET} znaki")
+        if not self.masterKey:
+            problems.append("MASTER_KEY jest pusty")
+        return problems
+
+    @model_validator(mode="after")
+    def checkSecrets(self):
+        problems = self.secretProblems()
+        if problems and self.isProd:
+            raise ValueError("APP_ENV=prod: " + "; ".join(problems))
+        for p in problems:
+            if self.appEnv == "dev":
+                log.warning("ustawienia: %s (w prod aplikacja nie wystartuje)", p)
+        return self
 
 
 @lru_cache

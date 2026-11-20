@@ -1,6 +1,5 @@
 import { api } from "@/api/client";
-import type { Media } from "@/api/media";
-import type { ModeStatus } from "@/api/modes";
+import type { S } from "@/api/types";
 
 export type QType = "single" | "multi" | "true_false" | "open";
 export type Visibility = "public" | "unlisted" | "friends" | "private";
@@ -8,49 +7,24 @@ export type Lang = "pl" | "en";
 
 export type Option = { id?: string; text: string; isCorrect: boolean };
 
-export type Question = {
-  id: string;
-  position: number;
-  type: QType;
-  text: string;
-  explanation: string;
-  difficulty: number;
-  timeLimitS: number | null;
-  points: number | null;
-  category: string | null;
-  origin: string;
-  sourceQuote: string | null;
-  media: Media | null;
-  options: Option[];
-  accepted: string[];
-  fuzzyThreshold: number;
-  caseSensitive: boolean;
-  ignoreAccents: boolean;
-};
+export type Question = S["QuestionOut"];
 
 // dane wysylane przy zapisie pytania
-export type QuestionIn = Omit<Question, "id" | "position" | "origin" | "sourceQuote" | "media"> & {
-  mediaId: string | null;
-};
+export type QuestionIn = S["QuestionIn"];
 
-export type Quiz = {
-  id: string;
-  title: string;
-  description: string;
-  language: Lang;
-  visibility: Visibility;
-  tags: string[];
-  shareToken: string | null;
-  cover: Media | null;
-  isOwner: boolean;
-  authorName: string;
-  questionCount: number;
-  modes: ModeStatus[];
-  createdAt: string;
-  updatedAt: string;
-};
+export type Quiz = S["QuizOut"];
 
+// pelne pytania: tylko wlasciciel (edytor)
 export type QuizDetail = Quiz & { questions: Question[] };
+
+// pytanie gracza: bez poprawnych odpowiedzi, wyjasnienia i cytatu (sprawdza serwer)
+export type PlayerQuestion = S["PlayerQuestionOut"];
+
+// quiz do grania i podgladu (wlasciciel tez dostaje tu pelne pytania, ale ich nie uzywamy)
+export type QuizView = Quiz & { questions: PlayerQuestion[] };
+
+// wynik sprawdzenia odpowiedzi na serwerze: dopiero teraz poprawne opcje i wyjasnienie
+export type CheckResult = S["CheckOut"];
 
 export type QuizIn = {
   title: string;
@@ -70,7 +44,8 @@ export function listQuizzes(q = "", visibility = "") {
 
 export const createQuiz = (data: QuizIn) => api<QuizDetail>("/quizzes", { json: data });
 export const getQuiz = (id: string) => api<QuizDetail>(`/quizzes/${id}`);
-export const getShared = (token: string) => api<QuizDetail>(`/shared/${token}`);
+export const getShared = (token: string) => api<QuizView>(`/shared/${token}`);
+export const getQuizView = (id: string) => api<QuizView>(`/quizzes/${id}`);
 export const updateQuiz = (id: string, data: Partial<QuizIn>) =>
   api<QuizDetail>(`/quizzes/${id}`, { method: "PATCH", json: data });
 export const deleteQuiz = (id: string) => api<void>(`/quizzes/${id}`, { method: "DELETE" });
@@ -87,8 +62,12 @@ export const deleteQuestion = (id: string) => api<void>(`/questions/${id}`, { me
 export const duplicateQuestion = (id: string) =>
   api<Question>(`/questions/${id}/duplicate`, { method: "POST" });
 
-// sprawdzenie odpowiedzi otwartej na serwerze (token = podglad z linku)
-export function checkOpenAnswer(id: string, odp: string, token?: string) {
+// sprawdzenie odpowiedzi na serwerze: wybrane opcje albo tekst (token = podglad z linku)
+export function checkAnswer(
+  id: string,
+  answer: { optionIds?: string[]; odp?: string },
+  token?: string,
+) {
   const query = token ? `?token=${encodeURIComponent(token)}` : "";
-  return api<{ correct: boolean }>(`/questions/${id}/check${query}`, { json: { odp } });
+  return api<CheckResult>(`/questions/${id}/check${query}`, { json: answer });
 }

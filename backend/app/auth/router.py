@@ -17,7 +17,7 @@ from app.auth.sessions import (
     deleteUserSessions,
     setSessionCookie,
 )
-from app.common.ratelimit import rateLimit
+from app.common.ratelimit import hit, rateLimit
 from app.config import getSettings
 from app.db.redis import getRedis
 from app.db.session import getDb
@@ -65,6 +65,8 @@ async def login(
     db: AsyncSession = Depends(getDb),
     redis: Redis = Depends(getRedis),
 ) -> MeOut | StatusOut:
+    # limit takze na adres e-mail (zgadywanie hasla jednego konta z wielu adresow IP)
+    await hit(redis, f"rl:login-email:{data.email.strip().lower()}", 10, 900)
     user = await service.findUser(db, data.email)
     passOk = checkPassword(data.password, user.passwordHash if user else DUMMY_HASH)
     if not user or not passOk:
