@@ -10,7 +10,12 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: string; json?: unknown; form?: FormData };
+type Options = {
+  method?: string;
+  json?: unknown;
+  form?: FormData;
+  headers?: Record<string, string>;
+};
 
 function readCsrf(): string {
   const row = document.cookie.split("; ").find((c) => c.startsWith("qf_csrf="));
@@ -19,7 +24,7 @@ function readCsrf(): string {
 
 // wspolna funkcja do zapytan: JSON, ciasteczka sesji, naglowek CSRF, bledy jako ApiError
 export async function api<T>(path: string, opts: Options = {}): Promise<T> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...opts.headers };
   let body: BodyInit | undefined;
   if (opts.json !== undefined) {
     headers["Content-Type"] = "application/json";

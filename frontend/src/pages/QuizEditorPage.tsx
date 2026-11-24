@@ -16,6 +16,7 @@ import { emptyDraft, toDraft, toPayload, validate, type Draft } from "@/componen
 import { QuestionEditor } from "@/components/quiz/QuestionEditor";
 import { QuestionList } from "@/components/quiz/QuestionList";
 import { QuizModes } from "@/components/quiz/QuizModes";
+import { QuizTests } from "@/modes/test/QuizTests";
 import { QuizSettings } from "@/components/quiz/QuizSettings";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -187,6 +188,14 @@ export function QuizEditorPage() {
             </summary>
             <div className="mt-4">
               <QuizModes quiz={quiz} />
+            </div>
+          </details>
+          <details className="border-t border-line pt-4">
+            <summary className="pixel cursor-pointer uppercase text-mut hover:text-fg">
+              {t("linktest:section")}
+            </summary>
+            <div className="mt-4">
+              <QuizTests quizId={quiz.id} available={quiz.questions.length >= 5} />
             </div>
           </details>
         </div>

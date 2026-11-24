@@ -6,6 +6,7 @@ import { Notice } from "@/components/ui/Notice";
 import { errorText } from "@/lib/errors";
 import { issueText } from "@/modes/issueText";
 import { LearnSetup } from "@/modes/solo/LearnSetup";
+import { QuizTests } from "@/modes/test/QuizTests";
 
 // ustawienia trybu dla wybranego quizu; kazdy tryb ma wlasny ekran (na razie nauka)
 export function ModeSetupPage() {
@@ -48,6 +49,12 @@ export function ModeSetupPage() {
         </Notice>
       ) : modeId === "learn" ? (
         <LearnSetup quizId={quiz.id} token={token} />
+      ) : modeId === "test" ? (
+        quiz.isOwner ? (
+          <QuizTests quizId={quiz.id} available />
+        ) : (
+          <Notice kind="info">{t("ownerOnly")}</Notice>
+        )
       ) : (
         <Notice kind="info">{t("soon")}</Notice>
       )}

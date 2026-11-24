@@ -20,3 +20,4 @@ class ModeStatus(BaseModel):
 class ModeOut(BaseModel):
     id: str
     ready: bool
+    ownerOnly: bool = False  # tylko autor quizu uruchamia tryb

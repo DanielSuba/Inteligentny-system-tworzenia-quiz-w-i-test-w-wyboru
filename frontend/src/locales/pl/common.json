@@ -89,7 +89,11 @@
     "mode_not_found": "Nie ma takiego trybu gry.",
     "model_not_allowed": "Ten model nie jest dostępny na kluczu systemowym. Wybierz model z listy albo dodaj własny klucz.",
     "storage_quota": "Brak miejsca na pliki: usuń nieużywane media albo wybierz mniejszy plik.",
-    "embeddings_unavailable": "Embeddingi są niedostępne: ustaw EMBED_MODEL i uruchom model w LM Studio."
+    "embeddings_unavailable": "Embeddingi są niedostępne: ustaw EMBED_MODEL i uruchom model w LM Studio.",
+    "test_not_found": "Nie znaleziono testu.",
+    "test_closed": "Ten test jest zamknięty.",
+    "attempt_not_found": "Nie znaleziono podejścia. Zacznij od nowa.",
+    "attempt_finished": "To podejście jest już zakończone."
   },
   "health": {
     "title": "Stan systemu",

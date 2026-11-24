@@ -1,0 +1,60 @@
+{
+  "title": "Test",
+  "questions_one": "{{count}} question",
+  "questions_other": "{{count}} questions",
+  "about": {
+    "what": "This test is part of an engineering thesis about AI-generated quiz questions. We check how hard the questions are, not you.",
+    "rules": "You answer each question once, without going back. You will see your score at the end. There is no time limit.",
+    "data": "We store only your nickname, answers and answer times. No account or e-mail needed."
+  },
+  "nick": "Nickname",
+  "nickHint": "2 to 24 characters. It doesn't have to be your real name.",
+  "nickError": "Nickname must have 2 to 24 characters.",
+  "consent": "I agree to take part in the study and to my answers being stored for analysis.",
+  "start": "Start",
+  "progress": "Question {{n}} of {{total}}",
+  "closed": "This test is closed and no longer accepts answers.",
+  "result": {
+    "title": "Result",
+    "thanks": "Thank you, {{nick}}!",
+    "yours": "Your answer: {{a}}",
+    "correct": "Correct: {{a}}",
+    "noReview": "The author does not show correct answers."
+  },
+  "owner": {
+    "hint": "Link test: people without an account answer every question once, without hints, and you get an item analysis. Questions are copied when the test is created.",
+    "unavailable": "This quiz can't be used for a test: {{issues}}.",
+    "testTitle": "Test title (empty = quiz title)",
+    "showAnswers": "Show correct answers at the end",
+    "create": "Create test",
+    "created": "Test created. Copy the link and send it to participants.",
+    "open": "open",
+    "closed": "closed",
+    "counts": "attempts: {{started}}, complete: {{finished}} · questions: {{n}}",
+    "link": "Test link",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "analysis": "Item analysis",
+    "export": "Export CSV",
+    "close": "Close",
+    "reopen": "Reopen",
+    "revealAnswers": "Show answers",
+    "hideAnswers": "Hide answers",
+    "deleteData": "Delete results",
+    "deleteDataConfirm": "Delete all attempts of this test? This can't be undone.",
+    "dataDeleted": "Results deleted.",
+    "delete": "Delete test",
+    "deleteConfirm": "Delete the test with its results? The link will stop working."
+  },
+  "analysis": {
+    "title": "Item analysis",
+    "back": "Back to quiz",
+    "attempts": "attempts: {{started}}, complete: {{finished}}",
+    "tooFew": "Not enough attempts for the discrimination index D: {{n}} complete needed, {{have}} so far. Difficulty p and option choices are shown already.",
+    "p": "Difficulty p",
+    "d": "Discrimination D",
+    "answered": "Answers",
+    "time": "Mean time"
+  },
+  "section": "Link tests"
+}

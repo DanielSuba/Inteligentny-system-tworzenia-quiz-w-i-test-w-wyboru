@@ -89,7 +89,11 @@
     "mode_not_found": "No such game mode.",
     "model_not_allowed": "This model is not available with the system key. Pick a model from the list or add your own key.",
     "storage_quota": "Storage quota exceeded: remove unused media or pick a smaller file.",
-    "embeddings_unavailable": "Embeddings are unavailable: set EMBED_MODEL and load the model in LM Studio."
+    "embeddings_unavailable": "Embeddings are unavailable: set EMBED_MODEL and load the model in LM Studio.",
+    "test_not_found": "Test not found.",
+    "test_closed": "This test is closed.",
+    "attempt_not_found": "Attempt not found. Start again.",
+    "attempt_finished": "This attempt is already finished."
   },
   "health": {
     "title": "System status",

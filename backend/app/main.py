@@ -19,6 +19,7 @@ from app.generation.router import router as generationRouter
 from app.generation.stale import interruptAll
 from app.generation.tasks import broker
 from app.learn.router import router as learnRouter
+from app.linktest.router import router as testsRouter
 from app.media.router import router as mediaRouter
 from app.modes.router import router as modesRouter
 from app.profile.router import router as meRouter
@@ -73,6 +74,7 @@ app.include_router(sourcesRouter, prefix="/api")
 app.include_router(generationRouter, prefix="/api")
 app.include_router(learnRouter, prefix="/api")
 app.include_router(modesRouter, prefix="/api")
+app.include_router(testsRouter, prefix="/api")
 
 # pliki uzytkownikow (avatary)
 app.mount(URL_PREFIX.rstrip("/"), StaticFiles(directory=getStorage().root), name="media")

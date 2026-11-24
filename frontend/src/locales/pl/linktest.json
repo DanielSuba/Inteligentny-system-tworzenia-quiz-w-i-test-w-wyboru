@@ -1,0 +1,62 @@
+{
+  "title": "Test",
+  "questions_one": "{{count}} pytanie",
+  "questions_few": "{{count}} pytania",
+  "questions_many": "{{count}} pytań",
+  "questions_other": "{{count}} pytania",
+  "about": {
+    "what": "Ten test jest częścią pracy inżynierskiej o pytaniach quizowych generowanych przez AI. Sprawdzamy, jak trudne są pytania, a nie Ciebie.",
+    "rules": "Odpowiadasz na każde pytanie raz, bez cofania. Wynik zobaczysz na końcu. Nie ma limitu czasu.",
+    "data": "Zapisujemy tylko nick, odpowiedzi i czas odpowiedzi. Nie potrzebujesz konta ani e-maila."
+  },
+  "nick": "Nick",
+  "nickHint": "Od 2 do 24 znaków. Nie musi to być prawdziwe imię.",
+  "nickError": "Nick musi mieć od 2 do 24 znaków.",
+  "consent": "Zgadzam się na udział w badaniu i zapis moich odpowiedzi do analizy.",
+  "start": "Rozpocznij",
+  "progress": "Pytanie {{n}} z {{total}}",
+  "closed": "Ten test jest zamknięty i nie przyjmuje już odpowiedzi.",
+  "result": {
+    "title": "Wynik",
+    "thanks": "Dziękujemy, {{nick}}!",
+    "yours": "Twoja odpowiedź: {{a}}",
+    "correct": "Poprawna: {{a}}",
+    "noReview": "Autor testu nie pokazuje poprawnych odpowiedzi."
+  },
+  "owner": {
+    "hint": "Test z linku: osoby bez konta odpowiadają na wszystkie pytania raz, bez podpowiedzi, a Ty dostajesz analizę pytań. Pytania są kopiowane w chwili tworzenia testu.",
+    "unavailable": "Ten quiz nie nadaje się na test: {{issues}}.",
+    "testTitle": "Tytuł testu (puste = tytuł quizu)",
+    "showAnswers": "Pokazuj poprawne odpowiedzi po zakończeniu",
+    "create": "Utwórz test",
+    "created": "Test utworzony. Skopiuj link i roześlij go uczestnikom.",
+    "open": "otwarty",
+    "closed": "zamknięty",
+    "counts": "podejścia: {{started}}, pełne: {{finished}} · pytań: {{n}}",
+    "link": "Link do testu",
+    "copy": "Kopiuj link",
+    "copied": "Link skopiowany.",
+    "analysis": "Analiza pytań",
+    "export": "Eksport CSV",
+    "close": "Zamknij",
+    "reopen": "Otwórz ponownie",
+    "revealAnswers": "Pokazuj odpowiedzi",
+    "hideAnswers": "Ukryj odpowiedzi",
+    "deleteData": "Usuń wyniki",
+    "deleteDataConfirm": "Usunąć wszystkie podejścia tego testu? Tego nie da się cofnąć.",
+    "dataDeleted": "Wyniki usunięte.",
+    "delete": "Usuń test",
+    "deleteConfirm": "Usunąć test razem z wynikami? Link przestanie działać."
+  },
+  "analysis": {
+    "title": "Analiza pytań",
+    "back": "Wróć do quizu",
+    "attempts": "podejścia: {{started}}, pełne: {{finished}}",
+    "tooFew": "Za mało podejść na wskaźnik dyskryminacji D: potrzeba {{n}} pełnych, jest {{have}}. Trudność p i wybór opcji liczone są już teraz.",
+    "p": "Trudność p",
+    "d": "Dyskryminacja D",
+    "answered": "Odpowiedzi",
+    "time": "Średni czas"
+  },
+  "section": "Testy z linku"
+}

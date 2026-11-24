@@ -62,6 +62,7 @@ export function PlayPage() {
                   {!m.ready && <span className="pixel ml-2 text-mut uppercase">{t("soon")}</span>}
                 </p>
                 <p className="text-sm text-mut">{t(`modes.${m.id}.desc`)}</p>
+                {m.ownerOnly && <p className="text-sm text-mut">{t("ownerOnly")}</p>}
                 {status && !status.available && (
                   <p className="text-sm text-bad">
                     {t("unavailable")}

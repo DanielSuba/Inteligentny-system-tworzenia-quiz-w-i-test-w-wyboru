@@ -25,6 +25,7 @@ class Mode:
     id: str
     ready: bool  # False = "wkrotce" (tryb jeszcze nie zrobiony)
     check: Callable[[QuizFacts], list[Issue]]
+    ownerOnly: bool = False  # tylko autor quizu uruchamia tryb (np. test z linku)
 
 
 def needQuestions(f: QuizFacts, n: int = 1) -> list[Issue]:

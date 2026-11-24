@@ -6,7 +6,8 @@ import { MediaView } from "@/components/quiz/MediaView";
 import { Button } from "@/components/ui/Button";
 
 type Props = {
-  q: PlayQuestion;
+  // pytanie bez poprawnych odpowiedzi (nauka i test z linku)
+  q: Pick<PlayQuestion, "id" | "type" | "text" | "media" | "options">;
   feedback: Feedback | null; // po odpowiedzi: wynik z serwera
   busy: boolean;
   onAnswer: (a: AnswerIn) => void;

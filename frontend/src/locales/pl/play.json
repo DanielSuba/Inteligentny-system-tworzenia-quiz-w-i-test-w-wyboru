@@ -18,6 +18,10 @@
     "jeopardy": {
       "name": "Jeopardy",
       "desc": "Plansza z kategoriami i punktami."
+    },
+    "test": {
+      "name": "Test z linku",
+      "desc": "Osoby bez konta odpowiadają raz na wszystkie pytania; dostajesz analizę pytań."
     }
   },
   "pick": {
@@ -58,5 +62,6 @@
     "progress": "Twój postęp: opanowane {{pct}}%"
   },
   "short": "Graj",
-  "setupTitle": "Ustawienia"
+  "setupTitle": "Ustawienia",
+  "ownerOnly": "Tworzy autor quizu"
 }

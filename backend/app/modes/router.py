@@ -28,7 +28,7 @@ LIMIT = 50
 
 @router.get("/modes")
 async def listModes() -> list[ModeOut]:
-    return [ModeOut(id=m.id, ready=m.ready) for m in MODES]
+    return [ModeOut(id=m.id, ready=m.ready, ownerOnly=m.ownerOnly) for m in MODES]
 
 
 # quizy, ktorymi mozna zagrac w tryb: wlasne i publiczne, zgodne i niewylaczone przez autora
@@ -45,7 +45,11 @@ async def playableQuizzes(
     stmt = (
         select(Quiz)
         .options(lazyload(Quiz.questions))
-        .where(or_(Quiz.ownerId == user.id, Quiz.visibility == "public"))
+        .where(
+            Quiz.ownerId == user.id
+            if BY_ID[modeId].ownerOnly
+            else or_(Quiz.ownerId == user.id, Quiz.visibility == "public")
+        )
         .order_by((Quiz.ownerId == user.id).desc(), Quiz.updatedAt.desc())
         .limit(200)
     )

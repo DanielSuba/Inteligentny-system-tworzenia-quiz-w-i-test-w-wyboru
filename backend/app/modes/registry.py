@@ -3,13 +3,13 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modes import jeopardy, kahoot, learn
+from app.modes import jeopardy, kahoot, learn, test
 from app.modes.base import Mode, QuizFacts
 from app.modes.schemas import IssueOut, ModeStatus
 from app.quizzes.models import Question
 
 # wszystkie tryby gry; nowy tryb = nowy plik w app/modes/ i wpis tutaj
-MODES: list[Mode] = [learn.MODE, kahoot.MODE, jeopardy.MODE]
+MODES: list[Mode] = [learn.MODE, test.MODE, kahoot.MODE, jeopardy.MODE]
 BY_ID = {m.id: m for m in MODES}
 
 

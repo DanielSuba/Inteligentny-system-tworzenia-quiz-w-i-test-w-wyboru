@@ -8,6 +8,8 @@ import { GenerationReviewPage } from "@/pages/GenerationReviewPage";
 import { HealthPage } from "@/pages/HealthPage";
 import { HomePage } from "@/pages/HomePage";
 import { LearnPage } from "@/pages/LearnPage";
+import { TestAnalysisPage } from "@/pages/TestAnalysisPage";
+import { TestPage } from "@/pages/TestPage";
 import { ModeSetupPage } from "@/pages/ModeSetupPage";
 import { PlayPage } from "@/pages/PlayPage";
 import { PlayPickPage } from "@/pages/PlayPickPage";
@@ -127,6 +129,16 @@ const router = createBrowserRouter([
         element: (
           <RequireAuth>
             <ModeSetupPage />
+          </RequireAuth>
+        ),
+      },
+      // test z linku dziala tez dla gosci
+      { path: "/test/:token", element: <TestPage /> },
+      {
+        path: "/tests/:testId",
+        element: (
+          <RequireAuth>
+            <TestAnalysisPage />
           </RequireAuth>
         ),
       },

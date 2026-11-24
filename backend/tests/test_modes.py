@@ -86,4 +86,4 @@ async def test_play_list_shows_only_available_quizzes(client, other, outbox):
     assert [q["title"] for q in res["quizzes"]] == ["Publiczny"]
     assert (await other.get("/api/play/poker/quizzes")).status_code == 404
     modes = (await other.get("/api/modes")).json()
-    assert [m["id"] for m in modes] == ["learn", "kahoot", "jeopardy"]
+    assert [m["id"] for m in modes] == ["learn", "test", "kahoot", "jeopardy"]

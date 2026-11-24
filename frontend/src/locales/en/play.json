@@ -18,6 +18,10 @@
     "jeopardy": {
       "name": "Jeopardy",
       "desc": "A board of categories and points."
+    },
+    "test": {
+      "name": "Link test",
+      "desc": "People without an account answer every question once; you get an item analysis."
     }
   },
   "pick": {
@@ -58,5 +62,6 @@
     "progress": "Your progress: mastered {{pct}}%"
   },
   "short": "Play",
-  "setupTitle": "Settings"
+  "setupTitle": "Settings",
+  "ownerOnly": "Created by the quiz author"
 }
