@@ -12,7 +12,11 @@ export default defineConfig({
   server: {
     port: 5173,
     // zapytania /api ida do backendu FastAPI
-    proxy: { "/api": "http://localhost:8000" },
+    proxy: {
+      "/api": "http://localhost:8000",
+      // gra w czasie rzeczywistym (socket.io, websocket)
+      "/ws": { target: "http://localhost:8000", ws: true },
+    },
   },
   test: {
     environment: "jsdom",

@@ -1,6 +1,7 @@
 # wszystkie modele w jednym miejscu, zeby Alembic i testy widzialy kazda tabele
 from app.auth.models import EmailToken, User
 from app.cosmetics.models import CosmeticItem, UserCosmetic
+from app.game.models import GameSession, Player, PlayerAnswer
 from app.generation.models import GeneratedQuestion, GenerationJob, QuestionReview
 from app.learn.models import LearningProgress, LearningSession, LearnSettings
 from app.linktest.models import QuizTest, TestAnswer, TestAttempt
@@ -30,6 +31,9 @@ __all__ = [
     "LearningProgress",
     "LearningSession",
     "LearnSettings",
+    "GameSession",
+    "Player",
+    "PlayerAnswer",
     "QuizTest",
     "TestAnswer",
     "TestAttempt",

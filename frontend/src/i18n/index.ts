@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import enAuth from "@/locales/en/auth.json";
 import enGenerate from "@/locales/en/generate.json";
+import enGame from "@/locales/en/game.json";
 import enLearn from "@/locales/en/learn.json";
 import enLinktest from "@/locales/en/linktest.json";
 import enPlay from "@/locales/en/play.json";
@@ -11,6 +12,7 @@ import enQuiz from "@/locales/en/quiz.json";
 import enSecurity from "@/locales/en/security.json";
 import plAuth from "@/locales/pl/auth.json";
 import plGenerate from "@/locales/pl/generate.json";
+import plGame from "@/locales/pl/game.json";
 import plLearn from "@/locales/pl/learn.json";
 import plLinktest from "@/locales/pl/linktest.json";
 import plPlay from "@/locales/pl/play.json";
@@ -30,6 +32,7 @@ export const resources = {
     security: plSecurity,
     generate: plGenerate,
     learn: plLearn,
+    game: plGame,
     linktest: plLinktest,
     play: plPlay,
   },
@@ -41,6 +44,7 @@ export const resources = {
     security: enSecurity,
     generate: enGenerate,
     learn: enLearn,
+    game: enGame,
     linktest: enLinktest,
     play: enPlay,
   },
@@ -50,7 +54,18 @@ i18n.use(initReactI18next).init({
   resources,
   lng: getSavedLocale(),
   fallbackLng: "pl",
-  ns: ["common", "auth", "profile", "quiz", "security", "generate", "learn", "play", "linktest"],
+  ns: [
+    "common",
+    "auth",
+    "profile",
+    "quiz",
+    "security",
+    "generate",
+    "learn",
+    "play",
+    "linktest",
+    "game",
+  ],
   defaultNS: "common",
   interpolation: { escapeValue: false },
 });

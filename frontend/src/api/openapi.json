@@ -58,6 +58,33 @@
         "title": "AnalysisOut",
         "type": "object"
       },
+      "AnswerEvent": {
+        "properties": {
+          "odp": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Odp",
+            "type": "string"
+          },
+          "optionKeys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Optionkeys",
+            "type": "array"
+          },
+          "questionKey": {
+            "title": "Questionkey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionKey"
+        ],
+        "title": "AnswerEvent",
+        "type": "object"
+      },
       "AnswerIn": {
         "properties": {
           "odp": {
@@ -601,6 +628,365 @@
         "title": "EstimateOut",
         "type": "object"
       },
+      "EventsSchema": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/AnswerEvent"
+          },
+          "host": {
+            "$ref": "#/components/schemas/HostEvent"
+          },
+          "view": {
+            "$ref": "#/components/schemas/GameView"
+          }
+        },
+        "required": [
+          "view",
+          "answer",
+          "host"
+        ],
+        "title": "EventsSchema",
+        "type": "object"
+      },
+      "GameCreated": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "hostToken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosttoken"
+          }
+        },
+        "required": [
+          "code",
+          "hostToken"
+        ],
+        "title": "GameCreated",
+        "type": "object"
+      },
+      "GameIn": {
+        "properties": {
+          "mode": {
+            "const": "kahoot",
+            "default": "kahoot",
+            "title": "Mode",
+            "type": "string"
+          },
+          "quizId": {
+            "title": "Quizid",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/GameSettings"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          }
+        },
+        "required": [
+          "quizId"
+        ],
+        "title": "GameIn",
+        "type": "object"
+      },
+      "GameInfo": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "joinable": {
+            "title": "Joinable",
+            "type": "boolean"
+          },
+          "maxPlayers": {
+            "title": "Maxplayers",
+            "type": "integer"
+          },
+          "phase": {
+            "enum": [
+              "lobby",
+              "question",
+              "grading",
+              "reveal",
+              "leaderboard",
+              "finished"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "players": {
+            "title": "Players",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "phase",
+          "players",
+          "maxPlayers",
+          "joinable"
+        ],
+        "title": "GameInfo",
+        "type": "object"
+      },
+      "GameSettings": {
+        "properties": {
+          "basePoints": {
+            "default": 1000,
+            "maximum": 2000.0,
+            "minimum": 100.0,
+            "title": "Basepoints",
+            "type": "integer"
+          },
+          "display": {
+            "default": "shared_screen",
+            "enum": [
+              "shared_screen",
+              "own_device"
+            ],
+            "title": "Display",
+            "type": "string"
+          },
+          "hostPlays": {
+            "default": false,
+            "title": "Hostplays",
+            "type": "boolean"
+          },
+          "leaderboardEach": {
+            "default": true,
+            "title": "Leaderboardeach",
+            "type": "boolean"
+          },
+          "maxPlayers": {
+            "default": 16,
+            "maximum": 16.0,
+            "minimum": 2.0,
+            "title": "Maxplayers",
+            "type": "integer"
+          },
+          "openGrading": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "host"
+            ],
+            "title": "Opengrading",
+            "type": "string"
+          },
+          "pauseOnHostLeave": {
+            "default": true,
+            "title": "Pauseonhostleave",
+            "type": "boolean"
+          },
+          "shuffleOptions": {
+            "default": false,
+            "title": "Shuffleoptions",
+            "type": "boolean"
+          },
+          "shuffleQuestions": {
+            "default": false,
+            "title": "Shufflequestions",
+            "type": "boolean"
+          },
+          "speedBonus": {
+            "default": true,
+            "title": "Speedbonus",
+            "type": "boolean"
+          },
+          "streakBonus": {
+            "default": true,
+            "title": "Streakbonus",
+            "type": "boolean"
+          },
+          "timeLimitS": {
+            "default": 20,
+            "maximum": 240.0,
+            "minimum": 5.0,
+            "title": "Timelimits",
+            "type": "integer"
+          }
+        },
+        "title": "GameSettings",
+        "type": "object"
+      },
+      "GameView": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "display": {
+            "enum": [
+              "shared_screen",
+              "own_device"
+            ],
+            "title": "Display",
+            "type": "string"
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endsat"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewHost"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "leaderboard": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderRow"
+            },
+            "title": "Leaderboard",
+            "type": "array"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewMe"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "phase": {
+            "enum": [
+              "lobby",
+              "question",
+              "grading",
+              "reveal",
+              "leaderboard",
+              "finished"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/ViewPlayer"
+            },
+            "title": "Players",
+            "type": "array"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remainingMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remainingms"
+          },
+          "reveal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewReveal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serverNow": {
+            "title": "Servernow",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "mode",
+          "phase",
+          "display",
+          "index",
+          "total",
+          "question",
+          "endsAt",
+          "serverNow",
+          "paused",
+          "remainingMs",
+          "answered",
+          "players",
+          "me",
+          "reveal",
+          "leaderboard",
+          "host"
+        ],
+        "title": "GameView",
+        "type": "object"
+      },
       "GenQuestionOut": {
         "properties": {
           "chunkText": {
@@ -694,6 +1080,34 @@
         "title": "GenQuestionOut",
         "type": "object"
       },
+      "GradingRow": {
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "boolean"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "odp": {
+            "title": "Odp",
+            "type": "string"
+          },
+          "playerId": {
+            "title": "Playerid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "playerId",
+          "nickname",
+          "odp",
+          "correct"
+        ],
+        "title": "GradingRow",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -705,6 +1119,80 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HostEvent": {
+        "properties": {
+          "action": {
+            "enum": [
+              "start",
+              "next",
+              "pause",
+              "resume",
+              "skip",
+              "addTime",
+              "adjust",
+              "kick",
+              "end",
+              "grade",
+              "finishGrading"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": -100000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "playerId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Playerid"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 120.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "HostEvent",
         "type": "object"
       },
       "IssueOut": {
@@ -1080,6 +1568,64 @@
           "createdAt"
         ],
         "title": "JobOut",
+        "type": "object"
+      },
+      "JoinIn": {
+        "properties": {
+          "nickname": {
+            "default": "",
+            "maxLength": 24,
+            "title": "Nickname",
+            "type": "string"
+          }
+        },
+        "title": "JoinIn",
+        "type": "object"
+      },
+      "JoinOut": {
+        "properties": {
+          "playerId": {
+            "title": "Playerid",
+            "type": "string"
+          },
+          "playerToken": {
+            "title": "Playertoken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "playerToken",
+          "playerId"
+        ],
+        "title": "JoinOut",
+        "type": "object"
+      },
+      "LeaderRow": {
+        "properties": {
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "nickname",
+          "score",
+          "delta"
+        ],
+        "title": "LeaderRow",
         "type": "object"
       },
       "LoginIn": {
@@ -3340,6 +3886,272 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "ViewHost": {
+        "properties": {
+          "answerKey": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answerkey"
+          },
+          "grading": {
+            "items": {
+              "$ref": "#/components/schemas/GradingRow"
+            },
+            "title": "Grading",
+            "type": "array"
+          },
+          "pausedByHostLeave": {
+            "title": "Pausedbyhostleave",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answerKey",
+          "grading",
+          "pausedByHostLeave"
+        ],
+        "title": "ViewHost",
+        "type": "object"
+      },
+      "ViewMe": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lastCorrect": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastcorrect"
+          },
+          "lastPoints": {
+            "title": "Lastpoints",
+            "type": "integer"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "streak": {
+            "title": "Streak",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "nickname",
+          "score",
+          "rank",
+          "answered",
+          "lastCorrect",
+          "lastPoints",
+          "streak"
+        ],
+        "title": "ViewMe",
+        "type": "object"
+      },
+      "ViewOption": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "ViewOption",
+        "type": "object"
+      },
+      "ViewPlayer": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isHost": {
+            "title": "Ishost",
+            "type": "boolean"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "nickname",
+          "score",
+          "connected",
+          "isHost",
+          "answered"
+        ],
+        "title": "ViewPlayer",
+        "type": "object"
+      },
+      "ViewQuestion": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ViewOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "timeLimitS": {
+            "title": "Timelimits",
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "single",
+              "multi",
+              "true_false",
+              "open"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "index",
+          "type",
+          "text",
+          "media",
+          "options",
+          "timeLimitS"
+        ],
+        "title": "ViewQuestion",
+        "type": "object"
+      },
+      "ViewReveal": {
+        "properties": {
+          "accepted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Accepted",
+            "type": "array"
+          },
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "correctCount": {
+            "title": "Correctcount",
+            "type": "integer"
+          },
+          "correctKeys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Correctkeys",
+            "type": "array"
+          },
+          "distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Distribution",
+            "type": "object"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "correctKeys",
+          "accepted",
+          "explanation",
+          "distribution",
+          "correctCount",
+          "answers"
+        ],
+        "title": "ViewReveal",
+        "type": "object"
+      },
       "app__auth__schemas__StatusOut": {
         "properties": {
           "status": {
@@ -3715,6 +4527,202 @@
         "summary": "Verifyemail",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/games": {
+      "post": {
+        "operationId": "createGame_api_games_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Creategame",
+        "tags": [
+          "games"
+        ]
+      }
+    },
+    "/api/games-schema": {
+      "get": {
+        "operationId": "eventsSchema_api_games_schema_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsSchema"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Eventsschema",
+        "tags": [
+          "games"
+        ]
+      }
+    },
+    "/api/games/{code}": {
+      "get": {
+        "operationId": "gameInfo_api_games__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Gameinfo",
+        "tags": [
+          "games"
+        ]
+      }
+    },
+    "/api/games/{code}/join": {
+      "post": {
+        "operationId": "joinGame_api_games__code__join_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Joingame",
+        "tags": [
+          "games"
+        ]
+      }
+    },
+    "/api/games/{code}/qr.svg": {
+      "get": {
+        "operationId": "gameQr_api_games__code__qr_svg_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Gameqr",
+        "tags": [
+          "games"
         ]
       }
     },

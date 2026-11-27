@@ -157,6 +157,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creategame */
+        post: operations["createGame_api_games_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games-schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Eventsschema */
+        get: operations["eventsSchema_api_games_schema_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gameinfo */
+        get: operations["gameInfo_api_games__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{code}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Joingame */
+        post: operations["joinGame_api_games__code__join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{code}/qr.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gameqr */
+        get: operations["gameQr_api_games__code__qr_svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/generated/{gid}/accept": {
         parameters: {
             query?: never;
@@ -1119,6 +1204,18 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** AnswerEvent */
+        AnswerEvent: {
+            /**
+             * Odp
+             * @default
+             */
+            odp: string;
+            /** Optionkeys */
+            optionKeys?: string[];
+            /** Questionkey */
+            questionKey: string;
+        };
         /** AnswerIn */
         AnswerIn: {
             /**
@@ -1324,6 +1421,157 @@ export interface components {
             /** Tokensout */
             tokensOut: number;
         };
+        /** EventsSchema */
+        EventsSchema: {
+            answer: components["schemas"]["AnswerEvent"];
+            host: components["schemas"]["HostEvent"];
+            view: components["schemas"]["GameView"];
+        };
+        /** GameCreated */
+        GameCreated: {
+            /** Code */
+            code: string;
+            /** Hosttoken */
+            hostToken: string | null;
+        };
+        /** GameIn */
+        GameIn: {
+            /**
+             * Mode
+             * @default kahoot
+             * @constant
+             */
+            mode: "kahoot";
+            /** Quizid */
+            quizId: string;
+            settings?: components["schemas"]["GameSettings"];
+            /** Token */
+            token?: string | null;
+        };
+        /** GameInfo */
+        GameInfo: {
+            /** Code */
+            code: string;
+            /** Joinable */
+            joinable: boolean;
+            /** Maxplayers */
+            maxPlayers: number;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "lobby" | "question" | "grading" | "reveal" | "leaderboard" | "finished";
+            /** Players */
+            players: number;
+            /** Title */
+            title: string;
+        };
+        /** GameSettings */
+        GameSettings: {
+            /**
+             * Basepoints
+             * @default 1000
+             */
+            basePoints: number;
+            /**
+             * Display
+             * @default shared_screen
+             * @enum {string}
+             */
+            display: "shared_screen" | "own_device";
+            /**
+             * Hostplays
+             * @default false
+             */
+            hostPlays: boolean;
+            /**
+             * Leaderboardeach
+             * @default true
+             */
+            leaderboardEach: boolean;
+            /**
+             * Maxplayers
+             * @default 16
+             */
+            maxPlayers: number;
+            /**
+             * Opengrading
+             * @default auto
+             * @enum {string}
+             */
+            openGrading: "auto" | "host";
+            /**
+             * Pauseonhostleave
+             * @default true
+             */
+            pauseOnHostLeave: boolean;
+            /**
+             * Shuffleoptions
+             * @default false
+             */
+            shuffleOptions: boolean;
+            /**
+             * Shufflequestions
+             * @default false
+             */
+            shuffleQuestions: boolean;
+            /**
+             * Speedbonus
+             * @default true
+             */
+            speedBonus: boolean;
+            /**
+             * Streakbonus
+             * @default true
+             */
+            streakBonus: boolean;
+            /**
+             * Timelimits
+             * @default 20
+             */
+            timeLimitS: number;
+        };
+        /** GameView */
+        GameView: {
+            /** Answered */
+            answered: number;
+            /** Code */
+            code: string;
+            /**
+             * Display
+             * @enum {string}
+             */
+            display: "shared_screen" | "own_device";
+            /** Endsat */
+            endsAt: number | null;
+            host: components["schemas"]["ViewHost"] | null;
+            /** Index */
+            index: number;
+            /** Leaderboard */
+            leaderboard: components["schemas"]["LeaderRow"][];
+            me: components["schemas"]["ViewMe"] | null;
+            /** Mode */
+            mode: string;
+            /** Paused */
+            paused: boolean;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "lobby" | "question" | "grading" | "reveal" | "leaderboard" | "finished";
+            /** Players */
+            players: components["schemas"]["ViewPlayer"][];
+            question: components["schemas"]["ViewQuestion"] | null;
+            /** Remainingms */
+            remainingMs: number | null;
+            reveal: components["schemas"]["ViewReveal"] | null;
+            /** Servernow */
+            serverNow: number;
+            /** Title */
+            title: string;
+            /** Total */
+            total: number;
+        };
         /** GenQuestionOut */
         GenQuestionOut: {
             /** Chunktext */
@@ -1353,10 +1601,37 @@ export interface components {
             /** Validationerrors */
             validationErrors: string[];
         };
+        /** GradingRow */
+        GradingRow: {
+            /** Correct */
+            correct: boolean;
+            /** Nickname */
+            nickname: string;
+            /** Odp */
+            odp: string;
+            /** Playerid */
+            playerId: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HostEvent */
+        HostEvent: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "start" | "next" | "pause" | "resume" | "skip" | "addTime" | "adjust" | "kick" | "end" | "grade" | "finishGrading";
+            /** Correct */
+            correct?: boolean | null;
+            /** Delta */
+            delta?: number | null;
+            /** Playerid */
+            playerId?: string | null;
+            /** Seconds */
+            seconds?: number | null;
         };
         /** IssueOut */
         IssueOut: {
@@ -1519,6 +1794,32 @@ export interface components {
             tokensIn: number;
             /** Tokensout */
             tokensOut: number;
+        };
+        /** JoinIn */
+        JoinIn: {
+            /**
+             * Nickname
+             * @default
+             */
+            nickname: string;
+        };
+        /** JoinOut */
+        JoinOut: {
+            /** Playerid */
+            playerId: string;
+            /** Playertoken */
+            playerToken: string;
+        };
+        /** LeaderRow */
+        LeaderRow: {
+            /** Delta */
+            delta: number;
+            /** Id */
+            id: string;
+            /** Nickname */
+            nickname: string;
+            /** Score */
+            score: number;
         };
         /** LoginIn */
         LoginIn: {
@@ -2314,6 +2615,92 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** ViewHost */
+        ViewHost: {
+            /** Answerkey */
+            answerKey: string[] | null;
+            /** Grading */
+            grading: components["schemas"]["GradingRow"][];
+            /** Pausedbyhostleave */
+            pausedByHostLeave: boolean;
+        };
+        /** ViewMe */
+        ViewMe: {
+            /** Answered */
+            answered: boolean;
+            /** Id */
+            id: string;
+            /** Lastcorrect */
+            lastCorrect: boolean | null;
+            /** Lastpoints */
+            lastPoints: number;
+            /** Nickname */
+            nickname: string;
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+            /** Streak */
+            streak: number;
+        };
+        /** ViewOption */
+        ViewOption: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string | null;
+        };
+        /** ViewPlayer */
+        ViewPlayer: {
+            /** Answered */
+            answered: boolean;
+            /** Connected */
+            connected: boolean;
+            /** Id */
+            id: string;
+            /** Ishost */
+            isHost: boolean;
+            /** Nickname */
+            nickname: string;
+            /** Score */
+            score: number;
+        };
+        /** ViewQuestion */
+        ViewQuestion: {
+            /** Index */
+            index: number;
+            /** Key */
+            key: string;
+            media: components["schemas"]["MediaOut"] | null;
+            /** Options */
+            options: components["schemas"]["ViewOption"][];
+            /** Text */
+            text: string | null;
+            /** Timelimits */
+            timeLimitS: number;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "single" | "multi" | "true_false" | "open";
+        };
+        /** ViewReveal */
+        ViewReveal: {
+            /** Accepted */
+            accepted: string[];
+            /** Answers */
+            answers: number;
+            /** Correctcount */
+            correctCount: number;
+            /** Correctkeys */
+            correctKeys: string[];
+            /** Distribution */
+            distribution: {
+                [key: string]: number;
+            };
+            /** Explanation */
+            explanation: string;
+        };
         /** StatusOut */
         app__auth__schemas__StatusOut: {
             /** Status */
@@ -2593,6 +2980,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__auth__schemas__StatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createGame_api_games_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eventsSchema_api_games_schema_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventsSchema"];
+                };
+            };
+        };
+    };
+    gameInfo_api_games__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    joinGame_api_games__code__join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gameQr_api_games__code__qr_svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

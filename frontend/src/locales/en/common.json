@@ -12,7 +12,8 @@
     "quizzes": "My quizzes",
     "security": "Security",
     "general": "General",
-    "play": "Play"
+    "play": "Play",
+    "join": "Join"
   },
   "lang": {
     "label": "Language",
@@ -35,7 +36,7 @@
   "errors": {
     "network_error": "Can't reach the server.",
     "server_error": "Something went wrong on the server. Try again.",
-    "validation_error": "Check the fields.",
+    "validation_error": "Invalid data.",
     "too_many_requests": "Too many attempts. Wait a moment and try again.",
     "csrf_failed": "The form expired. Refresh the page.",
     "not_authenticated": "Log in to continue.",
@@ -93,7 +94,21 @@
     "test_not_found": "Test not found.",
     "test_closed": "This test is closed.",
     "attempt_not_found": "Attempt not found. Start again.",
-    "attempt_finished": "This attempt is already finished."
+    "attempt_finished": "This attempt is already finished.",
+    "game_not_found": "There is no game with this code or it has ended.",
+    "game_started": "The game has already started. You can only join in the lobby.",
+    "game_full": "The game is full.",
+    "nickname_taken": "This nickname is already taken in this game.",
+    "invalid_nickname": "Nickname must have 2 to 24 characters.",
+    "player_not_found": "Player not found. Join again.",
+    "not_host": "Only the game author can control it.",
+    "too_late": "Time to answer is up.",
+    "not_accepting": "You can't answer right now.",
+    "already_answered": "Your answer has already been sent.",
+    "no_players": "Nobody has joined yet.",
+    "wrong_phase": "You can't do that right now.",
+    "not_player": "You are not playing in this game.",
+    "not_connected": "Not connected to the game."
   },
   "health": {
     "title": "System status",

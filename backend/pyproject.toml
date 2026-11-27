@@ -32,6 +32,7 @@ dependencies = [
     "trafilatura>=2.3.1",
     "taskiq>=0.13.0",
     "taskiq-redis>=1.2.4",
+    "python-socketio>=5.18.1",
 ]
 
 [dependency-groups]
@@ -40,6 +41,7 @@ dev = [
     "pytest-asyncio",
     "httpx",
     "ruff",
+    "python-socketio[asyncio-client]>=5.18.1",
 ]
 
 [tool.uv]

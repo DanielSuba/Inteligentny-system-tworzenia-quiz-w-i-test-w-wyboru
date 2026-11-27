@@ -12,7 +12,8 @@
     "quizzes": "Moje quizy",
     "security": "Bezpieczeństwo",
     "general": "Ogólne",
-    "play": "Graj"
+    "play": "Graj",
+    "join": "Dołącz"
   },
   "lang": {
     "label": "Język",
@@ -35,7 +36,7 @@
   "errors": {
     "network_error": "Brak połączenia z serwerem.",
     "server_error": "Coś poszło nie tak po stronie serwera. Spróbuj ponownie.",
-    "validation_error": "Sprawdź poprawność pól.",
+    "validation_error": "Niepoprawne dane.",
     "too_many_requests": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie.",
     "csrf_failed": "Formularz wygasł. Odśwież stronę.",
     "not_authenticated": "Zaloguj się, aby kontynuować.",
@@ -93,7 +94,21 @@
     "test_not_found": "Nie znaleziono testu.",
     "test_closed": "Ten test jest zamknięty.",
     "attempt_not_found": "Nie znaleziono podejścia. Zacznij od nowa.",
-    "attempt_finished": "To podejście jest już zakończone."
+    "attempt_finished": "To podejście jest już zakończone.",
+    "game_not_found": "Nie ma gry o tym kodzie albo już się skończyła.",
+    "game_started": "Gra już trwa. Dołączyć można tylko w lobby.",
+    "game_full": "Gra jest pełna.",
+    "nickname_taken": "Ten nick jest już zajęty w tej grze.",
+    "invalid_nickname": "Nick musi mieć od 2 do 24 znaków.",
+    "player_not_found": "Nie znaleziono gracza. Dołącz jeszcze raz.",
+    "not_host": "Tylko autor gry może nią sterować.",
+    "too_late": "Czas na odpowiedź minął.",
+    "not_accepting": "Teraz nie można odpowiadać.",
+    "already_answered": "Odpowiedź już została wysłana.",
+    "no_players": "Nikt jeszcze nie dołączył.",
+    "wrong_phase": "Tego nie można zrobić w tej chwili.",
+    "not_player": "Nie grasz w tej grze.",
+    "not_connected": "Brak połączenia z grą."
   },
   "health": {
     "title": "Stan systemu",

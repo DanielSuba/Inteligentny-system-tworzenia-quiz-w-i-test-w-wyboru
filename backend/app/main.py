@@ -1,6 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 
+import socketio
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +16,9 @@ from app.common.safety import installLogFilter, validationHandler
 from app.common.storage import URL_PREFIX, getStorage
 from app.config import getSettings
 from app.db.session import makeSession
+from app.game.lifecycle import startGames, stopGames
+from app.game.router import router as gamesRouter
+from app.game.sockets import sio
 from app.generation.router import router as generationRouter
 from app.generation.stale import interruptAll
 from app.generation.tasks import broker
@@ -43,7 +47,9 @@ async def lifespan(_app: FastAPI):
         except Exception as e:
             log.warning("nie udalo sie oznaczyc przerwanych zadan: %s", e)
     await broker.startup()
+    games = await startGames()
     yield
+    await stopGames(games)
     await broker.shutdown()
 
 
@@ -75,6 +81,10 @@ app.include_router(generationRouter, prefix="/api")
 app.include_router(learnRouter, prefix="/api")
 app.include_router(modesRouter, prefix="/api")
 app.include_router(testsRouter, prefix="/api")
+app.include_router(gamesRouter, prefix="/api")
+
+# gra w czasie rzeczywistym: socket.io pod /ws/socket.io
+app.mount("/ws", socketio.ASGIApp(sio, socketio_path="ws/socket.io"))
 
 # pliki uzytkownikow (avatary)
 app.mount(URL_PREFIX.rstrip("/"), StaticFiles(directory=getStorage().root), name="media")

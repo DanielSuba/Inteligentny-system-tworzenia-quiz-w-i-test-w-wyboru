@@ -7,6 +7,9 @@ import { GeneratePage } from "@/pages/GeneratePage";
 import { GenerationReviewPage } from "@/pages/GenerationReviewPage";
 import { HealthPage } from "@/pages/HealthPage";
 import { HomePage } from "@/pages/HomePage";
+import { GamePage } from "@/pages/GamePage";
+import { HostPage } from "@/pages/HostPage";
+import { JoinPage } from "@/pages/JoinPage";
 import { LearnPage } from "@/pages/LearnPage";
 import { TestAnalysisPage } from "@/pages/TestAnalysisPage";
 import { TestPage } from "@/pages/TestPage";
@@ -129,6 +132,18 @@ const router = createBrowserRouter([
         element: (
           <RequireAuth>
             <ModeSetupPage />
+          </RequireAuth>
+        ),
+      },
+      // gra: dolaczanie i pilot dla gosci, ekran hosta dla zalogowanego autora gry
+      { path: "/join", element: <JoinPage /> },
+      { path: "/join/:code", element: <JoinPage /> },
+      { path: "/game/:code", element: <GamePage /> },
+      {
+        path: "/host/:code",
+        element: (
+          <RequireAuth>
+            <HostPage />
           </RequireAuth>
         ),
       },

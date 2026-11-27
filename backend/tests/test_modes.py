@@ -41,7 +41,7 @@ async def test_quiz_shows_modes_in_detail_and_list(client, outbox):
         await addQ(client, quiz["id"], {**SINGLE, "category": cat})
     detail = (await client.get(f"/api/quizzes/{quiz['id']}")).json()
     assert modeOf(detail, "learn")["available"] and modeOf(detail, "jeopardy")["possible"]
-    assert modeOf(detail, "kahoot")["ready"] is False  # tryb "wkrotce"
+    assert modeOf(detail, "kahoot")["ready"] and modeOf(detail, "jeopardy")["ready"] is False
     listed = (await client.get("/api/quizzes")).json()[0]
     assert listed["modes"] == detail["modes"]
 
