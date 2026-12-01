@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { checkAnswer, type CheckResult, type QuizView } from "@/api/quizzes";
 import { AnswerButton } from "@/components/quiz/AnswerButton";
+import { MatchAnswer } from "@/components/quiz/MatchAnswer";
+import { matchText } from "@/components/quiz/matchText";
 import { MediaView } from "@/components/quiz/MediaView";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -53,7 +55,11 @@ export function PreviewPlayer({ quiz, token }: Props) {
   }
 
   // wysyla odpowiedz na serwer; wynik zawiera poprawne odpowiedzi i wyjasnienie
-  async function send(answer: { optionIds?: string[]; odp?: string }) {
+  async function send(answer: {
+    optionIds?: string[];
+    odp?: string;
+    matches?: Record<string, number>;
+  }) {
     setBusy(true);
     setError("");
     try {
@@ -93,10 +99,12 @@ export function PreviewPlayer({ quiz, token }: Props) {
     ? ""
     : q.type === "open"
       ? result.accepted[0]
-      : q.options
-          .filter((o) => result.correctOptionIds.includes(o.id))
-          .map((o) => o.text)
-          .join(", ");
+      : q.type === "match"
+        ? matchText(q.options, q.buckets, result.correctMatches)
+        : q.options
+            .filter((o) => result.correctOptionIds.includes(o.id))
+            .map((o) => o.text)
+            .join(", ");
 
   return (
     <div className="flex flex-col gap-5">
@@ -106,7 +114,16 @@ export function PreviewPlayer({ quiz, token }: Props) {
       <h2 className="text-2xl font-bold text-balance">{q.text}</h2>
       {q.media && <MediaView media={q.media} />}
 
-      {q.type === "open" ? (
+      {q.type === "match" ? (
+        <MatchAnswer
+          key={q.id}
+          items={q.options}
+          buckets={q.buckets}
+          busy={busy}
+          correct={result?.correctMatches ?? null}
+          onSend={(matches) => void send({ matches })}
+        />
+      ) : q.type === "open" ? (
         <form onSubmit={checkOpen} className="flex flex-col gap-3 sm:flex-row">
           <input
             value={odp}

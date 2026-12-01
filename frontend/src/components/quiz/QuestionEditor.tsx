@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { QType } from "@/api/quizzes";
 import { changeType, type Draft } from "@/components/quiz/draft";
+import { MatchEditor } from "@/components/quiz/MatchEditor";
 import { MediaField } from "@/components/quiz/MediaField";
 import { OpenAnswerEditor } from "@/components/quiz/OpenAnswerEditor";
 import { OptionsEditor } from "@/components/quiz/OptionsEditor";
@@ -11,7 +12,7 @@ import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/lib/utils";
 
-const types: QType[] = ["single", "multi", "true_false", "open"];
+const types: QType[] = ["single", "multi", "true_false", "open", "match"];
 
 type Props = {
   draft: Draft;
@@ -75,6 +76,8 @@ export function QuestionEditor({
 
       {draft.type === "open" ? (
         <OpenAnswerEditor draft={draft} onChange={patch} />
+      ) : draft.type === "match" ? (
+        <MatchEditor draft={draft} onChange={patch} />
       ) : (
         <OptionsEditor
           type={draft.type}

@@ -15,6 +15,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Question } from "@/api/quizzes";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -26,6 +27,7 @@ type Props = {
   newDraft: boolean;
   onSelect: (id: string) => void;
   onReorder: (ids: string[]) => void;
+  onDelete: (id: string) => void;
 };
 
 type RowProps = {
@@ -35,11 +37,13 @@ type RowProps = {
   active: boolean;
   onSelect: () => void;
   onMove: (dir: -1 | 1) => void;
+  onDelete: () => void;
 };
 
 // jeden wiersz listy: uchwyt do przeciagania, numer, tresc, strzalki (telefon i klawiatura)
-function Row({ q, n, total, active, onSelect, onMove }: RowProps) {
+function Row({ q, n, total, active, onSelect, onMove, onDelete }: RowProps) {
   const { t } = useTranslation("quiz");
+  const [confirm, setConfirm] = useState(false);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: q.id,
   });
@@ -73,30 +77,55 @@ function Row({ q, n, total, active, onSelect, onMove }: RowProps) {
         <span className="font-pixel text-[12px] text-mut">{n}.</span>
         <span className="truncate">{q.text}</span>
       </button>
-      <span className="flex shrink-0">
-        <button
-          onClick={() => onMove(-1)}
-          disabled={n === 1}
-          aria-label={t("editor.moveUp")}
-          className="p-1.5 text-mut hover:text-fg disabled:opacity-30"
-        >
-          <PixelIcon name="up" scale={1} />
-        </button>
-        <button
-          onClick={() => onMove(1)}
-          disabled={n === total}
-          aria-label={t("editor.moveDown")}
-          className="p-1.5 text-mut hover:text-fg disabled:opacity-30"
-        >
-          <PixelIcon name="down" scale={1} />
-        </button>
-      </span>
+      {confirm ? (
+        <span className="flex shrink-0 items-center gap-1 text-sm">
+          <button onClick={onDelete} className="border border-bad px-2 py-0.5 text-bad">
+            {t("editor.deleteShort")}
+          </button>
+          <button onClick={() => setConfirm(false)} className="px-2 py-0.5 text-mut hover:text-fg">
+            {t("settings.cancel")}
+          </button>
+        </span>
+      ) : (
+        <span className="flex shrink-0">
+          <button
+            onClick={() => onMove(-1)}
+            disabled={n === 1}
+            aria-label={t("editor.moveUp")}
+            className="p-1.5 text-mut hover:text-fg disabled:opacity-30"
+          >
+            <PixelIcon name="up" scale={1} />
+          </button>
+          <button
+            onClick={() => onMove(1)}
+            disabled={n === total}
+            aria-label={t("editor.moveDown")}
+            className="p-1.5 text-mut hover:text-fg disabled:opacity-30"
+          >
+            <PixelIcon name="down" scale={1} />
+          </button>
+          <button
+            onClick={() => setConfirm(true)}
+            aria-label={t("editor.deleteQuestion", { n })}
+            className="p-1.5 text-mut hover:text-bad"
+          >
+            <PixelIcon name="trash" scale={1} />
+          </button>
+        </span>
+      )}
     </li>
   );
 }
 
 // lista pytan z przeciaganiem (dnd-kit)
-export function QuestionList({ questions, selected, newDraft, onSelect, onReorder }: Props) {
+export function QuestionList({
+  questions,
+  selected,
+  newDraft,
+  onSelect,
+  onReorder,
+  onDelete,
+}: Props) {
   const { t } = useTranslation("quiz");
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -130,6 +159,7 @@ export function QuestionList({ questions, selected, newDraft, onSelect, onReorde
               active={selected === q.id}
               onSelect={() => onSelect(q.id)}
               onMove={(dir) => move(i, dir)}
+              onDelete={() => onDelete(q.id)}
             />
           ))}
           {newDraft && (

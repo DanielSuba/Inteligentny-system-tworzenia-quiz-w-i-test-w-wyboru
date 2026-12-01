@@ -118,7 +118,9 @@ export function GeneratedCard({ g, onAccept, onReject, onRegenerate }: Props) {
           <span className="border border-ok px-2 text-ok">{t("review.quoteFound")}</span>
         )}
         {g.grounded === false && (
-          <span className="border border-bad px-2 text-bad">{t("review.quoteMissing")}</span>
+          <span className="border-2 border-bad px-2 font-bold text-bad">
+            {t("review.quoteMissing")}
+          </span>
         )}
         {g.duplicateOf && (
           <span className="border border-acc px-2 text-acc">

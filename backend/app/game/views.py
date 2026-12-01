@@ -30,7 +30,12 @@ def questionView(game: GameState, withText: bool) -> ViewQuestion | None:
         type=q["type"],
         text=q["text"] if withText else None,
         media=q["media"] if withText else None,
-        options=[ViewOption(key=o["key"], text=o["text"] if withText else None) for o in q["options"]],
+        # dopasowanie: elementy i wiadra zawsze z tekstem (bez nich na pilocie nie da sie odpowiedziec)
+        options=[
+            ViewOption(key=o["key"], text=o["text"] if withText or q["type"] == "match" else None)
+            for o in q["options"]
+        ],
+        buckets=q.get("buckets", []),
         timeLimitS=q["timeLimitS"],
     )
 
@@ -52,6 +57,7 @@ def revealView(game: GameState) -> ViewReveal | None:
         distribution=dist,
         correctCount=sum(a.correct for a in answers),
         answers=len(answers),
+        correctMatches={o["key"]: o["bucket"] for o in q["options"] if o.get("bucket") is not None},
     )
 
 
@@ -80,7 +86,14 @@ def hostView(game: GameState) -> ViewHost:
     # klucz odpowiedzi tylko dla hosta, ktory nie gra (inaczej widzi go dopiero przy ujawnieniu)
     key = None
     if q and not game.cfg.hostPlays and game.phase in ("question", "grading"):
-        key = [o["key"] for o in q["options"] if o["isCorrect"]] or q["accepted"][:1]
+        if q["type"] == "match":
+            key = [
+                f"{o['text']} → {q['buckets'][o['bucket']]}"
+                for o in q["options"]
+                if o.get("bucket") is not None
+            ]
+        else:
+            key = [o["key"] for o in q["options"] if o["isCorrect"]] or q["accepted"][:1]
     grading = []
     if game.phase == "grading":
         grading = [

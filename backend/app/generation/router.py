@@ -181,7 +181,7 @@ async def rejectQuestion(
     await review.reject(db, user, gid)
 
 
-# przyjmuje wszystkie poprawne pytania, ktore czekaja na recenzje
+# przyjmuje wszystkie poprawne pytania, ktore czekaja na recenzje (reszta zostaje do recznej decyzji)
 @router.post("/generation/jobs/{jobId}/accept-all")
 async def acceptAll(
     jobId: uuid.UUID, user: User = Depends(getCurrentUser), db: AsyncSession = Depends(getDb)
@@ -189,17 +189,18 @@ async def acceptAll(
     job = await db.get(GenerationJob, jobId)
     if not job or job.userId != user.id:
         raise HTTPException(404, "job_not_found")
-    rows = await db.scalars(
-        select(GeneratedQuestion.id).where(
-            GeneratedQuestion.jobId == jobId,
-            GeneratedQuestion.status == "pending",
-            GeneratedQuestion.validationErrors == [],
+    pending = (
+        await db.scalars(
+            select(GeneratedQuestion).where(
+                GeneratedQuestion.jobId == jobId, GeneratedQuestion.status == "pending"
+            )
         )
-    )
-    ids = list(rows.all())
+    ).all()
+    # hurtem tylko pytania bez zastrzezen: bez bledow, z cytatem w materiale (gdy byl material), bez duplikatu
+    ids = [g.id for g in pending if not g.validationErrors and g.grounded is not False and not g.duplicateOf]
     for gid in ids:
         await review.accept(db, user, gid, None)
-    return {"accepted": len(ids)}
+    return {"accepted": len(ids), "skipped": len(pending) - len(ids)}
 
 
 # nowa wersja jednego pytania (to samo zadanie, ten sam fragment materialu)

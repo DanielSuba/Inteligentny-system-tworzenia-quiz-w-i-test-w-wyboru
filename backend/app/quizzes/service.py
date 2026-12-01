@@ -94,7 +94,7 @@ async def listMine(db: AsyncSession, user: User, q: str = "", visibility: str | 
 
 async def createQuiz(db: AsyncSession, user: User, data: QuizIn) -> Quiz:
     await checkMedia(db, user, data.coverMediaId)
-    quiz = Quiz(ownerId=user.id, shareToken=secrets.token_urlsafe(12), **data.model_dump())
+    quiz = Quiz(ownerId=user.id, shareToken=secrets.token_urlsafe(12), isDraft=True, **data.model_dump())
     db.add(quiz)
     await db.commit()
     await db.refresh(quiz)
@@ -126,6 +126,14 @@ async def newShareToken(db: AsyncSession, user: User, quizId: uuid.UUID) -> Quiz
     return quiz
 
 
+# "Zachowaj" przy pustym quizie: przestaje byc szkicem
+async def keepQuiz(db: AsyncSession, user: User, quizId: uuid.UUID) -> Quiz:
+    quiz = await getOwned(db, user, quizId)
+    quiz.isDraft = False
+    await db.commit()
+    return quiz
+
+
 async def deleteQuiz(db: AsyncSession, user: User, quizId: uuid.UUID) -> None:
     await db.delete(await getOwned(db, user, quizId))
     await db.commit()
@@ -140,10 +148,17 @@ async def deleteQuiz(db: AsyncSession, user: User, quizId: uuid.UUID) -> None:
 def fillQuestion(q: Question, data: QuestionIn) -> None:
     for field in ("type", "text", "explanation", "difficulty", "timeLimitS", "points", "category", "mediaId"):
         setattr(q, field, getattr(data, field))
+    match = data.type == "match"
     q.options = [
-        AnswerOption(position=i, text=o.text.strip(), isCorrect=o.isCorrect)
+        AnswerOption(
+            position=i, text=o.text.strip(), isCorrect=o.isCorrect, bucket=o.bucket if match else None
+        )
         for i, o in enumerate(data.options)
     ]
+    q.matchBuckets = data.buckets if match else []
+    q.matchScoring = data.matchScoring if match else None
+    q.matchMaxErrors = data.maxErrors if match else None
+    q.matchPenalty = data.penalty if match else None
     q.openAnswer = (
         OpenAnswer(
             accepted=data.accepted,
@@ -167,6 +182,7 @@ async def addQuestion(db: AsyncSession, user: User, quizId: uuid.UUID, data: Que
     q = Question(quizId=quiz.id, position=len(quiz.questions))
     fillQuestion(q, data)
     quiz.questions.append(q)
+    quiz.isDraft = False  # quiz z pytaniem nie jest juz szkicem
     touch(quiz)
     await db.commit()
     return await reload(db, q.id)
@@ -196,7 +212,12 @@ async def duplicateQuestion(db: AsyncSession, user: User, questionId: uuid.UUID)
     copy = Question(quizId=q.quizId, origin=q.origin, sourceQuote=q.sourceQuote, position=0)
     copy.type, copy.text, copy.explanation, copy.difficulty = q.type, q.text, q.explanation, q.difficulty
     copy.timeLimitS, copy.points, copy.category, copy.mediaId = q.timeLimitS, q.points, q.category, q.mediaId
-    copy.options = [AnswerOption(position=o.position, text=o.text, isCorrect=o.isCorrect) for o in q.options]
+    copy.options = [
+        AnswerOption(position=o.position, text=o.text, isCorrect=o.isCorrect, bucket=o.bucket)
+        for o in q.options
+    ]
+    copy.matchBuckets, copy.matchScoring = list(q.matchBuckets or []), q.matchScoring
+    copy.matchMaxErrors, copy.matchPenalty = q.matchMaxErrors, q.matchPenalty
     if q.openAnswer:
         oa = q.openAnswer
         copy.openAnswer = OpenAnswer(

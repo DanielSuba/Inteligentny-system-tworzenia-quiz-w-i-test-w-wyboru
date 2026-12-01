@@ -1,4 +1,7 @@
+import json
 import re
+from functools import cache
+from pathlib import Path
 
 from pydantic import ValidationError
 from rapidfuzz import fuzz
@@ -10,6 +13,9 @@ GROUNDED_MIN = 90  # od tylu % podobienstwa cytat uznajemy za znaleziony w mater
 DUP_TEXT = 88  # podobienstwo tekstu pytan (bez embeddingow)
 DUP_EMBED = 0.92  # podobienstwo cosinusowe embeddingow
 TF_WORDS = {"prawda", "fałsz", "falsz", "true", "false"}
+COPY_MIN = 85  # od tylu % podobienstwa pytanie/cytat uznajemy za przepisane z przykladu few-shot
+COPIED = "pytanie przepisane z przykładu w prompcie, a nie z materiału"
+EXAMPLES = Path(__file__).resolve().parent.parent / "ai" / "prompts" / "examples"
 
 
 def norm(text: str) -> str:
@@ -31,6 +37,29 @@ def grounding(quote: str, material: str) -> tuple[bool, float]:
         return True, 100.0
     score = fuzz.partial_ratio(q, m)
     return score >= GROUNDED_MIN, round(score, 1)
+
+
+# teksty z przykladow few-shot (wszystkie jezyki): material i pytania
+@cache
+def exampleTexts() -> tuple[str, list[str]]:
+    material, questions = [], []
+    for f in sorted(EXAMPLES.glob("*.json")):
+        ex = json.loads(f.read_text(encoding="utf-8"))
+        material.append(ex.get("material", ""))
+        questions += [q.get("question", "") for q in ex.get("questions", [])]
+    return norm(" ".join(material)), [norm(q) for q in questions]
+
+
+# pytanie przepisane z przykladow (model skopiowal wzor zamiast pytac o material);
+# gdy cytat jest w materiale, to nie kopia (material moze byc na ten sam temat co przyklad)
+def copiedExample(q: dict, grounded: bool | None) -> bool:
+    if grounded:
+        return False
+    material, questions = exampleTexts()
+    text, quote = norm(q.get("question", "")), norm(q.get("sourceQuote", ""))
+    if any(fuzz.ratio(text, other) >= COPY_MIN for other in questions):
+        return True
+    return len(quote) >= 8 and fuzz.partial_ratio(quote, material) >= COPY_MIN
 
 
 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$

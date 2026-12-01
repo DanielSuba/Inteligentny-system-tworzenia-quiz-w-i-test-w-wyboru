@@ -1,11 +1,13 @@
 import { api } from "@/api/client";
 import type { S } from "@/api/types";
 
-export type QType = "single" | "multi" | "true_false" | "open";
+export type QType = "single" | "multi" | "true_false" | "open" | "match";
+export type Scoring = "all" | "penalty" | "perItem";
 export type Visibility = "public" | "unlisted" | "friends" | "private";
 export type Lang = "pl" | "en";
 
-export type Option = { id?: string; text: string; isCorrect: boolean };
+// opcja odpowiedzi; przy dopasowaniu element z numerem wiadra (null = pulapka)
+export type Option = { id?: string; text: string; isCorrect: boolean; bucket?: number | null };
 
 export type Question = S["QuestionOut"];
 
@@ -49,6 +51,8 @@ export const getQuizView = (id: string) => api<QuizView>(`/quizzes/${id}`);
 export const updateQuiz = (id: string, data: Partial<QuizIn>) =>
   api<QuizDetail>(`/quizzes/${id}`, { method: "PATCH", json: data });
 export const deleteQuiz = (id: string) => api<void>(`/quizzes/${id}`, { method: "DELETE" });
+// pusty quiz zostaje (przestaje byc szkicem usuwanym po 24 h)
+export const keepQuiz = (id: string) => api<QuizDetail>(`/quizzes/${id}/keep`, { method: "POST" });
 export const newShareToken = (id: string) =>
   api<QuizDetail>(`/quizzes/${id}/share-token`, { method: "POST" });
 export const reorderQuestions = (id: string, ids: string[]) =>
@@ -65,7 +69,7 @@ export const duplicateQuestion = (id: string) =>
 // sprawdzenie odpowiedzi na serwerze: wybrane opcje albo tekst (token = podglad z linku)
 export function checkAnswer(
   id: string,
-  answer: { optionIds?: string[]; odp?: string },
+  answer: { optionIds?: string[]; odp?: string; matches?: Record<string, number> },
   token?: string,
 ) {
   const query = token ? `?token=${encodeURIComponent(token)}` : "";

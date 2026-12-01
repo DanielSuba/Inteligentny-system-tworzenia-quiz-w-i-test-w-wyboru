@@ -10,7 +10,7 @@ from app.common.ratelimit import rateLimit
 from app.common.storage import Storage, getStorage
 from app.db.session import getDb
 from app.modes.registry import factsFor
-from app.quizzes import answers, service
+from app.quizzes import answers, drafts, service
 from app.quizzes.convert import questionOut, quizDetail, quizOut
 from app.quizzes.models import Question
 from app.quizzes.schemas import (
@@ -45,6 +45,7 @@ async def listQuizzes(
     db: AsyncSession = Depends(getDb),
     store: Storage = Depends(getStorage),
 ) -> list[QuizOut]:
+    await drafts.cleanup(db, user.id)
     rows = await service.listMine(db, user, q, visibility)
     name = await service.authorName(db, user.id)
     facts = await factsFor(db, [quiz.id for quiz, _ in rows])
@@ -87,6 +88,16 @@ async def deleteQuiz(
     quizId: uuid.UUID, user: User = Depends(getCurrentUser), db: AsyncSession = Depends(getDb)
 ) -> None:
     await service.deleteQuiz(db, user, quizId)
+
+
+@router.post("/quizzes/{quizId}/keep")
+async def keepQuiz(
+    quizId: uuid.UUID,
+    user: User = Depends(getCurrentUser),
+    db: AsyncSession = Depends(getDb),
+    store: Storage = Depends(getStorage),
+) -> QuizDetail:
+    return await detail(db, await service.keepQuiz(db, user, quizId), user, store)
 
 
 @router.post("/quizzes/{quizId}/share-token")
@@ -181,9 +192,12 @@ async def checkAnswer(
     quiz = await service.getShared(db, user, token) if token else await service.getForView(db, user, q.quizId)
     if quiz.id != q.quizId:
         raise HTTPException(404, "question_not_found")
+    ok, fraction = answers.grade(q, data.optionIds, data.odp, data.matches)
     return CheckOut(
-        correct=answers.isCorrect(q, data.optionIds, data.odp),
+        correct=ok,
+        fraction=fraction,
         correctOptionIds=answers.correctOptionIds(q),
+        correctMatches=answers.correctMatches(q),
         accepted=answers.acceptedAnswers(q),
         explanation=q.explanation,
         sourceQuote=q.sourceQuote,

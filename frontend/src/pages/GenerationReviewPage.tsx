@@ -55,6 +55,11 @@ export function GenerationReviewPage() {
     await load();
   }
 
+  // komunikat po "przyjmij wszystkie": ile przyjeto, ile zostalo do recznej decyzji
+  const acceptedInfo = (r: { accepted: number; skipped: number }) =>
+    t("review.acceptedAll", { n: r.accepted }) +
+    (r.skipped ? t("review.skippedAll", { n: r.skipped }) : "");
+
   if (!job)
     return error ? (
       <Notice kind="error">{error}</Notice>
@@ -127,26 +132,25 @@ export function GenerationReviewPage() {
       {pending.length > 0 && !working && (
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
           <span className="text-sm text-mut">{t("review.pending", { n: pending.length })}</span>
-          <Button
-            onClick={() =>
-              act(async () =>
-                setInfo(t("review.acceptedAll", { n: (await acceptAll(job.id)).accepted })),
-              )
-            }
-          >
+          <Button onClick={() => act(async () => setInfo(acceptedInfo(await acceptAll(job.id))))}>
             {t("review.acceptAll")}
           </Button>
           <Button
             variant="secondary"
             onClick={() =>
               act(async () => {
-                await acceptAll(job.id);
-                navigate(playUrl("learn", job.quizId));
+                const res = await acceptAll(job.id);
+                // pominiete pytania zostaja do recznej decyzji: wtedy zostajemy w recenzji
+                if (res.skipped) setInfo(acceptedInfo(res));
+                else navigate(playUrl("learn", job.quizId));
               })
             }
           >
             {t("review.acceptAllLearn")}
           </Button>
+          {pending.some(
+            (g) => g.grounded === false || g.duplicateOf || g.validationErrors.length,
+          ) && <span className="w-full text-sm text-mut">{t("review.acceptAllHint")}</span>}
         </div>
       )}
       {job.status === "done" && pending.length === 0 && accepted > 0 && (

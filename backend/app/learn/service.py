@@ -131,7 +131,7 @@ async def nextQuestion(db: AsyncSession, s: LearningSession, quiz: Quiz, progres
 
 # zapisuje wynik: pudelko Leitnera, liczniki, statystyki sesji
 async def answer(db: AsyncSession, user: User, s: LearningSession, q: Question, data: AnswerIn):
-    ok = answers.isCorrect(q, data.optionIds, data.odp)
+    ok = answers.isCorrect(q, data.optionIds, data.odp, data.matches)
     p = await db.get(LearningProgress, (user.id, q.id))
     prevBox = p.box if p else None
     if not p:

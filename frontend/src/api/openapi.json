@@ -60,6 +60,14 @@
       },
       "AnswerEvent": {
         "properties": {
+          "matches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 16,
+            "title": "Matches",
+            "type": "object"
+          },
           "odp": {
             "default": "",
             "maxLength": 500,
@@ -87,6 +95,17 @@
       },
       "AnswerIn": {
         "properties": {
+          "matches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 16,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Matches",
+            "type": "object"
+          },
           "odp": {
             "default": "",
             "maxLength": 200,
@@ -139,6 +158,16 @@
             "title": "Correctcount",
             "type": "integer"
           },
+          "correctMatches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Correctmatches",
+            "type": "object"
+          },
           "correctOptionIds": {
             "items": {
               "format": "uuid",
@@ -180,6 +209,7 @@
         "required": [
           "correct",
           "correctOptionIds",
+          "correctMatches",
           "accepted",
           "explanation",
           "sourceQuote",
@@ -406,6 +436,17 @@
       },
       "CheckIn": {
         "properties": {
+          "matches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 16,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Matches",
+            "type": "object"
+          },
           "odp": {
             "default": "",
             "maxLength": 500,
@@ -438,6 +479,16 @@
             "title": "Correct",
             "type": "boolean"
           },
+          "correctMatches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Correctmatches",
+            "type": "object"
+          },
           "correctOptionIds": {
             "items": {
               "format": "uuid",
@@ -449,6 +500,10 @@
           "explanation": {
             "title": "Explanation",
             "type": "string"
+          },
+          "fraction": {
+            "title": "Fraction",
+            "type": "number"
           },
           "sourceQuote": {
             "anyOf": [
@@ -464,7 +519,9 @@
         },
         "required": [
           "correct",
+          "fraction",
           "correctOptionIds",
+          "correctMatches",
           "accepted",
           "explanation",
           "sourceQuote"
@@ -1294,7 +1351,8 @@
               "single",
               "multi",
               "true_false",
-              "open"
+              "open",
+              "match"
             ],
             "title": "Type",
             "type": "string"
@@ -2205,6 +2263,19 @@
       },
       "OptionIn": {
         "properties": {
+          "bucket": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 6.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket"
+          },
           "isCorrect": {
             "default": false,
             "title": "Iscorrect",
@@ -2225,6 +2296,17 @@
       },
       "OptionOut": {
         "properties": {
+          "bucket": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2242,7 +2324,8 @@
         "required": [
           "id",
           "text",
-          "isCorrect"
+          "isCorrect",
+          "bucket"
         ],
         "title": "OptionOut",
         "type": "object"
@@ -2367,6 +2450,13 @@
             ],
             "title": "Box"
           },
+          "buckets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2404,6 +2494,7 @@
           "text",
           "media",
           "options",
+          "buckets",
           "box"
         ],
         "title": "PlayQuestion",
@@ -2430,6 +2521,13 @@
       },
       "PlayerQuestionOut": {
         "properties": {
+          "buckets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
           "category": {
             "anyOf": [
               {
@@ -2502,7 +2600,8 @@
               "single",
               "multi",
               "true_false",
-              "open"
+              "open",
+              "match"
             ],
             "title": "Type",
             "type": "string"
@@ -2518,7 +2617,8 @@
           "points",
           "category",
           "media",
-          "options"
+          "options",
+          "buckets"
         ],
         "title": "PlayerQuestionOut",
         "type": "object"
@@ -2531,6 +2631,14 @@
             },
             "maxItems": 20,
             "title": "Accepted",
+            "type": "array"
+          },
+          "buckets": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Buckets",
             "type": "array"
           },
           "caseSensitive": {
@@ -2575,6 +2683,23 @@
             "title": "Ignoreaccents",
             "type": "boolean"
           },
+          "matchScoring": {
+            "default": "all",
+            "enum": [
+              "all",
+              "penalty",
+              "perItem"
+            ],
+            "title": "Matchscoring",
+            "type": "string"
+          },
+          "maxErrors": {
+            "default": 0,
+            "maximum": 16.0,
+            "minimum": 0.0,
+            "title": "Maxerrors",
+            "type": "integer"
+          },
           "mediaId": {
             "anyOf": [
               {
@@ -2591,9 +2716,16 @@
             "items": {
               "$ref": "#/components/schemas/OptionIn"
             },
-            "maxItems": 10,
+            "maxItems": 16,
             "title": "Options",
             "type": "array"
+          },
+          "penalty": {
+            "default": 25,
+            "maximum": 100.0,
+            "minimum": 5.0,
+            "title": "Penalty",
+            "type": "integer"
           },
           "points": {
             "anyOf": [
@@ -2632,7 +2764,8 @@
               "single",
               "multi",
               "true_false",
-              "open"
+              "open",
+              "match"
             ],
             "title": "Type",
             "type": "string"
@@ -2652,6 +2785,13 @@
               "type": "string"
             },
             "title": "Accepted",
+            "type": "array"
+          },
+          "buckets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Buckets",
             "type": "array"
           },
           "caseSensitive": {
@@ -2690,6 +2830,19 @@
             "title": "Ignoreaccents",
             "type": "boolean"
           },
+          "matchScoring": {
+            "enum": [
+              "all",
+              "penalty",
+              "perItem"
+            ],
+            "title": "Matchscoring",
+            "type": "string"
+          },
+          "maxErrors": {
+            "title": "Maxerrors",
+            "type": "integer"
+          },
           "media": {
             "anyOf": [
               {
@@ -2710,6 +2863,10 @@
           "origin": {
             "title": "Origin",
             "type": "string"
+          },
+          "penalty": {
+            "title": "Penalty",
+            "type": "integer"
           },
           "points": {
             "anyOf": [
@@ -2757,7 +2914,8 @@
               "single",
               "multi",
               "true_false",
-              "open"
+              "open",
+              "match"
             ],
             "title": "Type",
             "type": "string"
@@ -2780,7 +2938,11 @@
           "accepted",
           "fuzzyThreshold",
           "caseSensitive",
-          "ignoreAccents"
+          "ignoreAccents",
+          "buckets",
+          "matchScoring",
+          "maxErrors",
+          "penalty"
         ],
         "title": "QuestionOut",
         "type": "object"
@@ -2814,6 +2976,10 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "isDraft": {
+            "title": "Isdraft",
+            "type": "boolean"
           },
           "isOwner": {
             "title": "Isowner",
@@ -2905,6 +3071,7 @@
           "isOwner",
           "authorName",
           "questionCount",
+          "isDraft",
           "modes",
           "createdAt",
           "updatedAt",
@@ -3004,6 +3171,10 @@
             "title": "Id",
             "type": "string"
           },
+          "isDraft": {
+            "title": "Isdraft",
+            "type": "boolean"
+          },
           "isOwner": {
             "title": "Isowner",
             "type": "boolean"
@@ -3077,6 +3248,7 @@
           "isOwner",
           "authorName",
           "questionCount",
+          "isDraft",
           "modes",
           "createdAt",
           "updatedAt"
@@ -3513,6 +3685,17 @@
       },
       "TestAnswerIn": {
         "properties": {
+          "matches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 16,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Matches",
+            "type": "object"
+          },
           "odp": {
             "default": "",
             "maxLength": 500,
@@ -3679,6 +3862,13 @@
       },
       "TestQuestion": {
         "properties": {
+          "buckets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -3710,7 +3900,8 @@
               "single",
               "multi",
               "true_false",
-              "open"
+              "open",
+              "match"
             ],
             "title": "Type",
             "type": "string"
@@ -3721,7 +3912,8 @@
           "type",
           "text",
           "media",
-          "options"
+          "options",
+          "buckets"
         ],
         "title": "TestQuestion",
         "type": "object"
@@ -4042,6 +4234,13 @@
       },
       "ViewQuestion": {
         "properties": {
+          "buckets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
           "index": {
             "title": "Index",
             "type": "integer"
@@ -4087,7 +4286,8 @@
               "single",
               "multi",
               "true_false",
-              "open"
+              "open",
+              "match"
             ],
             "title": "Type",
             "type": "string"
@@ -4100,6 +4300,7 @@
           "text",
           "media",
           "options",
+          "buckets",
           "timeLimitS"
         ],
         "title": "ViewQuestion",
@@ -4129,6 +4330,13 @@
             "title": "Correctkeys",
             "type": "array"
           },
+          "correctMatches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Correctmatches",
+            "type": "object"
+          },
           "distribution": {
             "additionalProperties": {
               "type": "integer"
@@ -4147,7 +4355,8 @@
           "explanation",
           "distribution",
           "correctCount",
-          "answers"
+          "answers",
+          "correctMatches"
         ],
         "title": "ViewReveal",
         "type": "object"
@@ -6648,6 +6857,49 @@
           }
         },
         "summary": "Updatequiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/quizzes/{quizId}/keep": {
+      "post": {
+        "operationId": "keepQuiz_api_quizzes__quizId__keep_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quizId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quizid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Keepquiz",
         "tags": [
           "quizzes"
         ]

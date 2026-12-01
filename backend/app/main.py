@@ -27,6 +27,7 @@ from app.linktest.router import router as testsRouter
 from app.media.router import router as mediaRouter
 from app.modes.router import router as modesRouter
 from app.profile.router import router as meRouter
+from app.quizzes.drafts import cleanup as draftCleanup
 from app.quizzes.router import router as quizRouter
 from app.sources.router import router as sourcesRouter
 from app.twofactor.router import router as twofactorRouter
@@ -47,6 +48,11 @@ async def lifespan(_app: FastAPI):
         except Exception as e:
             log.warning("nie udalo sie oznaczyc przerwanych zadan: %s", e)
     await broker.startup()
+    try:
+        async with makeSession() as db:
+            await draftCleanup(db)
+    except Exception as e:
+        log.warning("nie udalo sie usunac pustych szkicow: %s", e)
     games = await startGames()
     yield
     await stopGames(games)

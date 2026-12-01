@@ -50,6 +50,7 @@ class PlayQuestion(BaseModel):
     text: str
     media: MediaOut | None
     options: list[PlayOption]
+    buckets: list[str]  # dopasowanie: nazwy wiader
     box: int | None  # None = pierwszy raz
 
 
@@ -62,12 +63,16 @@ class AnswerIn(BaseModel):
     questionId: uuid.UUID
     optionIds: list[uuid.UUID] = Field(default_factory=list, max_length=10)
     odp: str = Field(default="", max_length=200)
+    matches: dict[uuid.UUID, int] = Field(
+        default_factory=dict, max_length=16
+    )  # dopasowanie: element -> wiadro
 
 
 # informacja zwrotna: poprawna odpowiedz, wyjasnienie i cytat ze zrodla
 class AnswerOut(BaseModel):
     correct: bool
     correctOptionIds: list[uuid.UUID]
+    correctMatches: dict[uuid.UUID, int]
     accepted: list[str]
     explanation: str
     sourceQuote: str | None

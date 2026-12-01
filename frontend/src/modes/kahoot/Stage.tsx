@@ -3,6 +3,7 @@ import type { GameView } from "@/api/games";
 import { answerColor, letters, shapes } from "@/components/quiz/answerLook";
 import { MediaView } from "@/components/quiz/MediaView";
 import { PixelIcon } from "@/components/ui/PixelIcon";
+import { MatchBoard } from "@/modes/kahoot/MatchBoard";
 import { Timer } from "@/modes/kahoot/Timer";
 
 type Props = { view: GameView; serverNow: () => number; showOptions?: boolean };
@@ -32,7 +33,8 @@ export function Stage({ view, serverNow, showOptions = true }: Props) {
         />
       )}
       {view.paused && <p className="pixel uppercase text-acc">{t("play.paused")}</p>}
-      {showOptions && q.options.length > 0 && (
+      {q.type === "match" && <MatchBoard view={view} />}
+      {showOptions && q.type !== "match" && q.options.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {q.options.map((o, i) => {
             const good = reveal?.correctKeys.includes(o.key);

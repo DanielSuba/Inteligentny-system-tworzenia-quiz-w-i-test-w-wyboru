@@ -3,7 +3,7 @@ import uuid
 from app.game.modes.base import GameMode
 from app.game.schemas import AnswerEvent
 from app.game.state import AnswerState, GameState, PlayerState
-from app.linktest.frozen import isCorrect
+from app.linktest.frozen import grade
 
 # bonus za serie: +10% punktow bazowych za kazda kolejna dobra odpowiedz, maks. 5
 STREAK_STEP = 0.1
@@ -35,8 +35,17 @@ class KahootMode(GameMode):
         byKey = {o["key"]: o["sourceId"] for o in q["options"]}
         keys = [k for k in dict.fromkeys(ev.optionKeys) if k in byKey]
         ids = [uuid.UUID(byKey[k]) for k in keys]
-        ok = isCorrect(q, ids, ev.odp)
-        return AnswerState(playerId=player.id, optionKeys=keys, odp=ev.odp.strip(), correct=ok, ms=ms)
+        matches = {k: v for k, v in ev.matches.items() if k in byKey} if q["type"] == "match" else {}
+        ok, fraction = grade(q, ids, ev.odp, {byKey[k]: v for k, v in matches.items()})
+        return AnswerState(
+            playerId=player.id,
+            optionKeys=keys if q["type"] != "match" else [],
+            odp=ev.odp.strip(),
+            matches=matches,
+            correct=ok,
+            fraction=fraction,
+            ms=ms,
+        )
 
     def score(self, game: GameState) -> None:
         q, cfg = game.question, game.cfg
@@ -45,13 +54,16 @@ class KahootMode(GameMode):
         answers = game.current()
         for p in game.answering():
             a = answers.get(p.id)
+            # dopasowanie moze dac czesc punktow; reszta typow: 0 albo 1 (takze po ocenie hosta)
+            frac = (a.fraction if q["type"] == "match" else float(a.correct)) if a else 0.0
+            if a:
+                a.points = round(points(q["points"], a.ms, limitMs, cfg.speedBonus) * frac)
+            # seria tylko za zaliczone pytanie
             if a and a.correct:
                 p.streak += 1
-                a.points = points(q["points"], a.ms, limitMs, cfg.speedBonus)
                 if cfg.streakBonus:
                     a.points += streakBonus(q["points"], p.streak)
-                p.score += a.points
             else:
                 p.streak = 0
-                if a:
-                    a.points = 0
+            if a:
+                p.score += a.points

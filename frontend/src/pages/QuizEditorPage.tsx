@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import {
   addQuestion,
   deleteQuestion,
@@ -13,6 +13,9 @@ import {
   type QuizDetail,
 } from "@/api/quizzes";
 import { emptyDraft, toDraft, toPayload, validate, type Draft } from "@/components/quiz/draft";
+import { DeleteQuizButton } from "@/components/quiz/DeleteQuizButton";
+import { EditorSection } from "@/components/quiz/EditorSection";
+import { EmptyQuizGuard } from "@/components/quiz/EmptyQuizGuard";
 import { QuestionEditor } from "@/components/quiz/QuestionEditor";
 import { QuestionList } from "@/components/quiz/QuestionList";
 import { QuizModes } from "@/components/quiz/QuizModes";
@@ -22,13 +25,14 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { errorText } from "@/lib/errors";
 
-const types: QType[] = ["single", "multi", "true_false", "open"];
+const types: QType[] = ["single", "multi", "true_false", "open", "match"];
 type Msg = { kind: "ok" | "error"; text: string } | null;
 
 // edytor quizu: ustawienia, lista pytan i formularz wybranego pytania
 export function QuizEditorPage() {
   const { id = "" } = useParams();
   const { t } = useTranslation("quiz");
+  const navigate = useNavigate();
   const [quiz, setQuiz] = useState<QuizDetail | null>(null);
   const [loadError, setLoadError] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -88,6 +92,7 @@ export function QuizEditorPage() {
         ? await updateQuestion(draft.id, toPayload(draft))
         : await addQuestion(quiz.id, toPayload(draft));
       putQuestion(q);
+      setQuiz((cur) => (cur ? { ...cur, isDraft: false } : cur)); // quiz z pytaniem nie jest szkicem
       setDraft(toDraft(q));
       setDirty(false);
       setMsg({ kind: "ok", text: t("editor.saved") });
@@ -107,11 +112,27 @@ export function QuizEditorPage() {
 
   async function remove() {
     if (!draft || !quiz) return;
-    if (draft.id) await deleteQuestion(draft.id);
-    const list = quiz.questions.filter((q) => q.id !== draft.id);
-    setQuiz({ ...quiz, questions: list, questionCount: list.length });
-    setDraft(null);
+    if (draft.id) await removeQuestion(draft.id);
+    else setDraft(null);
     setDirty(false);
+  }
+
+  // usuniecie pytania (z formularza albo z listy); otwarty formularz tego pytania sie zamyka
+  async function removeQuestion(qid: string) {
+    try {
+      await deleteQuestion(qid);
+    } catch (e) {
+      return setMsg({ kind: "error", text: errorText(e) });
+    }
+    setQuiz((cur) => {
+      if (!cur) return cur;
+      const list = cur.questions.filter((q) => q.id !== qid);
+      return { ...cur, questions: list, questionCount: list.length };
+    });
+    if (draft?.id === qid) {
+      setDraft(null);
+      setDirty(false);
+    }
   }
 
   // nowa kolejnosc: najpierw na ekranie, potem zapis na serwerze
@@ -133,6 +154,11 @@ export function QuizEditorPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <EmptyQuizGuard
+        quizId={quiz.id}
+        empty={quiz.isDraft && quiz.questions.length === 0}
+        onKept={() => setQuiz((cur) => (cur ? { ...cur, isDraft: false } : cur))}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <Link to="/quizzes" className="text-sm text-mut hover:text-fg">
           ← {t("settings.back")}
@@ -147,18 +173,23 @@ export function QuizEditorPage() {
         <Link to={`/quizzes/${quiz.id}/preview`} className="text-sm text-acc hover:underline">
           {t("list.preview")}
         </Link>
+        <DeleteQuizButton
+          id={quiz.id}
+          title={quiz.title}
+          onDeleted={() => navigate("/quizzes", { state: { deleted: true } })}
+        />
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="flex flex-col gap-6">
-          <section className="flex flex-col gap-3 border-t border-line pt-4">
-            <h2 className="pixel uppercase text-mut">{t("editor.questions")}</h2>
+          <EditorSection id="questions" title={t("editor.questions")} defaultOpen>
             <QuestionList
               questions={quiz.questions}
               selected={draft?.id ?? null}
               newDraft={!!draft && !draft.id}
               onSelect={(qid) => open(toDraft(quiz.questions.find((q) => q.id === qid)!))}
               onReorder={reorder}
+              onDelete={(qid) => void removeQuestion(qid)}
             />
             {adding ? (
               <div className="flex flex-wrap gap-2">
@@ -173,31 +204,16 @@ export function QuizEditorPage() {
                 + {t("editor.add")}
               </Button>
             )}
-          </section>
-          <details className="border-t border-line pt-4">
-            <summary className="pixel cursor-pointer uppercase text-mut hover:text-fg">
-              {t("settings.title")}
-            </summary>
-            <div className="mt-4">
-              <QuizSettings quiz={quiz} onSaved={setQuiz} />
-            </div>
-          </details>
-          <details className="border-t border-line pt-4">
-            <summary className="pixel cursor-pointer uppercase text-mut hover:text-fg">
-              {t("play:quizModes.title")}
-            </summary>
-            <div className="mt-4">
-              <QuizModes quiz={quiz} />
-            </div>
-          </details>
-          <details className="border-t border-line pt-4">
-            <summary className="pixel cursor-pointer uppercase text-mut hover:text-fg">
-              {t("linktest:section")}
-            </summary>
-            <div className="mt-4">
-              <QuizTests quizId={quiz.id} available={quiz.questions.length >= 5} />
-            </div>
-          </details>
+          </EditorSection>
+          <EditorSection id="settings" title={t("settings.title")}>
+            <QuizSettings quiz={quiz} onSaved={setQuiz} />
+          </EditorSection>
+          <EditorSection id="modes" title={t("play:quizModes.title")}>
+            <QuizModes quiz={quiz} />
+          </EditorSection>
+          <EditorSection id="tests" title={t("linktest:section")}>
+            <QuizTests quizId={quiz.id} available={quiz.questions.length >= 5} />
+          </EditorSection>
         </div>
 
         <div id="question-editor" className="scroll-mt-4 border-t border-line pt-4">

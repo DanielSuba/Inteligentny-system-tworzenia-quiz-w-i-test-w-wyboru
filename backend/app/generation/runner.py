@@ -61,6 +61,8 @@ async def store(db, job, idx, q: dict, chunk, known: list) -> GeneratedQuestion:
     grounded = score = None
     if chunk is not None:
         grounded, score = checks.grounding(q.get("sourceQuote", ""), chunk.text)
+    if checks.copiedExample(q, grounded):
+        errors = [*errors, checks.COPIED]
     vec = (await embed([q.get("question", "")]) or [None])[0]
     dup = checks.findDuplicate(q.get("question", ""), vec, known)
     known.append((q.get("question", ""), vec))

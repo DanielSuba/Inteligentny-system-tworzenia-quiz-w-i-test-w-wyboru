@@ -34,7 +34,9 @@
     "correctCount": "correct: {{n}} of {{total}}",
     "notJoined": "You are not in this game.",
     "kicked": "The host removed you from the game.",
-    "reconnecting": "Reconnecting…"
+    "reconnecting": "Reconnecting…",
+    "matchTraps": "Aside (decoys):",
+    "partial": "Partly: +{{points}}"
   },
   "board": {
     "title": "Leaderboard",

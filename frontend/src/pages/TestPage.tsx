@@ -1,3 +1,4 @@
+import type { AnswerIn } from "@/api/learn";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
@@ -61,7 +62,7 @@ export function TestPage() {
     }
   }
 
-  async function answer(a: { questionId: string; optionIds?: string[]; odp?: string }) {
+  async function answer(a: AnswerIn) {
     if (!attempt) return;
     setBusy(true);
     setError("");

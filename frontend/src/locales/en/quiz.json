@@ -12,7 +12,11 @@
     "edit": "Edit",
     "preview": "Preview",
     "updated": "changed {{date}}",
-    "defaultTitle": "New quiz"
+    "defaultTitle": "New quiz",
+    "delete": "Delete",
+    "deleteConfirm": "Delete the quiz “{{title}}”?",
+    "deleteYes": "Yes, delete",
+    "draft": "draft"
   },
   "visibility": {
     "label": "Visibility",
@@ -46,7 +50,8 @@
     "single": "Single choice",
     "multi": "Multiple choice",
     "true_false": "True / false",
-    "open": "Open answer"
+    "open": "Open answer",
+    "match": "Matching"
   },
   "editor": {
     "questions": "Questions",
@@ -92,7 +97,9 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "drag": "Drag to reorder",
-    "discard": "You have unsaved changes in this question. Discard them?"
+    "discard": "You have unsaved changes in this question. Discard them?",
+    "deleteShort": "Delete",
+    "deleteQuestion": "Delete question {{n}}"
   },
   "errors": {
     "textRequired": "Enter the question text.",
@@ -101,7 +108,11 @@
     "optionsDuplicate": "Answers have to be different.",
     "oneCorrect": "Mark exactly one correct answer.",
     "someCorrect": "Mark at least one correct answer.",
-    "acceptedMin": "Add at least one accepted answer."
+    "acceptedMin": "Add at least one accepted answer.",
+    "bucketEmpty": "Every bucket needs a name.",
+    "bucketsDuplicate": "Buckets must have different names.",
+    "matchNoBucket": "At least one item must belong to a bucket.",
+    "maxErrors": "Allowed mistakes must be fewer than items."
   },
   "media": {
     "label": "Question media",
@@ -157,5 +168,39 @@
     "author": "Author: {{name}}",
     "toEditor": "Back to editor",
     "multiHint": "Mark all correct answers."
+  },
+  "match": {
+    "buckets": "Buckets (2–6)",
+    "bucket": "Bucket {{n}}",
+    "addBucket": "Add bucket",
+    "removeBucket": "Remove bucket {{n}}",
+    "items": "Items (2–16) and their buckets",
+    "item": "Item {{n}}",
+    "itemBucket": "Bucket of item {{n}}",
+    "addItem": "Add item",
+    "removeItem": "Remove item {{n}}",
+    "trap": "none (decoy)",
+    "trapHint": "A decoy fits no bucket: the player should leave it aside. A bucket may stay empty.",
+    "scoring": "Scoring",
+    "scoring_all": "All or nothing",
+    "scoring_penalty": "Penalty per mistake",
+    "scoring_perItem": "Per correct item",
+    "scoringHint_all": "Full points when mistakes do not exceed the allowed number; otherwise 0.",
+    "scoringHint_penalty": "Full points minus a penalty for each mistake (at least 0).",
+    "scoringHint_perItem": "Points in proportion to correctly placed items.",
+    "maxErrors": "Allowed mistakes (to pass)",
+    "penalty": "Penalty per mistake",
+    "hint": "Tap an item, then a bucket. On a computer you can also drag. Tap the area aside to put an item back.",
+    "aside": "Aside",
+    "asideEmpty": "All items are in buckets.",
+    "shouldBe": "should be: {{b}}",
+    "shouldStay": "should stay aside"
+  },
+  "empty": {
+    "title": "Empty quiz",
+    "text": "This quiz has no questions yet. Keep it? If you do not choose, the empty quiz disappears after 24 hours.",
+    "keep": "Keep",
+    "delete": "Delete",
+    "stay": "Stay in the editor"
   }
 }

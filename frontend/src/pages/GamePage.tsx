@@ -80,8 +80,14 @@ export function GamePage() {
       )}
       {view.phase === "reveal" && me && me.lastCorrect !== null && (
         <div className="flex flex-col gap-4">
-          <p className={`font-pixel text-[32px] ${me.lastCorrect ? "text-ok" : "text-bad"}`}>
-            {me.lastCorrect ? t("play.good", { points: me.lastPoints }) : t("play.bad")}
+          <p
+            className={`font-pixel text-[32px] ${me.lastCorrect ? "text-ok" : me.lastPoints ? "text-acc" : "text-bad"}`}
+          >
+            {me.lastCorrect
+              ? t("play.good", { points: me.lastPoints })
+              : me.lastPoints // dopasowanie: czesc punktow bez zaliczenia
+                ? t("play.partial", { points: me.lastPoints })
+                : t("play.bad")}
           </p>
           {me.streak > 1 && (
             <p className="text-sm text-mut">{t("play.streak", { n: me.streak })}</p>

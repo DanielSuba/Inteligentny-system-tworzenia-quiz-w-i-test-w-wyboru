@@ -51,9 +51,12 @@ async def saveAnswers(g: GameState) -> None:
     byKey = {o["key"]: o["sourceId"] for o in q["options"]}
     async with makeSession() as db:
         for a in rows:
-            stored = (
-                {"odp": a.odp} if q["type"] == "open" else {"optionIds": [byKey[k] for k in a.optionKeys]}
-            )
+            if q["type"] == "open":
+                stored = {"odp": a.odp}
+            elif q["type"] == "match":
+                stored = {"matches": {byKey[k]: v for k, v in a.matches.items()}, "fraction": a.fraction}
+            else:
+                stored = {"optionIds": [byKey[k] for k in a.optionKeys]}
             db.add(
                 PlayerAnswer(
                     gameId=uuid.UUID(g.id),

@@ -30,7 +30,9 @@ class AnswerState:
     playerId: str
     optionKeys: list[str] = field(default_factory=list)
     odp: str = ""
+    matches: dict[str, int] = field(default_factory=dict)  # dopasowanie: klucz elementu -> wiadro
     correct: bool = False
+    fraction: float = 0.0  # czesc punktow (dopasowanie z ocena czesciowa)
     points: int = 0
     ms: int = 0
     gradedBy: str = "auto"

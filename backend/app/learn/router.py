@@ -1,3 +1,4 @@
+import random
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -43,12 +44,16 @@ def sessionOut(s: LearningSession, quiz: Quiz, stats: Stats) -> SessionOut:
 
 
 def playOut(q: Question, box: int | None, store: Storage) -> PlayQuestion:
+    opts = list(q.options)
+    if q.type == "match":
+        random.shuffle(opts)  # elementy dopasowania w losowej kolejnosci (autor wpisuje je wiadrami)
     return PlayQuestion(
         id=q.id,
         type=q.type,
         text=q.text,
         media=mediaOut(q.media, store) if q.media else None,
-        options=[PlayOption(id=o.id, text=o.text) for o in q.options],
+        options=[PlayOption(id=o.id, text=o.text) for o in opts],
+        buckets=q.matchBuckets or [],
         box=box,
     )
 
@@ -115,6 +120,7 @@ async def answer(
     return AnswerOut(
         correct=ok,
         correctOptionIds=answers.correctOptionIds(q),
+        correctMatches=answers.correctMatches(q),
         accepted=oa.accepted if oa else [],
         explanation=q.explanation,
         sourceQuote=q.sourceQuote,

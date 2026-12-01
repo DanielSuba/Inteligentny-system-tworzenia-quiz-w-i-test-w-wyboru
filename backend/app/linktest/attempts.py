@@ -84,10 +84,16 @@ async def answer(db: AsyncSession, t: QuizTest, a: TestAttempt, data: TestAnswer
     if str(data.questionId) != qid:
         raise HTTPException(409, "not_current_question")
     q = {x["id"]: x for x in t.questions}[qid]
-    ok = frozen.isCorrect(q, data.optionIds, data.odp)
+    ok, fraction = frozen.grade(q, data.optionIds, data.odp, data.matches)
     now = datetime.now(UTC)
     served = a.servedAt or now
-    stored = {"odp": data.odp} if q["type"] == "open" else {"optionIds": [str(i) for i in data.optionIds]}
+    if q["type"] == "open":
+        stored = {"odp": data.odp}
+    elif q["type"] == "match":
+        # zaliczone 0/1 liczy sie do wyniku i p/D; dokladna czesc punktow zostaje w odpowiedzi (CSV)
+        stored = {"matches": {str(k): v for k, v in data.matches.items()}, "fraction": fraction}
+    else:
+        stored = {"optionIds": [str(i) for i in data.optionIds]}
     db.add(
         TestAnswer(
             attemptId=a.id,

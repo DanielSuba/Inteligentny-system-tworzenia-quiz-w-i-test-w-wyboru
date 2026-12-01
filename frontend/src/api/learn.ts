@@ -9,7 +9,12 @@ export type LearnSession = S["SessionOut"];
 // pytanie bez poprawnych odpowiedzi (sprawdza serwer)
 export type PlayQuestion = S["PlayQuestion"];
 
-export type AnswerIn = { questionId: string; optionIds?: string[]; odp?: string };
+export type AnswerIn = {
+  questionId: string;
+  optionIds?: string[];
+  odp?: string;
+  matches?: Record<string, number>; // dopasowanie: element -> wiadro
+};
 
 export type Feedback = S["AnswerOut"];
 

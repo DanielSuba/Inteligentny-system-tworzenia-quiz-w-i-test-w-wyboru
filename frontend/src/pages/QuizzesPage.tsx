@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { createQuiz, listQuizzes, type Quiz, type Visibility } from "@/api/quizzes";
+import { DeleteQuizButton } from "@/components/quiz/DeleteQuizButton";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { errorText } from "@/lib/errors";
@@ -104,12 +105,13 @@ export function QuizzesPage() {
               <span className="block truncate font-bold hover:text-acc">{quiz.title}</span>
               <span className="text-sm text-mut">
                 {t("list.questions", { count: quiz.questionCount })} ·{" "}
+                {quiz.isDraft && quiz.questionCount === 0 && <>{t("list.draft")} · </>}
                 {t(`visibility.${quiz.visibility}`)} ·{" "}
                 {t("list.updated", { date: date(quiz.updatedAt) })}
                 {quiz.tags.length > 0 && <> · {quiz.tags.map((x) => `#${x}`).join(" ")}</>}
               </span>
             </Link>
-            <span className="flex gap-3 text-sm">
+            <span className="flex flex-wrap items-center gap-3 text-sm">
               <Link to={`/quizzes/${quiz.id}/edit`} className="text-acc hover:underline">
                 {t("list.edit")}
               </Link>
@@ -121,6 +123,11 @@ export function QuizzesPage() {
                   {t("play:short")}
                 </Link>
               )}
+              <DeleteQuizButton
+                id={quiz.id}
+                title={quiz.title}
+                onDeleted={() => setQuizzes((cur) => cur?.filter((x) => x.id !== quiz.id) ?? cur)}
+              />
             </span>
           </li>
         ))}

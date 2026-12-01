@@ -4,18 +4,21 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+// adres backendu (API_URL pozwala uruchomic druga kopie na innym porcie)
+const api = process.env.API_URL ?? "http://localhost:8000";
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, "src") },
   },
   server: {
-    port: 5173,
+    port: Number(process.env.PORT ?? 5173),
     // zapytania /api ida do backendu FastAPI
     proxy: {
-      "/api": "http://localhost:8000",
+      "/api": api,
       // gra w czasie rzeczywistym (socket.io, websocket)
-      "/ws": { target: "http://localhost:8000", ws: true },
+      "/ws": { target: api, ws: true },
     },
   },
   test: {

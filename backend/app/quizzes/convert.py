@@ -30,11 +30,15 @@ def questionOut(q: Question, store: Storage) -> QuestionOut:
         origin=q.origin,
         sourceQuote=q.sourceQuote,
         media=mediaOut(q.media, store) if q.media else None,
-        options=[OptionOut(id=o.id, text=o.text, isCorrect=o.isCorrect) for o in q.options],
+        options=[OptionOut(id=o.id, text=o.text, isCorrect=o.isCorrect, bucket=o.bucket) for o in q.options],
         accepted=oa.accepted if oa else [],
         fuzzyThreshold=oa.fuzzyThreshold if oa else 85,
         caseSensitive=oa.caseSensitive if oa else False,
         ignoreAccents=oa.ignoreAccents if oa else True,
+        buckets=q.matchBuckets or [],
+        matchScoring=q.matchScoring or "all",
+        maxErrors=q.matchMaxErrors or 0,
+        penalty=q.matchPenalty or 25,
     )
 
 
@@ -51,6 +55,7 @@ def playerQuestionOut(q: Question, store: Storage) -> PlayerQuestionOut:
         category=q.category,
         media=mediaOut(q.media, store) if q.media else None,
         options=[PlayerOption(id=o.id, text=o.text) for o in q.options],
+        buckets=q.matchBuckets or [],
     )
 
 
@@ -68,6 +73,7 @@ def quizOut(quiz: Quiz, user: User | None, author: str, facts: QuizFacts, store:
         isOwner=owner,
         authorName=author,
         questionCount=facts.count,
+        isDraft=quiz.isDraft,
         modes=statusOf(facts, quiz.disabledModes or []),
         createdAt=quiz.createdAt,
         updatedAt=quiz.updatedAt,

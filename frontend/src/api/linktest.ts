@@ -1,3 +1,4 @@
+import type { AnswerIn } from "@/api/learn";
 import { api } from "@/api/client";
 import type { S } from "@/api/types";
 
@@ -34,11 +35,8 @@ export const startAttempt = (token: string, nickname: string) =>
   });
 export const getAttempt = (token: string, attempt: string) =>
   api<AttemptState>(`/test/${token}/attempt`, head(attempt));
-export const answerTest = (
-  token: string,
-  attempt: string,
-  data: { questionId: string; optionIds?: string[]; odp?: string },
-) => api<AttemptState>(`/test/${token}/attempt/answer`, { json: data, ...head(attempt) });
+export const answerTest = (token: string, attempt: string, data: AnswerIn) =>
+  api<AttemptState>(`/test/${token}/attempt/answer`, { json: data, ...head(attempt) });
 
 // token podejscia w przegladarce: powrot do tego samego podejscia po odswiezeniu
 const key = (token: string) => `apocrypha-test-${token}`;

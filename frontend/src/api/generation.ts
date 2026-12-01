@@ -65,4 +65,6 @@ export const rejectGenerated = (id: string) =>
 export const regenerate = (id: string) =>
   api<GenQuestion>(`/generated/${id}/regenerate`, { method: "POST" });
 export const acceptAll = (jobId: string) =>
-  api<{ accepted: number }>(`/generation/jobs/${jobId}/accept-all`, { method: "POST" });
+  api<{ accepted: number; skipped: number }>(`/generation/jobs/${jobId}/accept-all`, {
+    method: "POST",
+  });

@@ -14,7 +14,11 @@
     "edit": "Edytuj",
     "preview": "Podgląd",
     "updated": "zmieniono {{date}}",
-    "defaultTitle": "Nowy quiz"
+    "defaultTitle": "Nowy quiz",
+    "delete": "Usuń",
+    "deleteConfirm": "Usunąć quiz „{{title}}”?",
+    "deleteYes": "Tak, usuń",
+    "draft": "szkic"
   },
   "visibility": {
     "label": "Widoczność",
@@ -48,7 +52,8 @@
     "single": "Jednokrotny wybór",
     "multi": "Wielokrotny wybór",
     "true_false": "Prawda / fałsz",
-    "open": "Odpowiedź otwarta"
+    "open": "Odpowiedź otwarta",
+    "match": "Dopasowanie"
   },
   "editor": {
     "questions": "Pytania",
@@ -94,7 +99,9 @@
     "moveUp": "Przesuń w górę",
     "moveDown": "Przesuń w dół",
     "drag": "Przeciągnij, aby zmienić kolejność",
-    "discard": "Masz niezapisane zmiany w pytaniu. Odrzucić je?"
+    "discard": "Masz niezapisane zmiany w pytaniu. Odrzucić je?",
+    "deleteShort": "Usuń",
+    "deleteQuestion": "Usuń pytanie {{n}}"
   },
   "errors": {
     "textRequired": "Wpisz treść pytania.",
@@ -103,7 +110,11 @@
     "optionsDuplicate": "Odpowiedzi muszą się od siebie różnić.",
     "oneCorrect": "Zaznacz dokładnie jedną poprawną odpowiedź.",
     "someCorrect": "Zaznacz co najmniej jedną poprawną odpowiedź.",
-    "acceptedMin": "Dodaj co najmniej jedną akceptowaną odpowiedź."
+    "acceptedMin": "Dodaj co najmniej jedną akceptowaną odpowiedź.",
+    "bucketEmpty": "Każde wiadro musi mieć nazwę.",
+    "bucketsDuplicate": "Wiadra muszą mieć różne nazwy.",
+    "matchNoBucket": "Co najmniej jeden element musi należeć do wiadra.",
+    "maxErrors": "Dopuszczalnych błędów musi być mniej niż elementów."
   },
   "media": {
     "label": "Media pytania",
@@ -159,5 +170,39 @@
     "author": "Autor: {{name}}",
     "toEditor": "Wróć do edytora",
     "multiHint": "Zaznacz wszystkie poprawne odpowiedzi."
+  },
+  "match": {
+    "buckets": "Wiadra (2–6)",
+    "bucket": "Wiadro {{n}}",
+    "addBucket": "Dodaj wiadro",
+    "removeBucket": "Usuń wiadro {{n}}",
+    "items": "Elementy (2–16) i ich wiadra",
+    "item": "Element {{n}}",
+    "itemBucket": "Wiadro elementu {{n}}",
+    "addItem": "Dodaj element",
+    "removeItem": "Usuń element {{n}}",
+    "trap": "żadne (pułapka)",
+    "trapHint": "Pułapka nie pasuje do żadnego wiadra: gracz powinien zostawić ją z boku. Wiadro może zostać puste.",
+    "scoring": "Ocena",
+    "scoring_all": "Wszystko albo nic",
+    "scoring_penalty": "Kara za błąd",
+    "scoring_perItem": "Za każdy dobry",
+    "scoringHint_all": "Pełne punkty, gdy błędów jest najwyżej tyle, ile dopuszczono; inaczej 0.",
+    "scoringHint_penalty": "Pełne punkty minus kara za każdy błąd (najmniej 0).",
+    "scoringHint_perItem": "Punkty proporcjonalnie do liczby dobrze ułożonych elementów.",
+    "maxErrors": "Dopuszczalne błędy (zaliczenie)",
+    "penalty": "Kara za błąd",
+    "hint": "Stuknij element, potem wiadro. Na komputerze możesz też przeciągać. Stuknij pole z boku, żeby odłożyć element.",
+    "aside": "Z boku",
+    "asideEmpty": "Wszystkie elementy są w wiadrach.",
+    "shouldBe": "powinno być: {{b}}",
+    "shouldStay": "powinno zostać z boku"
+  },
+  "empty": {
+    "title": "Pusty quiz",
+    "text": "Ten quiz nie ma jeszcze pytań. Zachować go? Jeśli nic nie wybierzesz, pusty quiz zniknie po 24 godzinach.",
+    "keep": "Zachowaj",
+    "delete": "Usuń",
+    "stay": "Zostań w edytorze"
   }
 }

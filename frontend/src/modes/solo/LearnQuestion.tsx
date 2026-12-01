@@ -2,12 +2,13 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnswerIn, Feedback, PlayQuestion } from "@/api/learn";
 import { AnswerButton } from "@/components/quiz/AnswerButton";
+import { MatchAnswer } from "@/components/quiz/MatchAnswer";
 import { MediaView } from "@/components/quiz/MediaView";
 import { Button } from "@/components/ui/Button";
 
 type Props = {
   // pytanie bez poprawnych odpowiedzi (nauka i test z linku)
-  q: Pick<PlayQuestion, "id" | "type" | "text" | "media" | "options">;
+  q: Pick<PlayQuestion, "id" | "type" | "text" | "media" | "options" | "buckets">;
   feedback: Feedback | null; // po odpowiedzi: wynik z serwera
   busy: boolean;
   onAnswer: (a: AnswerIn) => void;
@@ -41,7 +42,17 @@ export function LearnQuestion({ q, feedback, busy, onAnswer }: Props) {
       <h2 className="text-2xl font-bold text-balance">{q.text}</h2>
       {q.media && <MediaView media={q.media} />}
 
-      {q.type === "open" ? (
+      {q.type === "match" ? (
+        <MatchAnswer
+          key={q.id}
+          items={q.options}
+          buckets={q.buckets}
+          busy={busy}
+          correct={revealed ? (feedback?.correctMatches ?? {}) : null}
+          sendLabel={t("check")}
+          onSend={(matches) => onAnswer({ questionId: q.id, matches })}
+        />
+      ) : q.type === "open" ? (
         <form onSubmit={sendOpen} className="flex flex-col gap-3 sm:flex-row">
           <input
             value={odp}

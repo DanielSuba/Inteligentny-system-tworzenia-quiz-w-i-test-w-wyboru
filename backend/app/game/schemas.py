@@ -81,6 +81,7 @@ class ViewQuestion(BaseModel):
     text: str | None
     media: MediaOut | None
     options: list[ViewOption]
+    buckets: list[str]  # dopasowanie: nazwy wiader
     timeLimitS: int
 
 
@@ -101,6 +102,7 @@ class ViewReveal(BaseModel):
     distribution: dict[str, int]
     correctCount: int
     answers: int
+    correctMatches: dict[str, int]  # dopasowanie: klucz elementu -> wiadro
 
 
 class ViewMe(BaseModel):
@@ -161,6 +163,9 @@ class AnswerEvent(BaseModel):
     questionKey: str
     optionKeys: list[str] = Field(default_factory=list, max_length=10)
     odp: str = Field(default="", max_length=500)
+    matches: dict[str, int] = Field(
+        default_factory=dict, max_length=16
+    )  # dopasowanie: klucz elementu -> wiadro
 
 
 class HostEvent(BaseModel):

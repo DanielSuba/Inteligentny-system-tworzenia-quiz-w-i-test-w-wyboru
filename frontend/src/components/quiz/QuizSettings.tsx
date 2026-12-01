@@ -68,7 +68,7 @@ export function QuizSettings({ quiz, onSaved }: Props) {
 
   async function remove() {
     await deleteQuiz(quiz.id);
-    navigate("/quizzes");
+    navigate("/quizzes", { state: { deleted: true } }); // bez pytania o pusty quiz
   }
 
   return (

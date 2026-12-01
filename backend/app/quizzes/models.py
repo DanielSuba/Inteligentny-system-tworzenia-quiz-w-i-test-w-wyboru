@@ -30,6 +30,8 @@ class Quiz(Base):
     disabledModes: Mapped[list[str]] = mapped_column(
         "disabled_modes", ARRAY(String(20)), default=list, server_default="{}"
     )
+    # nowy quiz jest szkicem do pierwszego pytania albo "Zachowaj"; pusty szkic znika po 24 h
+    isDraft: Mapped[bool] = mapped_column("is_draft", default=False, server_default="false")
     originQuizId: Mapped[uuid.UUID | None] = mapped_column(
         "origin_quiz_id", ForeignKey("quizzes.id", ondelete="SET NULL")
     )
@@ -57,7 +59,7 @@ class Question(Base):
         "quiz_id", ForeignKey("quizzes.id", ondelete="CASCADE"), index=True
     )
     position: Mapped[int] = mapped_column(Integer)
-    type: Mapped[str] = mapped_column(String(12))  # single / multi / true_false / open
+    type: Mapped[str] = mapped_column(String(12))  # single / multi / true_false / open / match
     text: Mapped[str] = mapped_column(String(500))
     explanation: Mapped[str] = mapped_column(String(1000), default="", server_default="")
     difficulty: Mapped[int] = mapped_column(SmallInteger, default=2, server_default="2")
@@ -70,6 +72,13 @@ class Question(Base):
     generationJobId: Mapped[uuid.UUID | None] = mapped_column("generation_job_id")
     sourceChunkId: Mapped[uuid.UUID | None] = mapped_column("source_chunk_id")
     sourceQuote: Mapped[str | None] = mapped_column("source_quote", Text)
+    # dopasowanie (match): nazwy wiader i zasady oceny; elementy to opcje z numerem wiadra
+    matchBuckets: Mapped[list[str]] = mapped_column(
+        "match_buckets", ARRAY(String(100)), default=list, server_default="{}"
+    )
+    matchScoring: Mapped[str | None] = mapped_column("match_scoring", String(8))  # all / penalty / perItem
+    matchMaxErrors: Mapped[int | None] = mapped_column("match_max_errors", SmallInteger)
+    matchPenalty: Mapped[int | None] = mapped_column("match_penalty", SmallInteger)  # % punktow za blad
 
     quiz: Mapped[Quiz] = relationship(back_populates="questions")
     options: Mapped[list["AnswerOption"]] = relationship(
@@ -92,6 +101,7 @@ class AnswerOption(Base):
     position: Mapped[int] = mapped_column(Integer)
     text: Mapped[str] = mapped_column(String(200))
     isCorrect: Mapped[bool] = mapped_column("is_correct", Boolean, default=False)
+    bucket: Mapped[int | None] = mapped_column(SmallInteger)  # dopasowanie: numer wiadra, None = pulapka
 
 
 # zasady sprawdzania pytania otwartego

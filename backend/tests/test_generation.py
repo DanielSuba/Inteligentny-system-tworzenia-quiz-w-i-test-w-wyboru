@@ -172,16 +172,25 @@ async def test_review_flow(client, outbox):
 
     assert (await client.post(f"/api/generated/{qs['Ile ma nóg pająk?']}/reject")).status_code == 204
 
-    # reszta poprawnych jednym kliknieciem
+    # reszta poprawnych jednym kliknieciem; duplikat i pytanie bez cytatu zostaja do recznej decyzji
     res = await client.post(f"/api/generation/jobs/{job['id']}/accept-all")
-    assert res.json()["accepted"] == 3
+    assert res.json() == {"accepted": 1, "skipped": 2}
     quizNow = (await client.get(f"/api/quizzes/{quiz['id']}")).json()
-    assert len(quizNow["questions"]) == 5
+    assert len(quizNow["questions"]) == 3
+    left = [
+        x
+        for x in (await client.get(f"/api/generation/jobs/{job['id']}")).json()["questions"]
+        if x["status"] == "pending"
+    ]
+    assert sorted(x["parsed"]["question"] for x in left) == [
+        "Gdzie zachodzi ta fotosynteza?",
+        "Jak nazywa się barwnik?",
+    ]
 
     async with makeSession() as db:
         reviews = (await db.scalars(select(QuestionReview))).all()
         statuses = sorted(r.status for r in reviews)
-        assert statuses == ["accepted"] * 4 + ["edited", "rejected"]
+        assert statuses == ["accepted"] * 2 + ["edited", "rejected"]
         assert next(r for r in reviews if r.status == "edited").editDistance > 0
 
 
@@ -223,3 +232,22 @@ def test_true_false_needs_true_false_words():
     bad = {**ok, "options": [{"text": "Tlen", "isCorrect": False}, {"text": "Glukoza", "isCorrect": True}]}
     assert toQuestionIn(ok)[1] == []
     assert toQuestionIn(bad)[0] is None and "Prawda" in toQuestionIn(bad)[1][0]
+
+
+# pytanie przepisane z przykladu few-shot (przypadek z quizu "Pan Tadeusz") dostaje blad
+def test_copied_example():
+    from app.generation import checks
+
+    copied = {
+        "question": "Co było głównym produktem fotosyntezy w roślinach?",
+        "sourceQuote": "Rośliny wykorzystują energię światła do przekształcenia dwutlenku węgla",
+    }
+    assert checks.copiedExample(copied, grounded=False)
+    assert checks.copiedExample({"question": "W której części komórki roślinnej zachodzi fotosynteza?"}, None)
+    # ten sam temat, ale cytat jest w materiale -> to nie kopia
+    assert not checks.copiedExample(copied, grounded=True)
+    own = {
+        "question": "Kto był narratorem opowieści o Jacku Soplicy?",
+        "sourceQuote": "Ksiądz Robak opowiada",
+    }
+    assert not checks.copiedExample(own, grounded=False)

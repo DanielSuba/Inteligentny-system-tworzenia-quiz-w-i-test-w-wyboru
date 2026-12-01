@@ -95,6 +95,7 @@ class TestQuestion(BaseModel):
     text: str
     media: MediaOut | None
     options: list[TestOption]
+    buckets: list[str]  # dopasowanie: nazwy wiader
 
 
 class ReviewItem(BaseModel):
@@ -127,3 +128,6 @@ class TestAnswerIn(BaseModel):
     questionId: uuid.UUID
     optionIds: list[uuid.UUID] = Field(default_factory=list, max_length=10)
     odp: str = Field(default="", max_length=500)
+    matches: dict[uuid.UUID, int] = Field(
+        default_factory=dict, max_length=16
+    )  # dopasowanie: element -> wiadro

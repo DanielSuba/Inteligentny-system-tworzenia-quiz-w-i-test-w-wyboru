@@ -34,7 +34,9 @@
     "correctCount": "dobrze: {{n}} z {{total}}",
     "notJoined": "Nie jesteś w tej grze.",
     "kicked": "Prowadzący usunął Cię z gry.",
-    "reconnecting": "Łączenie ponownie…"
+    "reconnecting": "Łączenie ponownie…",
+    "matchTraps": "Z boku (pułapki):",
+    "partial": "Częściowo: +{{points}}"
   },
   "board": {
     "title": "Ranking",

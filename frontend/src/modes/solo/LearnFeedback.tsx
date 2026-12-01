@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Feedback, PlayQuestion } from "@/api/learn";
+import { matchText } from "@/components/quiz/matchText";
 import { Notice } from "@/components/ui/Notice";
 import { boxColor } from "@/modes/solo/boxColor";
 
@@ -9,10 +10,12 @@ export function LearnFeedback({ q, f, boxes }: { q: PlayQuestion; f: Feedback; b
   const answer =
     q.type === "open"
       ? f.accepted.join(" / ")
-      : q.options
-          .filter((o) => f.correctOptionIds.includes(o.id))
-          .map((o) => o.text)
-          .join(", ");
+      : q.type === "match"
+        ? matchText(q.options, q.buckets, f.correctMatches)
+        : q.options
+            .filter((o) => f.correctOptionIds.includes(o.id))
+            .map((o) => o.text)
+            .join(", ");
 
   return (
     <div className="flex flex-col gap-3">

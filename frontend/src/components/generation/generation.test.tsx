@@ -41,7 +41,7 @@ describe("recenzja pytania z AI", () => {
   it("pytania z bledem nie da sie przyjac bez poprawki", () => {
     const bad = { ...g, grounded: false, validationErrors: ["dokladnie 1 poprawna"] };
     render(<GeneratedCard g={bad} onAccept={vi.fn()} onReject={vi.fn()} onRegenerate={vi.fn()} />);
-    expect(screen.getByText("cytatu nie ma w materiale")).toBeInTheDocument();
+    expect(screen.getByText(/brak cytatu w materiale/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Przyjmij" })).toBeDisabled();
   });
 

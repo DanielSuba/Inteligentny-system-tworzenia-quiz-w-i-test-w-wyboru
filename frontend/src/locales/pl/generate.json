@@ -61,9 +61,9 @@
     "status_edited": "przyjęte z poprawkami",
     "status_rejected": "odrzucone",
     "quoteFound": "cytat znaleziony w materiale",
-    "quoteMissing": "cytatu nie ma w materiale",
+    "quoteMissing": "brak cytatu w materiale — sprawdź, czy pytanie dotyczy materiału",
     "duplicate": "możliwy duplikat: „{{q}}”",
-    "invalid": "nie spełnia reguł typu pytania",
+    "invalid": "do poprawy",
     "source": "Fragment źródła",
     "quote": "Cytat",
     "accepted": "Akceptowane odpowiedzi",
@@ -80,7 +80,9 @@
     },
     "reading": "Model czyta materiał…",
     "thinking": "Model zaczyna pisać…",
-    "estimated": " (tokeny szacunkowe)"
+    "estimated": " (tokeny szacunkowe)",
+    "skippedAll": " · do ręcznej decyzji zostało: {{n}} (bez cytatu w materiale, możliwe duplikaty albo błędy)",
+    "acceptAllHint": "Pytania bez cytatu w materiale i możliwe duplikaty trzeba przyjąć ręcznie."
   },
   "missing": {
     "docs": "Zaznacz co najmniej jeden materiał albo wgraj nowy.",

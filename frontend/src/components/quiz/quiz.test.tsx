@@ -67,6 +67,7 @@ const quiz: QuizView = {
   isOwner: false,
   authorName: "Ania",
   questionCount: 1,
+  isDraft: false,
   createdAt: "2026-11-01T10:00:00Z",
   updatedAt: "2026-11-01T10:00:00Z",
   questions: [
@@ -84,6 +85,7 @@ const quiz: QuizView = {
         { id: "o1", text: "Fluor" },
         { id: "o2", text: "Żelazo" },
       ],
+      buckets: [],
     },
   ],
 };
@@ -92,6 +94,8 @@ describe("podglad jako gracz", () => {
   it("sprawdza odpowiedz na serwerze, pokazuje wynik i podsumowanie", async () => {
     vi.mocked(checkAnswer).mockResolvedValue({
       correct: false,
+      fraction: 0,
+      correctMatches: {},
       correctOptionIds: ["o2"],
       accepted: [],
       explanation: "Ferrum.",

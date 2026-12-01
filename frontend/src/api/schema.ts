@@ -864,6 +864,23 @@ export interface paths {
         patch: operations["updateQuiz_api_quizzes__quizId__patch"];
         trace?: never;
     };
+    "/api/quizzes/{quizId}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keepquiz */
+        post: operations["keepQuiz_api_quizzes__quizId__keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quizzes/{quizId}/order": {
         parameters: {
             query?: never;
@@ -1206,6 +1223,10 @@ export interface components {
         };
         /** AnswerEvent */
         AnswerEvent: {
+            /** Matches */
+            matches?: {
+                [key: string]: number;
+            };
             /**
              * Odp
              * @default
@@ -1218,6 +1239,10 @@ export interface components {
         };
         /** AnswerIn */
         AnswerIn: {
+            /** Matches */
+            matches?: {
+                [key: string]: number;
+            };
             /**
              * Odp
              * @default
@@ -1243,6 +1268,10 @@ export interface components {
             correct: boolean;
             /** Correctcount */
             correctCount: number;
+            /** Correctmatches */
+            correctMatches: {
+                [key: string]: number;
+            };
             /** Correctoptionids */
             correctOptionIds: string[];
             /** Explanation */
@@ -1339,6 +1368,10 @@ export interface components {
         };
         /** CheckIn */
         CheckIn: {
+            /** Matches */
+            matches?: {
+                [key: string]: number;
+            };
             /**
              * Odp
              * @default
@@ -1353,10 +1386,16 @@ export interface components {
             accepted: string[];
             /** Correct */
             correct: boolean;
+            /** Correctmatches */
+            correctMatches: {
+                [key: string]: number;
+            };
             /** Correctoptionids */
             correctOptionIds: string[];
             /** Explanation */
             explanation: string;
+            /** Fraction */
+            fraction: number;
             /** Sourcequote */
             sourceQuote: string | null;
         };
@@ -1667,7 +1706,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "single" | "multi" | "true_false" | "open";
+            type: "single" | "multi" | "true_false" | "open" | "match";
         };
         /** JobIn */
         JobIn: {
@@ -1995,6 +2034,8 @@ export interface components {
         };
         /** OptionIn */
         OptionIn: {
+            /** Bucket */
+            bucket?: number | null;
             /**
              * Iscorrect
              * @default false
@@ -2005,6 +2046,8 @@ export interface components {
         };
         /** OptionOut */
         OptionOut: {
+            /** Bucket */
+            bucket: number | null;
             /**
              * Id
              * Format: uuid
@@ -2062,6 +2105,8 @@ export interface components {
         PlayQuestion: {
             /** Box */
             box: number | null;
+            /** Buckets */
+            buckets: string[];
             /**
              * Id
              * Format: uuid
@@ -2087,6 +2132,8 @@ export interface components {
         };
         /** PlayerQuestionOut */
         PlayerQuestionOut: {
+            /** Buckets */
+            buckets: string[];
             /** Category */
             category: string | null;
             /** Difficulty */
@@ -2111,12 +2158,14 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "single" | "multi" | "true_false" | "open";
+            type: "single" | "multi" | "true_false" | "open" | "match";
         };
         /** QuestionIn */
         QuestionIn: {
             /** Accepted */
             accepted?: string[];
+            /** Buckets */
+            buckets?: string[];
             /**
              * Casesensitive
              * @default false
@@ -2144,10 +2193,26 @@ export interface components {
              * @default true
              */
             ignoreAccents: boolean;
+            /**
+             * Matchscoring
+             * @default all
+             * @enum {string}
+             */
+            matchScoring: "all" | "penalty" | "perItem";
+            /**
+             * Maxerrors
+             * @default 0
+             */
+            maxErrors: number;
             /** Mediaid */
             mediaId?: string | null;
             /** Options */
             options?: components["schemas"]["OptionIn"][];
+            /**
+             * Penalty
+             * @default 25
+             */
+            penalty: number;
             /** Points */
             points?: number | null;
             /** Text */
@@ -2158,12 +2223,14 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "single" | "multi" | "true_false" | "open";
+            type: "single" | "multi" | "true_false" | "open" | "match";
         };
         /** QuestionOut */
         QuestionOut: {
             /** Accepted */
             accepted: string[];
+            /** Buckets */
+            buckets: string[];
             /** Casesensitive */
             caseSensitive: boolean;
             /** Category */
@@ -2181,11 +2248,20 @@ export interface components {
             id: string;
             /** Ignoreaccents */
             ignoreAccents: boolean;
+            /**
+             * Matchscoring
+             * @enum {string}
+             */
+            matchScoring: "all" | "penalty" | "perItem";
+            /** Maxerrors */
+            maxErrors: number;
             media: components["schemas"]["MediaOut"] | null;
             /** Options */
             options: components["schemas"]["OptionOut"][];
             /** Origin */
             origin: string;
+            /** Penalty */
+            penalty: number;
             /** Points */
             points: number | null;
             /** Position */
@@ -2200,7 +2276,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "single" | "multi" | "true_false" | "open";
+            type: "single" | "multi" | "true_false" | "open" | "match";
         };
         /** QuizDetail */
         QuizDetail: {
@@ -2219,6 +2295,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Isdraft */
+            isDraft: boolean;
             /** Isowner */
             isOwner: boolean;
             /**
@@ -2292,6 +2370,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Isdraft */
+            isDraft: boolean;
             /** Isowner */
             isOwner: boolean;
             /**
@@ -2464,6 +2544,10 @@ export interface components {
         };
         /** TestAnswerIn */
         TestAnswerIn: {
+            /** Matches */
+            matches?: {
+                [key: string]: number;
+            };
             /**
              * Odp
              * @default
@@ -2548,6 +2632,8 @@ export interface components {
         };
         /** TestQuestion */
         TestQuestion: {
+            /** Buckets */
+            buckets: string[];
             /**
              * Id
              * Format: uuid
@@ -2562,7 +2648,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "single" | "multi" | "true_false" | "open";
+            type: "single" | "multi" | "true_false" | "open" | "match";
         };
         /** TestResult */
         TestResult: {
@@ -2667,6 +2753,8 @@ export interface components {
         };
         /** ViewQuestion */
         ViewQuestion: {
+            /** Buckets */
+            buckets: string[];
             /** Index */
             index: number;
             /** Key */
@@ -2682,7 +2770,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "single" | "multi" | "true_false" | "open";
+            type: "single" | "multi" | "true_false" | "open" | "match";
         };
         /** ViewReveal */
         ViewReveal: {
@@ -2694,6 +2782,10 @@ export interface components {
             correctCount: number;
             /** Correctkeys */
             correctKeys: string[];
+            /** Correctmatches */
+            correctMatches: {
+                [key: string]: number;
+            };
             /** Distribution */
             distribution: {
                 [key: string]: number;
@@ -4521,6 +4613,37 @@ export interface operations {
                 "application/json": components["schemas"]["QuizUpdate"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keepQuiz_api_quizzes__quizId__keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

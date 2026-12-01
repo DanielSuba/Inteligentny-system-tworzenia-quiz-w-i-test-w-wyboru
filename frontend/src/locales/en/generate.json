@@ -61,9 +61,9 @@
     "status_edited": "accepted with changes",
     "status_rejected": "rejected",
     "quoteFound": "quote found in the material",
-    "quoteMissing": "quote not found in the material",
+    "quoteMissing": "quote not found in the material — check that the question is about it",
     "duplicate": "possible duplicate: “{{q}}”",
-    "invalid": "breaks the question type rules",
+    "invalid": "needs fixing",
     "source": "Source fragment",
     "quote": "Quote",
     "accepted": "Accepted answers",
@@ -80,7 +80,9 @@
     },
     "reading": "The model is reading the material…",
     "thinking": "The model is starting to write…",
-    "estimated": " (estimated tokens)"
+    "estimated": " (estimated tokens)",
+    "skippedAll": " · left for manual review: {{n}} (no quote in the material, possible duplicates or errors)",
+    "acceptAllHint": "Questions without a quote in the material and possible duplicates must be accepted manually."
   },
   "missing": {
     "docs": "Select at least one material or upload a new one.",

@@ -15,12 +15,14 @@ const single: PlayQuestion = {
     { id: "o1", text: "Mitochondria" },
     { id: "o2", text: "Chloroplasty" },
   ],
+  buckets: [],
   box: null,
 };
 
 const wrong: Feedback = {
   correct: false,
   correctOptionIds: ["o2"],
+  correctMatches: {},
   accepted: [],
   explanation: "Barwnik jest w chloroplastach.",
   sourceQuote: "Fotosynteza zachodzi w chloroplastach.",

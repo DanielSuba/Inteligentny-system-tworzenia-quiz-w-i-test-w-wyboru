@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnswerEvent, GameView } from "@/api/games";
 import { answerColor, letters, shapes } from "@/components/quiz/answerLook";
+import { MatchAnswer } from "@/components/quiz/MatchAnswer";
 import { Button } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,17 @@ export function Pilot({ q, answered, onAnswer }: Props) {
   const many = q.options.length > 4;
 
   if (answered) return <p className="font-pixel text-[24px] text-acc">{t("play.sent")}</p>;
+
+  // dopasowanie: elementy i wiadra z tekstem (takze na wspolnym ekranie)
+  if (q.type === "match")
+    return (
+      <MatchAnswer
+        items={q.options.map((o) => ({ id: o.key, text: o.text }))}
+        buckets={q.buckets}
+        sendLabel={t("play.send")}
+        onSend={(matches) => onAnswer({ questionKey: q.key, optionKeys: [], odp: "", matches })}
+      />
+    );
 
   if (q.type === "open") {
     const send = (e: FormEvent) => {
