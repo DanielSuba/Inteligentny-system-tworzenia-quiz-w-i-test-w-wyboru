@@ -84,6 +84,18 @@ def findDuplicate(
 # %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
+# dopasowanie od modelu: nazwy grup zamieniane na numery wiader (puste = pulapka); zwraca blad albo None
+def fillMatch(data: dict, parsed: dict) -> str | None:
+    data["buckets"] = [str(b)[:100] for b in parsed.get("buckets", [])]
+    index = {norm(b): i for i, b in enumerate(data["buckets"])}
+    for o, raw in zip(data["options"], parsed.get("options", []), strict=True):
+        name = norm(raw.get("bucket") or "")
+        if name and name not in index:
+            return f"dopasowanie: element w nieznanej grupie ({raw['bucket'][:60]})"
+        o["bucket"], o["isCorrect"] = index.get(name), False
+    return None
+
+
 # pytanie z modelu -> dane jak z edytora; bledy jako lista komunikatow (te same reguly co w edytorze)
 def toQuestionIn(parsed: dict) -> tuple[QuestionIn | None, list[str]]:
     data = {
@@ -99,6 +111,10 @@ def toQuestionIn(parsed: dict) -> tuple[QuestionIn | None, list[str]]:
     }
     if data["type"] == "open":
         data["options"] = []
+    if data["type"] == "match":
+        error = fillMatch(data, parsed)
+        if error:
+            return None, [error]
     # prawda/falsz od modelu musi miec odpowiedzi "Prawda"/"Falsz" (modele czasem podaja tu zwykle opcje)
     if data["type"] == "true_false" and {norm(o["text"]) for o in data["options"]} - TF_WORDS:
         return None, ["prawda/falsz: odpowiedzi musza brzmiec Prawda i Fałsz"]
@@ -110,6 +126,14 @@ def toQuestionIn(parsed: dict) -> tuple[QuestionIn | None, list[str]]:
 
 # tekst pytania do liczenia, jak mocno recenzent je poprawil
 def asText(q: dict) -> str:
-    opts = " | ".join(f"{o.get('text', '')}{'*' if o.get('isCorrect') else ''}" for o in q.get("options", []))
+    buckets = q.get("buckets") or []
+
+    # wiadro jako nazwa: model podaje nazwe, edytor numer
+    def mark(o: dict) -> str:
+        b = o.get("bucket")
+        name = buckets[b] if isinstance(b, int) and b < len(buckets) else b
+        return f"->{name}" if name else "*" if o.get("isCorrect") else ""
+
+    opts = " | ".join(f"{o.get('text', '')}{mark(o)}" for o in q.get("options", []))
     acc = " | ".join(q.get("accepted", q.get("acceptedAnswers", [])))
     return f"{q.get('text', q.get('question', ''))} || {opts} || {acc} || {q.get('explanation', '')}"

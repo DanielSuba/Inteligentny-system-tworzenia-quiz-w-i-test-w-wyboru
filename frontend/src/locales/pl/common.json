@@ -108,7 +108,22 @@
     "no_players": "Nikt jeszcze nie dołączył.",
     "wrong_phase": "Tego nie można zrobić w tej chwili.",
     "not_player": "Nie grasz w tej grze.",
-    "not_connected": "Brak połączenia z grą."
+    "not_connected": "Brak połączenia z grą.",
+    "experiment_not_found": "Nie znaleziono eksperymentu.",
+    "experiment_running": "Eksperyment właśnie działa. Najpierw go wstrzymaj.",
+    "experiment_not_running": "Eksperyment nie jest uruchomiony.",
+    "experiment_job": "To pytanie należy do eksperymentu i nie podlega recenzji.",
+    "document_in_experiment": "Ten materiał jest użyty w eksperymencie. Najpierw usuń eksperyment.",
+    "no_questions": "Eksperyment nie ma jeszcze pytań.",
+    "no_sample": "Najpierw wylosuj próbę do oceny.",
+    "sample_exists": "Próba do oceny jest już wylosowana, więc zadań nie można powtórzyć.",
+    "sample_rated": "Ocena już trwa, więc nie można wylosować nowej próby.",
+    "already_rated": "To pytanie zostało już ocenione. Odśwież stronę.",
+    "distractors_required": "Oceń błędne odpowiedzi.",
+    "too_many_controls": "Można dodać najwyżej 60 pytań kontrolnych.",
+    "no_control_material": "Brak poprawnych pytań, z których można zrobić pytania kontrolne.",
+    "unknown_source": "Nieznane źródło.",
+    "not_enough_questions": "Za mało poprawnych pytań z tego źródła (potrzeba co najmniej 5)."
   },
   "health": {
     "title": "Stan systemu",

@@ -1,6 +1,36 @@
 {
   "components": {
     "schemas": {
+      "Agreement": {
+        "properties": {
+          "criterion": {
+            "title": "Criterion",
+            "type": "string"
+          },
+          "kappa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kappa"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "criterion",
+          "n",
+          "kappa"
+        ],
+        "title": "Agreement",
+        "type": "object"
+      },
       "AnalysisOut": {
         "properties": {
           "finished": {
@@ -382,6 +412,107 @@
         "title": "AuditOut",
         "type": "object"
       },
+      "AutoControlsIn": {
+        "properties": {
+          "count": {
+            "default": 20,
+            "maximum": 30.0,
+            "minimum": 3.0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "title": "AutoControlsIn",
+        "type": "object"
+      },
+      "BlindQuestion": {
+        "properties": {
+          "acceptedAnswers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Acceptedanswers",
+            "type": "array"
+          },
+          "buckets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "hasDistractors": {
+            "title": "Hasdistractors",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          },
+          "options": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "sourceQuote": {
+            "title": "Sourcequote",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "question",
+          "options",
+          "buckets",
+          "acceptedAnswers",
+          "explanation",
+          "sourceQuote",
+          "material",
+          "topic",
+          "hasDistractors"
+        ],
+        "title": "BlindQuestion",
+        "type": "object"
+      },
       "Body_uploadAvatar_api_me_avatar_post": {
         "properties": {
           "file": {
@@ -560,6 +691,76 @@
         "title": "CodesOut",
         "type": "object"
       },
+      "ControlIn": {
+        "properties": {
+          "errorType": {
+            "enum": [
+              "wrong_answer",
+              "two_correct",
+              "off_source",
+              "bad_distractor"
+            ],
+            "title": "Errortype",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          },
+          "question": {
+            "$ref": "#/components/schemas/QuestionIn"
+          },
+          "sourceKey": {
+            "title": "Sourcekey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceKey",
+          "errorType",
+          "question"
+        ],
+        "title": "ControlIn",
+        "type": "object"
+      },
+      "ControlOut": {
+        "properties": {
+          "errorType": {
+            "enum": [
+              "wrong_answer",
+              "two_correct",
+              "off_source",
+              "bad_distractor"
+            ],
+            "title": "Errortype",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "parsed": {
+            "additionalProperties": true,
+            "title": "Parsed",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "errorType",
+          "note",
+          "parsed"
+        ],
+        "title": "ControlOut",
+        "type": "object"
+      },
       "Crop": {
         "properties": {
           "h": {
@@ -703,6 +904,395 @@
           "host"
         ],
         "title": "EventsSchema",
+        "type": "object"
+      },
+      "ExperimentDetail": {
+        "properties": {
+          "activity": {
+            "enum": [
+              "generate",
+              "judge"
+            ],
+            "title": "Activity",
+            "type": "string"
+          },
+          "config": {
+            "additionalProperties": true,
+            "title": "Config",
+            "type": "object"
+          },
+          "controls": {
+            "title": "Controls",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "jobs": {
+            "title": "Jobs",
+            "type": "integer"
+          },
+          "jobsDone": {
+            "title": "Jobsdone",
+            "type": "integer"
+          },
+          "jobsFailed": {
+            "title": "Jobsfailed",
+            "type": "integer"
+          },
+          "judges": {
+            "items": {
+              "$ref": "#/components/schemas/JudgeProgress"
+            },
+            "title": "Judges",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "rated": {
+            "title": "Rated",
+            "type": "integer"
+          },
+          "rerated": {
+            "title": "Rerated",
+            "type": "integer"
+          },
+          "resample": {
+            "title": "Resample",
+            "type": "integer"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "running",
+              "paused",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "status",
+          "activity",
+          "error",
+          "jobs",
+          "jobsDone",
+          "jobsFailed",
+          "questions",
+          "createdAt",
+          "config",
+          "sources",
+          "runs",
+          "judges",
+          "controls",
+          "sample",
+          "rated",
+          "resample",
+          "rerated"
+        ],
+        "title": "ExperimentDetail",
+        "type": "object"
+      },
+      "ExperimentEstimate": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "costUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costusd"
+          },
+          "jobs": {
+            "title": "Jobs",
+            "type": "integer"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "tokensIn": {
+            "title": "Tokensin",
+            "type": "integer"
+          },
+          "tokensOut": {
+            "title": "Tokensout",
+            "type": "integer"
+          },
+          "unknownPrices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknownprices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jobs",
+          "questions",
+          "calls",
+          "tokensIn",
+          "tokensOut",
+          "costUsd",
+          "unknownPrices"
+        ],
+        "title": "ExperimentEstimate",
+        "type": "object"
+      },
+      "ExperimentIn": {
+        "properties": {
+          "count": {
+            "default": 10,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "critic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "difficulty": {
+            "default": 0,
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Difficulty",
+            "type": "integer"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelRef"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Models",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "repetitions": {
+            "default": 1,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Repetitions",
+            "type": "integer"
+          },
+          "rounds": {
+            "default": 1,
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Rounds",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceIn"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "strategies": {
+            "items": {
+              "enum": [
+                "few_shot",
+                "zero_shot",
+                "two_step",
+                "critic"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Strategies",
+            "type": "array"
+          },
+          "temperature": {
+            "default": 0.7,
+            "maximum": 1.5,
+            "minimum": 0.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "types": {
+            "items": {
+              "enum": [
+                "single",
+                "multi",
+                "true_false",
+                "open",
+                "match"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "sources",
+          "models",
+          "strategies"
+        ],
+        "title": "ExperimentIn",
+        "type": "object"
+      },
+      "ExperimentOut": {
+        "properties": {
+          "activity": {
+            "enum": [
+              "generate",
+              "judge"
+            ],
+            "title": "Activity",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "jobs": {
+            "title": "Jobs",
+            "type": "integer"
+          },
+          "jobsDone": {
+            "title": "Jobsdone",
+            "type": "integer"
+          },
+          "jobsFailed": {
+            "title": "Jobsfailed",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "running",
+              "paused",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "status",
+          "activity",
+          "error",
+          "jobs",
+          "jobsDone",
+          "jobsFailed",
+          "questions",
+          "createdAt"
+        ],
+        "title": "ExperimentOut",
         "type": "object"
       },
       "GameCreated": {
@@ -1381,6 +1971,16 @@
             "title": "Count",
             "type": "integer"
           },
+          "critic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "difficulty": {
             "default": 0,
             "maximum": 3.0,
@@ -1442,11 +2042,20 @@
             "title": "Quizid",
             "type": "string"
           },
+          "rounds": {
+            "default": 1,
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Rounds",
+            "type": "integer"
+          },
           "strategy": {
             "default": "few_shot",
             "enum": [
               "few_shot",
-              "zero_shot"
+              "zero_shot",
+              "two_step",
+              "critic"
             ],
             "title": "Strategy",
             "type": "string"
@@ -1470,7 +2079,8 @@
                 "single",
                 "multi",
                 "true_false",
-                "open"
+                "open",
+                "match"
               ],
               "type": "string"
             },
@@ -1564,9 +2174,16 @@
             "type": "array"
           },
           "quizId": {
-            "format": "uuid",
-            "title": "Quizid",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quizid"
           },
           "retries": {
             "title": "Retries",
@@ -1656,6 +2273,99 @@
           "playerId"
         ],
         "title": "JoinOut",
+        "type": "object"
+      },
+      "JudgeProgress": {
+        "properties": {
+          "controlsDone": {
+            "title": "Controlsdone",
+            "type": "integer"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "tested": {
+            "title": "Tested",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "done",
+          "controlsDone",
+          "tested"
+        ],
+        "title": "JudgeProgress",
+        "type": "object"
+      },
+      "JudgeQuality": {
+        "properties": {
+          "agreement": {
+            "items": {
+              "$ref": "#/components/schemas/Agreement"
+            },
+            "title": "Agreement",
+            "type": "array"
+          },
+          "byType": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Bytype",
+            "type": "object"
+          },
+          "controls": {
+            "title": "Controls",
+            "type": "integer"
+          },
+          "detected": {
+            "title": "Detected",
+            "type": "integer"
+          },
+          "judge": {
+            "title": "Judge",
+            "type": "string"
+          }
+        },
+        "required": [
+          "judge",
+          "detected",
+          "controls",
+          "byType",
+          "agreement"
+        ],
+        "title": "JudgeQuality",
+        "type": "object"
+      },
+      "JudgeStartIn": {
+        "properties": {
+          "judges": {
+            "items": {
+              "$ref": "#/components/schemas/ModelRef"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Judges",
+            "type": "array"
+          }
+        },
+        "required": [
+          "judges"
+        ],
+        "title": "JudgeStartIn",
         "type": "object"
       },
       "LeaderRow": {
@@ -2236,6 +2946,33 @@
           "source"
         ],
         "title": "ModelOut",
+        "type": "object"
+      },
+      "ModelRef": {
+        "properties": {
+          "model": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "openrouter",
+              "openai",
+              "anthropic",
+              "google",
+              "lmstudio"
+            ],
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "model"
+        ],
+        "title": "ModelRef",
         "type": "object"
       },
       "NextOut": {
@@ -3080,6 +3817,52 @@
         "title": "QuizDetail",
         "type": "object"
       },
+      "QuizFromIn": {
+        "properties": {
+          "count": {
+            "default": 15,
+            "maximum": 50.0,
+            "minimum": 5.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "sourceKey": {
+            "title": "Sourcekey",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceKey",
+          "title"
+        ],
+        "title": "QuizFromIn",
+        "type": "object"
+      },
+      "QuizFromOut": {
+        "properties": {
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "quizId": {
+            "format": "uuid",
+            "title": "Quizid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quizId",
+          "questions"
+        ],
+        "title": "QuizFromOut",
+        "type": "object"
+      },
       "QuizIn": {
         "properties": {
           "coverMediaId": {
@@ -3361,6 +4144,137 @@
         "title": "QuizUpdate",
         "type": "object"
       },
+      "RatingIn": {
+        "properties": {
+          "bloom": {
+            "enum": [
+              "remember",
+              "understand",
+              "apply",
+              "analyze",
+              "evaluate",
+              "create"
+            ],
+            "title": "Bloom",
+            "type": "string"
+          },
+          "correctness": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Correctness",
+            "type": "integer"
+          },
+          "decision": {
+            "enum": [
+              "accept",
+              "edit",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "distractors": {
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Distractors",
+            "type": "integer"
+          },
+          "durationMs": {
+            "maximum": 3600000.0,
+            "minimum": 0.0,
+            "title": "Durationms",
+            "type": "integer"
+          },
+          "language": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Language",
+            "type": "integer"
+          },
+          "questionId": {
+            "format": "uuid",
+            "title": "Questionid",
+            "type": "string"
+          },
+          "sourceFidelity": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Sourcefidelity",
+            "type": "integer"
+          },
+          "unambiguous": {
+            "title": "Unambiguous",
+            "type": "boolean"
+          },
+          "value": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "correctness",
+          "sourceFidelity",
+          "unambiguous",
+          "distractors",
+          "bloom",
+          "language",
+          "value",
+          "questionId",
+          "decision",
+          "durationMs"
+        ],
+        "title": "RatingIn",
+        "type": "object"
+      },
+      "RatingState": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "nextAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextat"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlindQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "round",
+          "done",
+          "total",
+          "question",
+          "nextAt"
+        ],
+        "title": "RatingState",
+        "type": "object"
+      },
       "RegisterIn": {
         "properties": {
           "displayName": {
@@ -3431,6 +4345,198 @@
         "title": "ResetIn",
         "type": "object"
       },
+      "ResultRow": {
+        "properties": {
+          "acceptUnchanged": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptunchanged"
+          },
+          "costUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costusd"
+          },
+          "duplicates": {
+            "title": "Duplicates",
+            "type": "number"
+          },
+          "firstTry": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firsttry"
+          },
+          "grounded": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grounded"
+          },
+          "human": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Human",
+            "type": "object"
+          },
+          "judge": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Judge",
+            "type": "object"
+          },
+          "judged": {
+            "title": "Judged",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "msPerQuestion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Msperquestion"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "rated": {
+            "title": "Rated",
+            "type": "integer"
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strategy"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "model",
+          "strategy",
+          "questions",
+          "firstTry",
+          "valid",
+          "grounded",
+          "duplicates",
+          "judge",
+          "judged",
+          "human",
+          "rated",
+          "acceptUnchanged",
+          "costUsd",
+          "msPerQuestion"
+        ],
+        "title": "ResultRow",
+        "type": "object"
+      },
+      "ResultsOut": {
+        "properties": {
+          "byConfig": {
+            "items": {
+              "$ref": "#/components/schemas/ResultRow"
+            },
+            "title": "Byconfig",
+            "type": "array"
+          },
+          "byMode": {
+            "items": {
+              "$ref": "#/components/schemas/ResultRow"
+            },
+            "title": "Bymode",
+            "type": "array"
+          },
+          "judges": {
+            "items": {
+              "$ref": "#/components/schemas/JudgeQuality"
+            },
+            "title": "Judges",
+            "type": "array"
+          },
+          "selfAgreement": {
+            "items": {
+              "$ref": "#/components/schemas/Agreement"
+            },
+            "title": "Selfagreement",
+            "type": "array"
+          }
+        },
+        "required": [
+          "byConfig",
+          "byMode",
+          "judges",
+          "selfAgreement"
+        ],
+        "title": "ResultsOut",
+        "type": "object"
+      },
       "ReviewItem": {
         "properties": {
           "correct": {
@@ -3463,6 +4569,86 @@
           "yourAnswer"
         ],
         "title": "ReviewItem",
+        "type": "object"
+      },
+      "RunOut": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "integer"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "repetition": {
+            "title": "Repetition",
+            "type": "integer"
+          },
+          "sourceKey": {
+            "title": "Sourcekey",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "strategy": {
+            "title": "Strategy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "model",
+          "strategy",
+          "sourceKey",
+          "repetition",
+          "status",
+          "progress",
+          "questions",
+          "error"
+        ],
+        "title": "RunOut",
+        "type": "object"
+      },
+      "SampleIn": {
+        "properties": {
+          "repeat": {
+            "default": 30,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Repeat",
+            "type": "integer"
+          },
+          "size": {
+            "default": 200,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "title": "SampleIn",
         "type": "object"
       },
       "SessionOut": {
@@ -3574,6 +4760,87 @@
           "qr"
         ],
         "title": "SetupOut",
+        "type": "object"
+      },
+      "SourceIn": {
+        "properties": {
+          "documentId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentid"
+          },
+          "kind": {
+            "enum": [
+              "material",
+              "topic"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "language": {
+            "default": "pl",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "topic": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "SourceIn",
+        "type": "object"
+      },
+      "SourceOut": {
+        "properties": {
+          "chunks": {
+            "title": "Chunks",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "material",
+              "topic"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "name",
+          "language",
+          "chunks"
+        ],
+        "title": "SourceOut",
         "type": "object"
       },
       "StartIn": {
@@ -4736,6 +6003,864 @@
         "summary": "Verifyemail",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/experiments": {
+      "get": {
+        "operationId": "listExperiments_api_experiments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExperimentOut"
+                  },
+                  "title": "Response Listexperiments Api Experiments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listexperiments",
+        "tags": [
+          "research"
+        ]
+      },
+      "post": {
+        "operationId": "create_api_experiments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/estimate": {
+      "post": {
+        "operationId": "estimate_api_experiments_estimate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentEstimate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Estimate",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}": {
+      "delete": {
+        "operationId": "delete_api_experiments__expId__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete",
+        "tags": [
+          "research"
+        ]
+      },
+      "get": {
+        "operationId": "get_api_experiments__expId__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/controls": {
+      "get": {
+        "operationId": "listControls_api_experiments__expId__controls_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ControlOut"
+                  },
+                  "title": "Response Listcontrols Api Experiments  Expid  Controls Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listcontrols",
+        "tags": [
+          "research"
+        ]
+      },
+      "post": {
+        "operationId": "addControl_api_experiments__expId__controls_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Addcontrol",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/controls/auto": {
+      "post": {
+        "operationId": "autoControls_api_experiments__expId__controls_auto_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoControlsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ControlOut"
+                  },
+                  "title": "Response Autocontrols Api Experiments  Expid  Controls Auto Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Autocontrols",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/controls/{controlId}": {
+      "delete": {
+        "operationId": "deleteControl_api_experiments__expId__controls__controlId__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "controlId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Controlid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Deletecontrol",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/export/{kind}.csv": {
+      "get": {
+        "operationId": "exportCsv_api_experiments__expId__export__kind__csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exportcsv",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/judge": {
+      "post": {
+        "operationId": "judge_api_experiments__expId__judge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JudgeStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Judge",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/pause": {
+      "post": {
+        "operationId": "pause_api_experiments__expId__pause_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pause",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/quiz": {
+      "post": {
+        "operationId": "quizFrom_api_experiments__expId__quiz_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizFromIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizFromOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Quizfrom",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/rating": {
+      "get": {
+        "operationId": "ratingState_api_experiments__expId__rating_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ratingstate",
+        "tags": [
+          "research"
+        ]
+      },
+      "post": {
+        "operationId": "rate_api_experiments__expId__rating_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rate",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/results": {
+      "get": {
+        "operationId": "getResults_api_experiments__expId__results_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Getresults",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/retry": {
+      "post": {
+        "operationId": "retry_api_experiments__expId__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/sample": {
+      "post": {
+        "operationId": "drawSample_api_experiments__expId__sample_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Drawsample",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/experiments/{expId}/start": {
+      "post": {
+        "operationId": "start_api_experiments__expId__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "research"
         ]
       }
     },

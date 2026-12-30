@@ -37,7 +37,14 @@
     "cost": "cost about {{c}} USD",
     "costUnknown": "cost unknown (no prices in the model registry)",
     "free": "free (local model)",
-    "start": "Generate questions"
+    "start": "Generate questions",
+    "two_step": "Two-step (concepts first, then questions)",
+    "critic": "Generator and critic (the model fixes questions)",
+    "criticModel": "Critic model",
+    "criticSame": "Same as the generator",
+    "rounds": "Revision rounds",
+    "strategyHint_two_step": "Two calls per batch of questions.",
+    "strategyHint_critic": "Three to five calls per batch of questions: slower and more expensive."
   },
   "review": {
     "title": "Question review",
@@ -82,7 +89,8 @@
     "thinking": "The model is starting to write…",
     "estimated": " (estimated tokens)",
     "skippedAll": " · left for manual review: {{n}} (no quote in the material, possible duplicates or errors)",
-    "acceptAllHint": "Questions without a quote in the material and possible duplicates must be accepted manually."
+    "acceptAllHint": "Questions without a quote in the material and possible duplicates must be accepted manually.",
+    "decoys": "No group"
   },
   "missing": {
     "docs": "Select at least one material or upload a new one.",

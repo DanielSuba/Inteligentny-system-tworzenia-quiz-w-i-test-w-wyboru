@@ -23,9 +23,16 @@ async def getOwnGenerated(
     return g, job
 
 
+# pytania z eksperymentu ocenia sie na slepo w app/research, a nie w zwyklej recenzji
+def checkReviewable(job: GenerationJob) -> None:
+    if job.quizId is None:
+        raise HTTPException(409, "experiment_job")
+
+
 # przyjecie pytania (bez zmian albo po edycji): trafia do quizu jako pytanie z AI
 async def accept(db: AsyncSession, user: User, gid: uuid.UUID, edited: QuestionIn | None) -> Question:
     g, job = await getOwnGenerated(db, user, gid)
+    checkReviewable(job)
     if g.status != "pending":
         raise HTTPException(409, "already_reviewed")
     original, errors = checks.toQuestionIn(g.parsed)
@@ -43,6 +50,7 @@ async def accept(db: AsyncSession, user: User, gid: uuid.UUID, edited: QuestionI
     q = await quizService.addQuestion(db, user, quizId, final)
     qid = q.id
     q.origin, q.generationJobId, q.sourceChunkId = "ai", jobId, chunkId
+    q.generatedQuestionId = gid
     q.sourceQuote = parsed.get("sourceQuote") or None
     g = await db.get(GeneratedQuestion, gid)
     g.status = status
@@ -62,7 +70,8 @@ async def accept(db: AsyncSession, user: User, gid: uuid.UUID, edited: QuestionI
 
 
 async def reject(db: AsyncSession, user: User, gid: uuid.UUID) -> None:
-    g, _ = await getOwnGenerated(db, user, gid)
+    g, job = await getOwnGenerated(db, user, gid)
+    checkReviewable(job)
     if g.status != "pending":
         raise HTTPException(409, "already_reviewed")
     g.status = "rejected"

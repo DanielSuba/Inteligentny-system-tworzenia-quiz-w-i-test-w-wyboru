@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, or_, update
+from sqlalchemy import and_, func, or_, update
 
 from app.generation.models import GenerationJob
 
@@ -24,11 +24,17 @@ async def expireStale(db) -> int:
     return res.rowcount
 
 
-# kolejka w pamieci procesu: po starcie API stare zadania juz nigdy sie nie wykonaja
+# kolejka w pamieci procesu: po starcie API stare zadania juz nigdy sie nie wykonaja.
+# Czekajace zadania eksperymentow (bez quizu) zostaja: podejmie je wznowiony eksperyment
 async def interruptAll(db) -> int:
     res = await db.execute(
         update(GenerationJob)
-        .where(or_(GenerationJob.status == "queued", GenerationJob.status == "running"))
+        .where(
+            or_(
+                GenerationJob.status == "running",
+                and_(GenerationJob.status == "queued", GenerationJob.quizId.isnot(None)),
+            )
+        )
         .values(status="error", error=INTERRUPTED, finishedAt=func.now(), progress=100)
     )
     await db.commit()

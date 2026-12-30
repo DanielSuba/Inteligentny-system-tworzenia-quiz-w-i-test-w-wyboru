@@ -37,7 +37,14 @@
     "cost": "koszt ok. {{c}} USD",
     "costUnknown": "koszt nieznany (brak cen w rejestrze modeli)",
     "free": "bez kosztu (model lokalny)",
-    "start": "Generuj pytania"
+    "start": "Generuj pytania",
+    "two_step": "Dwuetapowa (najpierw pojęcia, potem pytania)",
+    "critic": "Generator i krytyk (model poprawia pytania)",
+    "criticModel": "Model krytyka",
+    "criticSame": "Ten sam co generator",
+    "rounds": "Rundy poprawek",
+    "strategyHint_two_step": "Dwa wywołania na porcję pytań.",
+    "strategyHint_critic": "Trzy do pięciu wywołań na porcję pytań: wolniej i drożej."
   },
   "review": {
     "title": "Recenzja pytań",
@@ -82,7 +89,8 @@
     "thinking": "Model zaczyna pisać…",
     "estimated": " (tokeny szacunkowe)",
     "skippedAll": " · do ręcznej decyzji zostało: {{n}} (bez cytatu w materiale, możliwe duplikaty albo błędy)",
-    "acceptAllHint": "Pytania bez cytatu w materiale i możliwe duplikaty trzeba przyjąć ręcznie."
+    "acceptAllHint": "Pytania bez cytatu w materiale i możliwe duplikaty trzeba przyjąć ręcznie.",
+    "decoys": "Bez grupy"
   },
   "missing": {
     "docs": "Zaznacz co najmniej jeden materiał albo wgraj nowy.",

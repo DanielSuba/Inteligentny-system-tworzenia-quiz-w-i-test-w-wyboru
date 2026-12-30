@@ -8,6 +8,8 @@ const form: JobIn = {
   provider: "lmstudio",
   model: "m",
   strategy: "few_shot",
+  critic: null,
+  rounds: 1,
   mode: "material",
   documentIds: [],
   topic: "",

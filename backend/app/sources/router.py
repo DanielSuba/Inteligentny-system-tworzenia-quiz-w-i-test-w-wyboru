@@ -11,6 +11,7 @@ from app.auth.models import User
 from app.common.ratelimit import rateLimit
 from app.config import getSettings
 from app.db.session import getDb
+from app.research.models import Experiment
 from app.sources import fetcher, parsers, service
 from app.sources.models import SourceDocument
 
@@ -82,7 +83,12 @@ async def addUrl(
 async def deleteDoc(
     docId: uuid.UUID, user: User = Depends(getCurrentUser), db: AsyncSession = Depends(getDb)
 ) -> None:
-    await db.delete(await service.getOwnDocument(db, user, docId))
+    doc = await service.getOwnDocument(db, user, docId)
+    # material z eksperymentu jest potrzebny do ocen (fragmenty zrodla)
+    used = Experiment.config["sources"].contains([{"documentId": str(doc.id)}])
+    if await db.scalar(select(Experiment.id).where(used).limit(1)):
+        raise HTTPException(409, "document_in_experiment")
+    await db.delete(doc)
     await db.commit()
 
 

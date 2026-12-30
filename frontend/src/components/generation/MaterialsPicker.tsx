@@ -57,7 +57,12 @@ export function MaterialsPicker({ docs, selected, onSelect, onDocs, error: missi
   }
 
   async function remove(id: string) {
-    await deleteSource(id).catch(() => null);
+    setError("");
+    try {
+      await deleteSource(id);
+    } catch (err) {
+      return setError(errorText(err)); // np. material uzyty w eksperymencie
+    }
     onDocs(docs.filter((d) => d.id !== id));
     onSelect(selected.filter((x) => x !== id));
   }

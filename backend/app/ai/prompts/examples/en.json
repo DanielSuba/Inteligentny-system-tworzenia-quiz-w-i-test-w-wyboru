@@ -5,10 +5,22 @@
       "question": "In which part of a plant cell does photosynthesis take place?",
       "type": "single",
       "options": [
-        { "text": "In chloroplasts", "isCorrect": true },
-        { "text": "In mitochondria", "isCorrect": false },
-        { "text": "In the nucleus", "isCorrect": false },
-        { "text": "In the vacuole", "isCorrect": false }
+        {
+          "text": "In chloroplasts",
+          "isCorrect": true
+        },
+        {
+          "text": "In mitochondria",
+          "isCorrect": false
+        },
+        {
+          "text": "In the nucleus",
+          "isCorrect": false
+        },
+        {
+          "text": "In the vacuole",
+          "isCorrect": false
+        }
       ],
       "acceptedAnswers": [],
       "explanation": "Photosynthesis happens in chloroplasts, which contain chlorophyll.",
@@ -21,8 +33,14 @@
       "question": "Oxygen is released as a by-product of photosynthesis.",
       "type": "true_false",
       "options": [
-        { "text": "True", "isCorrect": true },
-        { "text": "False", "isCorrect": false }
+        {
+          "text": "True",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "isCorrect": false
+        }
       ],
       "acceptedAnswers": [],
       "explanation": "The main product is glucose; oxygen is released along the way.",
@@ -35,11 +53,54 @@
       "question": "What is the name of the pigment that absorbs light in photosynthesis?",
       "type": "open",
       "options": [],
-      "acceptedAnswers": ["chlorophyll"],
+      "acceptedAnswers": [
+        "chlorophyll"
+      ],
       "explanation": "Chlorophyll absorbs the light energy needed for photosynthesis.",
       "sourceQuote": "The pigment that absorbs light is chlorophyll.",
       "difficulty": 2,
       "bloomLevel": "remember",
+      "topic": "photosynthesis"
+    },
+    {
+      "question": "Sort the substances by their role in photosynthesis.",
+      "type": "match",
+      "buckets": [
+        "Inputs",
+        "Outputs"
+      ],
+      "options": [
+        {
+          "text": "Carbon dioxide",
+          "isCorrect": false,
+          "bucket": "Inputs"
+        },
+        {
+          "text": "Water",
+          "isCorrect": false,
+          "bucket": "Inputs"
+        },
+        {
+          "text": "Glucose",
+          "isCorrect": false,
+          "bucket": "Outputs"
+        },
+        {
+          "text": "Oxygen",
+          "isCorrect": false,
+          "bucket": "Outputs"
+        },
+        {
+          "text": "Nitrogen",
+          "isCorrect": false,
+          "bucket": ""
+        }
+      ],
+      "acceptedAnswers": [],
+      "explanation": "Carbon dioxide and water are used up, glucose and oxygen are produced; nitrogen takes no part.",
+      "sourceQuote": "turn carbon dioxide and water into glucose, and oxygen is released as a by-product",
+      "difficulty": 2,
+      "bloomLevel": "understand",
       "topic": "photosynthesis"
     }
   ]

@@ -5,11 +5,11 @@ import pytest
 
 from app.db.session import makeSession
 from app.generation import llm
-from app.generation.llm import CallResult
 from app.generation.models import GenerationJob
-from app.generation.schemas import GenBatch
+from app.generation.outputs import GenBatch
 from app.generation.stale import interruptAll
 from app.generation.tasks import broker
+from tests.fakeai import reply
 from tests.test_generation import jobBody, q, setup
 
 
@@ -17,9 +17,9 @@ from tests.test_generation import jobBody, q, setup
 async def fakeModel(monkeypatch):
     await broker.startup()
 
-    async def fake(provider, model, key, messages, temperature, onProgress=None):
+    async def fake(provider, model, key, messages, temperature, onProgress=None, schema=None):
         batch = GenBatch(questions=[q("Gdzie zachodzi fotosynteza?")])
-        return CallResult(batch=batch, raw=batch.model_dump(), tokensIn=10, tokensOut=10, retries=0)
+        return reply(batch, tokensIn=10, tokensOut=10, retries=0)
 
     monkeypatch.setattr(llm, "callModel", fake)
 

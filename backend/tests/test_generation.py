@@ -3,11 +3,11 @@ from sqlalchemy import select
 
 from app.db.session import makeSession
 from app.generation import llm
-from app.generation.llm import CallResult
 from app.generation.models import QuestionReview
-from app.generation.schemas import GenBatch
+from app.generation.outputs import GenBatch
 from app.generation.strategies import STRATEGIES, GenRequest
 from app.generation.tasks import broker
+from tests.fakeai import asked, reply
 from tests.helpers import registerAndLogin
 from tests.test_quizzes import newQuiz
 from tests.test_sources import TEXT
@@ -43,11 +43,11 @@ async def fakeModel(monkeypatch):
     await broker.startup()
     calls = []
 
-    async def fake(provider, model, key, messages, temperature, onProgress=None):
+    async def fake(provider, model, key, messages, temperature, onProgress=None, schema=None):
         calls.append(messages)
-        n = int(messages[1]["content"].split("Write ")[1].split(" ")[0])
+        n = asked(messages)
         batch = GenBatch(questions=ANSWERS[(len(calls) - 1) % 2][:n])
-        return CallResult(batch=batch, raw=batch.model_dump(), tokensIn=500, tokensOut=200, retries=1)
+        return reply(batch, tokensIn=500, tokensOut=200, retries=1)
 
     monkeypatch.setattr(llm, "callModel", fake)
     return calls
@@ -90,9 +90,9 @@ async def test_job_logs_everything(client, outbox, fakeModel):
     job = (await client.get(f"/api/generation/jobs/{started.json()['id']}")).json()
 
     assert job["status"] == "done" and job["progress"] == 100 and job["error"] is None
-    assert job["calls"] == 2 and job["tokensIn"] == 1000 and job["tokensOut"] == 400 and job["retries"] == 2
+    assert job["calls"] == 4 and job["tokensIn"] == 1000 and job["tokensOut"] == 400 and job["retries"] == 2
     assert job["durationMs"] >= 0 and job["keySource"] == "local" and job["strategy"] == "few_shot"
-    assert job["promptVersion"] == "few_shot.v1+system.v1+material.v1"
+    assert job["promptVersion"] == "few_shot.v2+system.v2+material.v2"
     assert job["params"]["count"] == 10 and job["params"]["language"] == "pl"
 
     qs = {x["parsed"]["question"]: x for x in job["questions"]}
@@ -110,7 +110,7 @@ async def test_topic_mode_has_no_grounding(client, outbox):
     body = jobBody(quiz, doc, mode="topic", topic="Fotosynteza", documentIds=[], count=3)
     job = (await client.post("/api/generation/jobs", json=body)).json()
     job = (await client.get(f"/api/generation/jobs/{job['id']}")).json()
-    assert job["promptVersion"].endswith("topic.v1")
+    assert job["promptVersion"].endswith("topic.v2")
     assert all(x["grounded"] is None and x["chunkText"] is None for x in job["questions"])
 
 
@@ -202,7 +202,7 @@ async def test_regenerate_one(client, outbox):
     assert new.status_code == 200 and new.json()["status"] == "pending"
     after = (await client.get(f"/api/generation/jobs/{job['id']}")).json()
     assert next(x for x in after["questions"] if x["id"] == first["id"])["status"] == "replaced"
-    assert after["calls"] == 3
+    assert after["calls"] == 6  # 4 przy generowaniu, 2 przy ponowieniu
 
 
 # %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

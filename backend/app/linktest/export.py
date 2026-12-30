@@ -32,6 +32,7 @@ COLUMNS = [
     "source_mode",
     "prompt_version",
     "source_chunk_id",
+    "generated_question_id",
 ]
 
 
@@ -76,6 +77,7 @@ async def toCsv(db: AsyncSession, t: QuizTest) -> str:
                 job.sourceMode if job else "",
                 job.promptVersion if job else "",
                 q.get("sourceChunkId") or "",
+                q.get("generatedQuestionId") or "",
             ]
         )
     return out.getvalue()

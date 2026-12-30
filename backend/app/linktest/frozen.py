@@ -38,6 +38,7 @@ def freeze(quiz: Quiz, store: Storage) -> list[dict]:
                 "origin": q.origin,
                 "generationJobId": str(q.generationJobId) if q.generationJobId else None,
                 "sourceChunkId": str(q.sourceChunkId) if q.sourceChunkId else None,
+                "generatedQuestionId": str(q.generatedQuestionId) if q.generatedQuestionId else None,
             }
         )
     return out

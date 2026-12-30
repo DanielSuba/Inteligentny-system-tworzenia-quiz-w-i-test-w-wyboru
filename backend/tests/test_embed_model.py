@@ -5,7 +5,7 @@ from sqlalchemy import select
 from app.ai import embeddings
 from app.config import getSettings
 from app.db.session import makeSession
-from app.generation import runner
+from app.generation import chunks as chunks_
 from app.sources import service
 from app.sources.models import SourceChunk
 from tests.helpers import registerAndLogin
@@ -35,12 +35,12 @@ async def test_old_model_vectors_fall_back_to_text(monkeypatch):
         asked.append(texts)
         return [[1.0, 0.0]]
 
-    monkeypatch.setattr(runner, "embed", fakeEmbed)
+    monkeypatch.setattr(chunks_, "embed", fakeEmbed)
     chunks = [
         NS(embedding=[0.0, 1.0], embedModel="stary", text="o zabach i plazach"),
         NS(embedding=[1.0, 0.0], embedModel="stary", text="fotosynteza w chloroplastach"),
     ]
-    picked = await runner.pickChunks(chunks, "fotosynteza", 1)
+    picked = await chunks_.pickChunks(chunks, "fotosynteza", 1)
     assert picked[0].text.startswith("fotosynteza") and asked == []
 
 

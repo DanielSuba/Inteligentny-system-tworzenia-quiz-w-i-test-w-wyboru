@@ -1,4 +1,3 @@
-import math
 import uuid
 from datetime import UTC, datetime
 
@@ -7,7 +6,8 @@ from redis.asyncio import Redis
 
 from app.ai.registry import registry
 from app.config import getSettings
-from app.generation.runner import PER_CALL_MATERIAL, PER_CALL_TOPIC
+from app.generation.chunks import sizesOf
+from app.generation.estimate import callsFor
 from app.generation.schemas import JobIn
 
 DAY_SECONDS = 86400
@@ -21,8 +21,7 @@ def checkSystemModel(provider: str, model: str) -> None:
 
 # ile wywolan modelu zrobi zadanie (tyle zuzyje z limitu dziennego)
 def plannedCalls(data: JobIn) -> int:
-    per = PER_CALL_MATERIAL if data.mode == "material" else PER_CALL_TOPIC
-    return math.ceil(data.count / per)
+    return callsFor(data.strategy, len(sizesOf(data.mode, data.count)), data.rounds)
 
 
 # zuzywa n wywolan z dziennego limitu (dzien w UTC); po przekroczeniu cofa i odrzuca (429)

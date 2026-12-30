@@ -71,6 +71,8 @@ class Question(Base):
     # pola uzupelniane przy generowaniu przez AI (etap 4)
     generationJobId: Mapped[uuid.UUID | None] = mapped_column("generation_job_id")
     sourceChunkId: Mapped[uuid.UUID | None] = mapped_column("source_chunk_id")
+    # laczy odpowiedzi graczy z ocenami pytania w eksperymencie (app/research)
+    generatedQuestionId: Mapped[uuid.UUID | None] = mapped_column("generated_question_id", index=True)
     sourceQuote: Mapped[str | None] = mapped_column("source_quote", Text)
     # dopasowanie (match): nazwy wiader i zasady oceny; elementy to opcje z numerem wiadra
     matchBuckets: Mapped[list[str]] = mapped_column(

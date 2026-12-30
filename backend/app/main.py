@@ -29,6 +29,8 @@ from app.modes.router import router as modesRouter
 from app.profile.router import router as meRouter
 from app.quizzes.drafts import cleanup as draftCleanup
 from app.quizzes.router import router as quizRouter
+from app.research.router import router as researchRouter
+from app.research.stale import pauseAll
 from app.sources.router import router as sourcesRouter
 from app.twofactor.router import router as twofactorRouter
 
@@ -45,6 +47,7 @@ async def lifespan(_app: FastAPI):
         try:
             async with makeSession() as db:
                 await interruptAll(db)
+                await pauseAll(db)
         except Exception as e:
             log.warning("nie udalo sie oznaczyc przerwanych zadan: %s", e)
     await broker.startup()
@@ -88,6 +91,7 @@ app.include_router(learnRouter, prefix="/api")
 app.include_router(modesRouter, prefix="/api")
 app.include_router(testsRouter, prefix="/api")
 app.include_router(gamesRouter, prefix="/api")
+app.include_router(researchRouter, prefix="/api")
 
 # gra w czasie rzeczywistym: socket.io pod /ws/socket.io
 app.mount("/ws", socketio.ASGIApp(sio, socketio_path="ws/socket.io"))

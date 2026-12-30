@@ -142,7 +142,7 @@ export function GenerationReviewPage() {
                 const res = await acceptAll(job.id);
                 // pominiete pytania zostaja do recznej decyzji: wtedy zostajemy w recenzji
                 if (res.skipped) setInfo(acceptedInfo(res));
-                else navigate(playUrl("learn", job.quizId));
+                else navigate(playUrl("learn", job.quizId ?? ""));
               })
             }
           >

@@ -6,6 +6,7 @@ import enGame from "@/locales/en/game.json";
 import enLearn from "@/locales/en/learn.json";
 import enLinktest from "@/locales/en/linktest.json";
 import enPlay from "@/locales/en/play.json";
+import enResearch from "@/locales/en/research.json";
 import enCommon from "@/locales/en/common.json";
 import enProfile from "@/locales/en/profile.json";
 import enQuiz from "@/locales/en/quiz.json";
@@ -16,6 +17,7 @@ import plGame from "@/locales/pl/game.json";
 import plLearn from "@/locales/pl/learn.json";
 import plLinktest from "@/locales/pl/linktest.json";
 import plPlay from "@/locales/pl/play.json";
+import plResearch from "@/locales/pl/research.json";
 import plCommon from "@/locales/pl/common.json";
 import plProfile from "@/locales/pl/profile.json";
 import plQuiz from "@/locales/pl/quiz.json";
@@ -35,6 +37,7 @@ export const resources = {
     game: plGame,
     linktest: plLinktest,
     play: plPlay,
+    research: plResearch,
   },
   en: {
     common: enCommon,
@@ -47,6 +50,7 @@ export const resources = {
     game: enGame,
     linktest: enLinktest,
     play: enPlay,
+    research: enResearch,
   },
 };
 
@@ -65,6 +69,7 @@ i18n.use(initReactI18next).init({
     "play",
     "linktest",
     "game",
+    "research",
   ],
   defaultNS: "common",
   interpolation: { escapeValue: false },

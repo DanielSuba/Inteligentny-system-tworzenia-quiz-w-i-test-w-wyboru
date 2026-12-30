@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GenQuestion } from "@/api/generation";
 import type { QuestionIn } from "@/api/quizzes";
-import { answerColor, letters, shapes } from "@/components/quiz/answerLook";
+import { Highlighted } from "@/components/generation/Highlighted";
+import { ParsedAnswers } from "@/components/generation/ParsedAnswers";
 import { fromGenerated, toPayload, validate, type Draft } from "@/components/quiz/draft";
 import { QuestionEditor } from "@/components/quiz/QuestionEditor";
 import { Button } from "@/components/ui/Button";
-import { PixelIcon } from "@/components/ui/PixelIcon";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -15,22 +15,6 @@ type Props = {
   onReject: () => Promise<void>;
   onRegenerate: () => Promise<void>;
 };
-
-// fragment zrodla z podswietlonym cytatem (jesli da sie go znalezc)
-function Highlighted({ text, quote }: { text: string; quote: string }) {
-  const at = quote ? text.toLowerCase().indexOf(quote.toLowerCase().trim()) : -1;
-  if (at < 0) return <>{text}</>;
-  const end = at + quote.trim().length;
-  return (
-    <>
-      {text.slice(0, at)}
-      <mark className="bg-[color-mix(in_srgb,var(--acc)_35%,transparent)] text-fg">
-        {text.slice(at, end)}
-      </mark>
-      {text.slice(end)}
-    </>
-  );
-}
 
 // jedno wygenerowane pytanie: tresc, oznaczenia z automatycznych sprawdzen, decyzja recenzenta
 export function GeneratedCard({ g, onAccept, onReject, onRegenerate }: Props) {
@@ -85,32 +69,7 @@ export function GeneratedCard({ g, onAccept, onReject, onRegenerate }: Props) {
       </div>
       <p className="text-lg font-bold">{p.question}</p>
 
-      {p.type === "open" ? (
-        <p className="text-sm">
-          <span className="text-mut">{t("review.accepted")}: </span>
-          {(p.acceptedAnswers ?? []).join(", ")}
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-1">
-          {(p.options ?? []).map((o, i) => (
-            <li
-              key={i}
-              className={cn("flex items-center gap-2", o.isCorrect ? "text-fg" : "text-mut")}
-            >
-              <span style={{ color: answerColor(i) }}>
-                <PixelIcon name={shapes[i % 10]} scale={1} />
-              </span>
-              <span className="font-pixel text-[12px]">{letters[i]}</span>
-              {o.text}
-              {o.isCorrect && (
-                <span className="text-ok">
-                  <PixelIcon name="check" scale={1} />
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ParsedAnswers p={p} />
       {p.explanation && <p className="text-sm text-mut">{p.explanation}</p>}
 
       <div className="flex flex-wrap gap-2 text-sm">

@@ -32,6 +32,8 @@ export function GeneratePage() {
     provider: "",
     model: "",
     strategy: "few_shot",
+    critic: null,
+    rounds: 1,
     mode: "material",
     documentIds: [],
     topic: "",

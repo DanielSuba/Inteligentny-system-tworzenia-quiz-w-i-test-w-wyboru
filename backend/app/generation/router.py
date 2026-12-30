@@ -5,8 +5,6 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.registry import registry
-from app.apikeys.service import keyForUse
 from app.auth.deps import getCurrentUser
 from app.auth.models import User
 from app.common.ratelimit import rateLimit
@@ -14,12 +12,14 @@ from app.common.safety import redact
 from app.common.storage import Storage, getStorage
 from app.db.redis import getRedis
 from app.db.session import getDb
+from app.generation import estimate as est
 from app.generation import limits, review, runner
+from app.generation.chunks import sizesOf
+from app.generation.create import newJob
+from app.generation.keys import keySourceOf
 from app.generation.models import GeneratedQuestion, GenerationJob
-from app.generation.runner import PER_CALL_MATERIAL, PER_CALL_TOPIC
 from app.generation.schemas import EstimateOut, GenQuestionOut, JobIn, JobOut
 from app.generation.stale import expireStale
-from app.generation.strategies import STRATEGIES
 from app.generation.tasks import generateTask
 from app.quizzes.convert import questionOut
 from app.quizzes.schemas import QuestionIn, QuestionOut
@@ -29,26 +29,26 @@ from app.sources.service import getOwnDocument
 
 router = APIRouter(tags=["generation"])
 
-OUT_TOKENS_PER_QUESTION = 180
+CHUNK_TOKENS = 800
 
 
-# szacunek tokenow i kosztu przed uruchomieniem (ceny z models.yaml, gdy sa znane)
+# szacunek tokenow i kosztu przed uruchomieniem (ceny z models.yaml albo cennika LiteLLM)
 async def estimate(db: AsyncSession, user: User, data: JobIn) -> EstimateOut:
-    chunkTokens = 0
+    source = 0
     if data.mode == "material":
-        for docId in data.documentIds:
-            doc = await getOwnDocument(db, user, docId)
-            chunkTokens += min(doc.tokenCount, 800 * max(1, data.count // PER_CALL_MATERIAL + 1))
-    calls = -(-data.count // (PER_CALL_MATERIAL if data.mode == "material" else PER_CALL_TOPIC))
-    tokensIn = calls * 900 + chunkTokens  # instrukcja + przyklady na kazde wywolanie
-    tokensOut = data.count * OUT_TOKENS_PER_QUESTION
-    price = next((m for m in registry() if m["provider"] == data.provider and m["id"] == data.model), None)
-    cost = None
-    if price and price.get("priceIn") is not None and price.get("priceOut") is not None:
-        cost = round((tokensIn * price["priceIn"] + tokensOut * price["priceOut"]) / 1_000_000, 4)
-    if data.provider == "lmstudio":
-        cost = 0.0
-    return EstimateOut(tokensIn=tokensIn, tokensOut=tokensOut, costUsd=cost)
+        docs = [await getOwnDocument(db, user, d) for d in data.documentIds]
+        source = min(CHUNK_TOKENS, max(d.tokenCount for d in docs))
+    total = est.Tokens()
+    for size in sizesOf(data.mode, data.count):
+        total += est.portion(data.strategy, size, source, data.rounds)
+    main = (data.provider, data.model)
+    critic = (data.critic.provider, data.critic.model) if data.critic else main
+    cost = est.costOfTokens(total, main, critic)
+    return EstimateOut(
+        tokensIn=total.tin + total.criticIn,
+        tokensOut=total.tout + total.criticOut,
+        costUsd=round(cost, 4) if cost is not None else None,
+    )
 
 
 async def jobOut(db: AsyncSession, job: GenerationJob, withQuestions: bool) -> JobOut:
@@ -91,40 +91,15 @@ async def startJob(
     await getOwned(db, user, data.quizId)
     for docId in data.documentIds:
         await getOwnDocument(db, user, docId)
-    keySource = "local"
-    if data.provider != "lmstudio":
-        found = await keyForUse(db, user.id, data.provider)
-        if not found:
-            raise HTTPException(400, "no_api_key")
-        keySource = found[1]
-        # klucz systemowy: tylko modele z rejestru i dzienny limit wywolan modelu
-        if keySource == "system":
-            limits.checkSystemModel(data.provider, data.model)
-            await limits.useDaily(redis, user.id, limits.plannedCalls(data))
+    sources = [await keySourceOf(db, user.id, data.provider, data.model)]
+    if data.strategy == "critic" and data.critic:
+        sources.append(await keySourceOf(db, user.id, data.critic.provider, data.critic.model))
+    # klucz systemowy: dzienny limit wywolan modelu
+    keySource = "system" if "system" in sources else sources[0]
+    if keySource == "system":
+        await limits.useDaily(redis, user.id, limits.plannedCalls(data))
 
-    strategy = STRATEGIES[data.strategy]
-    job = GenerationJob(
-        userId=user.id,
-        quizId=data.quizId,
-        sourceMode=data.mode,
-        strategy=data.strategy,
-        provider=data.provider,
-        model=data.model,
-        keySource=keySource,
-        promptVersion=f"{strategy.version}+system.v1+{data.mode}.v1",
-        params=data.model_dump(
-            mode="json", include={"count", "types", "difficulty", "language", "temperature", "topic", "focus"}
-        ),
-        documentIds=data.documentIds if data.mode == "material" else [],
-        status="queued",
-        progress=0,
-        calls=0,
-        tokensIn=0,
-        tokensOut=0,
-        tokensEstimated=False,
-        durationMs=0,
-        retries=0,
-    )
+    job = newJob(user.id, data, keySource, quizId=data.quizId)
     db.add(job)
     await db.commit()
     await generateTask.kiq(str(job.id))
@@ -189,6 +164,7 @@ async def acceptAll(
     job = await db.get(GenerationJob, jobId)
     if not job or job.userId != user.id:
         raise HTTPException(404, "job_not_found")
+    review.checkReviewable(job)
     pending = (
         await db.scalars(
             select(GeneratedQuestion).where(
@@ -214,9 +190,11 @@ async def regenerate(
     g, job = await review.getOwnGenerated(db, user, gid)
     if g.status != "pending":
         raise HTTPException(409, "already_reviewed")
-    # jedno wywolanie modelu: na kluczu systemowym liczy sie do limitu dziennego
+    review.checkReviewable(job)
+    # na kluczu systemowym wywolania licza sie do limitu dziennego
     if job.keySource == "system":
-        await limits.useDaily(redis, user.id, 1)
+        calls = est.callsFor(job.strategy, 1, job.params.get("rounds", 1))
+        await limits.useDaily(redis, user.id, calls)
     try:
         new = await runner.regenerateOne(db, job, g)
     except RuntimeError as e:

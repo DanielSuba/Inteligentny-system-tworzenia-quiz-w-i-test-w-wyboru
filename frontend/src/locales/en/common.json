@@ -108,7 +108,22 @@
     "no_players": "Nobody has joined yet.",
     "wrong_phase": "You can't do that right now.",
     "not_player": "You are not playing in this game.",
-    "not_connected": "Not connected to the game."
+    "not_connected": "Not connected to the game.",
+    "experiment_not_found": "Experiment not found.",
+    "experiment_running": "The experiment is running. Pause it first.",
+    "experiment_not_running": "The experiment isn't running.",
+    "experiment_job": "This question belongs to an experiment and can't be reviewed.",
+    "document_in_experiment": "This material is used in an experiment. Delete the experiment first.",
+    "no_questions": "The experiment has no questions yet.",
+    "no_sample": "Draw a sample for rating first.",
+    "sample_exists": "A rating sample has already been drawn, so jobs can't be repeated.",
+    "sample_rated": "Rating has started, so a new sample can't be drawn.",
+    "already_rated": "This question has already been rated. Refresh the page.",
+    "distractors_required": "Rate the wrong answers.",
+    "too_many_controls": "You can add up to 60 control questions.",
+    "no_control_material": "There are no valid questions to turn into control questions.",
+    "unknown_source": "Unknown source.",
+    "not_enough_questions": "Not enough valid questions from this source (at least 5 are needed)."
   },
   "health": {
     "title": "System status",

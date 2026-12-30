@@ -157,6 +157,265 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/experiments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listexperiments */
+        get: operations["listExperiments_api_experiments_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_api_experiments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Estimate */
+        post: operations["estimate_api_experiments_estimate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["get_api_experiments__expId__get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["delete_api_experiments__expId__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/controls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listcontrols */
+        get: operations["listControls_api_experiments__expId__controls_get"];
+        put?: never;
+        /** Addcontrol */
+        post: operations["addControl_api_experiments__expId__controls_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/controls/auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Autocontrols */
+        post: operations["autoControls_api_experiments__expId__controls_auto_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/controls/{controlId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletecontrol */
+        delete: operations["deleteControl_api_experiments__expId__controls__controlId__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/export/{kind}.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exportcsv */
+        get: operations["exportCsv_api_experiments__expId__export__kind__csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/judge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Judge */
+        post: operations["judge_api_experiments__expId__judge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause */
+        post: operations["pause_api_experiments__expId__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quizfrom */
+        post: operations["quizFrom_api_experiments__expId__quiz_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ratingstate */
+        get: operations["ratingState_api_experiments__expId__rating_get"];
+        put?: never;
+        /** Rate */
+        post: operations["rate_api_experiments__expId__rating_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getresults */
+        get: operations["getResults_api_experiments__expId__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry */
+        post: operations["retry_api_experiments__expId__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Drawsample */
+        post: operations["drawSample_api_experiments__expId__sample_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/experiments/{expId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_api_experiments__expId__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/games": {
         parameters: {
             query?: never;
@@ -1193,6 +1452,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Agreement */
+        Agreement: {
+            /** Criterion */
+            criterion: string;
+            /** Kappa */
+            kappa: number | null;
+            /** N */
+            n: number;
+        };
         /** AnalysisOut */
         AnalysisOut: {
             /** Finished */
@@ -1346,6 +1614,44 @@ export interface components {
             /** Ip */
             ip: string;
         };
+        /** AutoControlsIn */
+        AutoControlsIn: {
+            /**
+             * Count
+             * @default 20
+             */
+            count: number;
+        };
+        /** BlindQuestion */
+        BlindQuestion: {
+            /** Acceptedanswers */
+            acceptedAnswers: string[];
+            /** Buckets */
+            buckets: string[];
+            /** Explanation */
+            explanation: string;
+            /** Hasdistractors */
+            hasDistractors: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Material */
+            material: string | null;
+            /** Options */
+            options: {
+                [key: string]: unknown;
+            }[];
+            /** Question */
+            question: string;
+            /** Sourcequote */
+            sourceQuote: string;
+            /** Topic */
+            topic: string | null;
+            /** Type */
+            type: string;
+        };
         /** Body_uploadAvatar_api_me_avatar_post */
         Body_uploadAvatar_api_me_avatar_post: {
             /** File */
@@ -1409,6 +1715,41 @@ export interface components {
             /** Codes */
             codes: string[];
         };
+        /** ControlIn */
+        ControlIn: {
+            /**
+             * Errortype
+             * @enum {string}
+             */
+            errorType: "wrong_answer" | "two_correct" | "off_source" | "bad_distractor";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            question: components["schemas"]["QuestionIn"];
+            /** Sourcekey */
+            sourceKey: string;
+        };
+        /** ControlOut */
+        ControlOut: {
+            /**
+             * Errortype
+             * @enum {string}
+             */
+            errorType: "wrong_answer" | "two_correct" | "off_source" | "bad_distractor";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string;
+            /** Parsed */
+            parsed: {
+                [key: string]: unknown;
+            };
+        };
         /** Crop */
         Crop: {
             /** H */
@@ -1465,6 +1806,161 @@ export interface components {
             answer: components["schemas"]["AnswerEvent"];
             host: components["schemas"]["HostEvent"];
             view: components["schemas"]["GameView"];
+        };
+        /** ExperimentDetail */
+        ExperimentDetail: {
+            /**
+             * Activity
+             * @enum {string}
+             */
+            activity: "generate" | "judge";
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Controls */
+            controls: number;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Description */
+            description: string;
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Jobs */
+            jobs: number;
+            /** Jobsdone */
+            jobsDone: number;
+            /** Jobsfailed */
+            jobsFailed: number;
+            /** Judges */
+            judges: components["schemas"]["JudgeProgress"][];
+            /** Name */
+            name: string;
+            /** Questions */
+            questions: number;
+            /** Rated */
+            rated: number;
+            /** Rerated */
+            rerated: number;
+            /** Resample */
+            resample: number;
+            /** Runs */
+            runs: components["schemas"]["RunOut"][];
+            /** Sample */
+            sample: number;
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "running" | "paused" | "done";
+        };
+        /** ExperimentEstimate */
+        ExperimentEstimate: {
+            /** Calls */
+            calls: number;
+            /** Costusd */
+            costUsd: number | null;
+            /** Jobs */
+            jobs: number;
+            /** Questions */
+            questions: number;
+            /** Tokensin */
+            tokensIn: number;
+            /** Tokensout */
+            tokensOut: number;
+            /** Unknownprices */
+            unknownPrices: string[];
+        };
+        /** ExperimentIn */
+        ExperimentIn: {
+            /**
+             * Count
+             * @default 10
+             */
+            count: number;
+            critic?: components["schemas"]["ModelRef"] | null;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Difficulty
+             * @default 0
+             */
+            difficulty: number;
+            /** Models */
+            models: components["schemas"]["ModelRef"][];
+            /** Name */
+            name: string;
+            /**
+             * Repetitions
+             * @default 1
+             */
+            repetitions: number;
+            /**
+             * Rounds
+             * @default 1
+             */
+            rounds: number;
+            /** Sources */
+            sources: components["schemas"]["SourceIn"][];
+            /** Strategies */
+            strategies: ("few_shot" | "zero_shot" | "two_step" | "critic")[];
+            /**
+             * Temperature
+             * @default 0.7
+             */
+            temperature: number;
+            /** Types */
+            types?: ("single" | "multi" | "true_false" | "open" | "match")[];
+        };
+        /** ExperimentOut */
+        ExperimentOut: {
+            /**
+             * Activity
+             * @enum {string}
+             */
+            activity: "generate" | "judge";
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Description */
+            description: string;
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Jobs */
+            jobs: number;
+            /** Jobsdone */
+            jobsDone: number;
+            /** Jobsfailed */
+            jobsFailed: number;
+            /** Name */
+            name: string;
+            /** Questions */
+            questions: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "running" | "paused" | "done";
         };
         /** GameCreated */
         GameCreated: {
@@ -1715,6 +2211,7 @@ export interface components {
              * @default 10
              */
             count: number;
+            critic?: components["schemas"]["ModelRef"] | null;
             /**
              * Difficulty
              * @default 0
@@ -1751,11 +2248,16 @@ export interface components {
              */
             quizId: string;
             /**
+             * Rounds
+             * @default 1
+             */
+            rounds: number;
+            /**
              * Strategy
              * @default few_shot
              * @enum {string}
              */
-            strategy: "few_shot" | "zero_shot";
+            strategy: "few_shot" | "zero_shot" | "two_step" | "critic";
             /**
              * Temperature
              * @default 0.7
@@ -1767,7 +2269,7 @@ export interface components {
              */
             topic: string;
             /** Types */
-            types?: ("single" | "multi" | "true_false" | "open")[];
+            types?: ("single" | "multi" | "true_false" | "open" | "match")[];
         };
         /** JobOut */
         JobOut: {
@@ -1808,11 +2310,8 @@ export interface components {
              * @default []
              */
             questions: components["schemas"]["GenQuestionOut"][];
-            /**
-             * Quizid
-             * Format: uuid
-             */
-            quizId: string;
+            /** Quizid */
+            quizId: string | null;
             /** Retries */
             retries: number;
             /** Sourcemode */
@@ -1848,6 +2347,39 @@ export interface components {
             playerId: string;
             /** Playertoken */
             playerToken: string;
+        };
+        /** JudgeProgress */
+        JudgeProgress: {
+            /** Controlsdone */
+            controlsDone: number;
+            /** Done */
+            done: number;
+            /** Model */
+            model: string;
+            /** Provider */
+            provider: string;
+            /** Tested */
+            tested: boolean;
+        };
+        /** JudgeQuality */
+        JudgeQuality: {
+            /** Agreement */
+            agreement: components["schemas"]["Agreement"][];
+            /** Bytype */
+            byType: {
+                [key: string]: number[];
+            };
+            /** Controls */
+            controls: number;
+            /** Detected */
+            detected: number;
+            /** Judge */
+            judge: string;
+        };
+        /** JudgeStartIn */
+        JudgeStartIn: {
+            /** Judges */
+            judges: components["schemas"]["ModelRef"][];
         };
         /** LeaderRow */
         LeaderRow: {
@@ -2026,6 +2558,16 @@ export interface components {
             provider: string;
             /** Source */
             source: string;
+        };
+        /** ModelRef */
+        ModelRef: {
+            /** Model */
+            model: string;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "openrouter" | "openai" | "anthropic" | "google" | "lmstudio";
         };
         /** NextOut */
         NextOut: {
@@ -2327,6 +2869,28 @@ export interface components {
              */
             visibility: "public" | "unlisted" | "friends" | "private";
         };
+        /** QuizFromIn */
+        QuizFromIn: {
+            /**
+             * Count
+             * @default 15
+             */
+            count: number;
+            /** Sourcekey */
+            sourceKey: string;
+            /** Title */
+            title: string;
+        };
+        /** QuizFromOut */
+        QuizFromOut: {
+            /** Questions */
+            questions: number;
+            /**
+             * Quizid
+             * Format: uuid
+             */
+            quizId: string;
+        };
         /** QuizIn */
         QuizIn: {
             /** Covermediaid */
@@ -2417,6 +2981,50 @@ export interface components {
             /** Visibility */
             visibility?: ("public" | "unlisted" | "friends" | "private") | null;
         };
+        /** RatingIn */
+        RatingIn: {
+            /**
+             * Bloom
+             * @enum {string}
+             */
+            bloom: "remember" | "understand" | "apply" | "analyze" | "evaluate" | "create";
+            /** Correctness */
+            correctness: number;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "edit" | "reject";
+            /** Distractors */
+            distractors: number;
+            /** Durationms */
+            durationMs: number;
+            /** Language */
+            language: number;
+            /**
+             * Questionid
+             * Format: uuid
+             */
+            questionId: string;
+            /** Sourcefidelity */
+            sourceFidelity: number;
+            /** Unambiguous */
+            unambiguous: boolean;
+            /** Value */
+            value: number;
+        };
+        /** RatingState */
+        RatingState: {
+            /** Done */
+            done: number;
+            /** Nextat */
+            nextAt: string | null;
+            question: components["schemas"]["BlindQuestion"] | null;
+            /** Round */
+            round: number;
+            /** Total */
+            total: number;
+        };
         /** RegisterIn */
         RegisterIn: {
             /** Displayname */
@@ -2444,6 +3052,54 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** ResultRow */
+        ResultRow: {
+            /** Acceptunchanged */
+            acceptUnchanged: number | null;
+            /** Costusd */
+            costUsd: number | null;
+            /** Duplicates */
+            duplicates: number;
+            /** Firsttry */
+            firstTry: number | null;
+            /** Grounded */
+            grounded: number | null;
+            /** Human */
+            human: {
+                [key: string]: number | null;
+            };
+            /** Judge */
+            judge: {
+                [key: string]: number | null;
+            };
+            /** Judged */
+            judged: number;
+            /** Label */
+            label: string;
+            /** Model */
+            model: string | null;
+            /** Msperquestion */
+            msPerQuestion: number | null;
+            /** Questions */
+            questions: number;
+            /** Rated */
+            rated: number;
+            /** Strategy */
+            strategy: string | null;
+            /** Valid */
+            valid: number;
+        };
+        /** ResultsOut */
+        ResultsOut: {
+            /** Byconfig */
+            byConfig: components["schemas"]["ResultRow"][];
+            /** Bymode */
+            byMode: components["schemas"]["ResultRow"][];
+            /** Judges */
+            judges: components["schemas"]["JudgeQuality"][];
+            /** Selfagreement */
+            selfAgreement: components["schemas"]["Agreement"][];
+        };
         /** ReviewItem */
         ReviewItem: {
             /** Correct */
@@ -2454,6 +3110,40 @@ export interface components {
             text: string;
             /** Youranswer */
             yourAnswer: string[];
+        };
+        /** RunOut */
+        RunOut: {
+            /** Error */
+            error: string | null;
+            /** Model */
+            model: string;
+            /** Position */
+            position: number;
+            /** Progress */
+            progress: number;
+            /** Questions */
+            questions: number;
+            /** Repetition */
+            repetition: number;
+            /** Sourcekey */
+            sourceKey: string;
+            /** Status */
+            status: string;
+            /** Strategy */
+            strategy: string;
+        };
+        /** SampleIn */
+        SampleIn: {
+            /**
+             * Repeat
+             * @default 30
+             */
+            repeat: number;
+            /**
+             * Size
+             * @default 200
+             */
+            size: number;
         };
         /** SessionOut */
         SessionOut: {
@@ -2507,6 +3197,43 @@ export interface components {
             secret: string;
             /** Uri */
             uri: string;
+        };
+        /** SourceIn */
+        SourceIn: {
+            /** Documentid */
+            documentId?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "material" | "topic";
+            /**
+             * Language
+             * @default pl
+             * @enum {string}
+             */
+            language: "pl" | "en";
+            /**
+             * Topic
+             * @default
+             */
+            topic: string;
+        };
+        /** SourceOut */
+        SourceOut: {
+            /** Chunks */
+            chunks: number;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "material" | "topic";
+            /** Language */
+            language: string;
+            /** Name */
+            name: string;
         };
         /** StartIn */
         StartIn: {
@@ -3072,6 +3799,610 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__auth__schemas__StatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listExperiments_api_experiments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentOut"][];
+                };
+            };
+        };
+    };
+    create_api_experiments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperimentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    estimate_api_experiments_estimate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperimentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentEstimate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_api_experiments__expId__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_api_experiments__expId__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listControls_api_experiments__expId__controls_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addControl_api_experiments__expId__controls_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    autoControls_api_experiments__expId__controls_auto_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoControlsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteControl_api_experiments__expId__controls__controlId__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                controlId: string;
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportCsv_api_experiments__expId__export__kind__csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    judge_api_experiments__expId__judge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JudgeStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_api_experiments__expId__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quizFrom_api_experiments__expId__quiz_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizFromIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizFromOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ratingState_api_experiments__expId__rating_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rate_api_experiments__expId__rating_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getResults_api_experiments__expId__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_api_experiments__expId__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    drawSample_api_experiments__expId__sample_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_experiments__expId__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentDetail"];
                 };
             };
             /** @description Validation Error */

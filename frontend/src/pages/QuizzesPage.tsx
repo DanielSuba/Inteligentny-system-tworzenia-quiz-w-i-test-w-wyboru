@@ -53,6 +53,9 @@ export function QuizzesPage() {
     <section className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <h1 className="pixel mr-auto uppercase">{t("list.title")}</h1>
+        <Link to="/research" className="text-sm text-mut hover:text-fg">
+          {t("research:title")}
+        </Link>
         <Button variant="secondary" onClick={() => add(true)} busy={busy}>
           {t("learn:fromMaterial")}
         </Button>

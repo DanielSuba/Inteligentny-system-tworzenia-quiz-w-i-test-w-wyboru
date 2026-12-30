@@ -4,48 +4,29 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-QType = Literal["single", "multi", "true_false", "open"]
-Bloom = Literal["remember", "understand", "apply", "analyze", "evaluate", "create"]
-
-# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-# @@@@@@@@@ Odpowiedz modelu (schemat) @@@@@@@@
-# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-# schemat celowo luzny: zasady typow pytan sprawdzamy osobno i zapisujemy jako bledy walidacji
-
-
-class GenOption(BaseModel):
-    text: str
-    isCorrect: bool
-
-
-class GenQuestion(BaseModel):
-    question: str = Field(description="Tresc pytania")
-    type: QType
-    options: list[GenOption] = Field(default_factory=list, description="Puste dla type=open")
-    acceptedAnswers: list[str] = Field(default_factory=list, description="Tylko dla type=open")
-    explanation: str = Field(default="", description="Krotkie wyjasnienie poprawnej odpowiedzi")
-    sourceQuote: str = Field(
-        default="", description="Doslowny cytat z materialu, na ktorym opiera sie pytanie"
-    )
-    difficulty: int = Field(default=2, ge=1, le=3)
-    bloomLevel: Bloom = "remember"
-    topic: str = ""
-
-
-class GenBatch(BaseModel):
-    questions: list[GenQuestion]
-
+from app.generation.outputs import QType
 
 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
 # $$$$$$$$$$$$$$$$$ API $$$$$$$$$$$$$$$$$$$
 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
 
 
+Provider = Literal["openrouter", "openai", "anthropic", "google", "lmstudio"]
+StrategyName = Literal["few_shot", "zero_shot", "two_step", "critic"]
+
+
+class ModelRef(BaseModel):
+    provider: Provider
+    model: str = Field(min_length=1, max_length=120)
+
+
 class JobIn(BaseModel):
     quizId: uuid.UUID
-    provider: Literal["openrouter", "openai", "anthropic", "google", "lmstudio"]
+    provider: Provider
     model: str = Field(min_length=1, max_length=120)
-    strategy: Literal["few_shot", "zero_shot"] = "few_shot"
+    strategy: StrategyName = "few_shot"
+    critic: ModelRef | None = None  # strategia "critic": model krytyka (brak = ten sam model)
+    rounds: int = Field(default=1, ge=1, le=2)  # strategia "critic": najwyzej tyle rund poprawek
     mode: Literal["material", "topic"]
     documentIds: list[uuid.UUID] = Field(default_factory=list, max_length=20)
     topic: str = Field(default="", max_length=300)  # tryb "z tematu"
@@ -85,7 +66,7 @@ class GenQuestionOut(BaseModel):
 
 class JobOut(BaseModel):
     id: uuid.UUID
-    quizId: uuid.UUID
+    quizId: uuid.UUID | None  # brak: zadanie z eksperymentu
     sourceMode: str
     strategy: str
     provider: str

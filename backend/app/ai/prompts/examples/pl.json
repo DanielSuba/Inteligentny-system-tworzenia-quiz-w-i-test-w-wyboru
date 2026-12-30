@@ -5,10 +5,22 @@
       "question": "W której części komórki roślinnej zachodzi fotosynteza?",
       "type": "single",
       "options": [
-        { "text": "W chloroplastach", "isCorrect": true },
-        { "text": "W mitochondriach", "isCorrect": false },
-        { "text": "W jądrze komórkowym", "isCorrect": false },
-        { "text": "W wakuoli", "isCorrect": false }
+        {
+          "text": "W chloroplastach",
+          "isCorrect": true
+        },
+        {
+          "text": "W mitochondriach",
+          "isCorrect": false
+        },
+        {
+          "text": "W jądrze komórkowym",
+          "isCorrect": false
+        },
+        {
+          "text": "W wakuoli",
+          "isCorrect": false
+        }
       ],
       "acceptedAnswers": [],
       "explanation": "Fotosynteza przebiega w chloroplastach, które zawierają chlorofil.",
@@ -21,8 +33,14 @@
       "question": "Tlen powstaje w fotosyntezie jako produkt uboczny.",
       "type": "true_false",
       "options": [
-        { "text": "Prawda", "isCorrect": true },
-        { "text": "Fałsz", "isCorrect": false }
+        {
+          "text": "Prawda",
+          "isCorrect": true
+        },
+        {
+          "text": "Fałsz",
+          "isCorrect": false
+        }
       ],
       "acceptedAnswers": [],
       "explanation": "Głównym produktem jest glukoza, a tlen powstaje przy okazji.",
@@ -35,11 +53,54 @@
       "question": "Jak nazywa się barwnik, który pochłania światło w fotosyntezie?",
       "type": "open",
       "options": [],
-      "acceptedAnswers": ["chlorofil"],
+      "acceptedAnswers": [
+        "chlorofil"
+      ],
       "explanation": "Chlorofil pochłania energię światła potrzebną do fotosyntezy.",
       "sourceQuote": "Barwnikiem pochłaniającym światło jest chlorofil.",
       "difficulty": 2,
       "bloomLevel": "remember",
+      "topic": "fotosynteza"
+    },
+    {
+      "question": "Przyporządkuj substancje do ich roli w fotosyntezie.",
+      "type": "match",
+      "buckets": [
+        "Substraty",
+        "Produkty"
+      ],
+      "options": [
+        {
+          "text": "Dwutlenek węgla",
+          "isCorrect": false,
+          "bucket": "Substraty"
+        },
+        {
+          "text": "Woda",
+          "isCorrect": false,
+          "bucket": "Substraty"
+        },
+        {
+          "text": "Glukoza",
+          "isCorrect": false,
+          "bucket": "Produkty"
+        },
+        {
+          "text": "Tlen",
+          "isCorrect": false,
+          "bucket": "Produkty"
+        },
+        {
+          "text": "Azot",
+          "isCorrect": false,
+          "bucket": ""
+        }
+      ],
+      "acceptedAnswers": [],
+      "explanation": "Dwutlenek węgla i woda są zużywane, a glukoza i tlen powstają; azot nie bierze udziału.",
+      "sourceQuote": "przekształcenia dwutlenku węgla i wody w glukozę, a jako produkt uboczny powstaje tlen",
+      "difficulty": 2,
+      "bloomLevel": "understand",
       "topic": "fotosynteza"
     }
   ]

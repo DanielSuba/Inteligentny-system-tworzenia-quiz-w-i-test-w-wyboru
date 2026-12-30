@@ -3,9 +3,9 @@ import pytest
 from app.ai.registry import registry
 from app.config import getSettings
 from app.generation import llm
-from app.generation.llm import CallResult
-from app.generation.schemas import GenBatch
+from app.generation.outputs import GenBatch
 from app.generation.tasks import broker
+from tests.fakeai import asked, reply
 from tests.helpers import registerAndLogin
 from tests.test_generation import q
 from tests.test_quizzes import newQuiz
@@ -22,10 +22,10 @@ async def systemKey(monkeypatch):
     monkeypatch.setattr(s, "openrouterApiKey", "sk-or-v1-systemowy-klucz-testowy")
     monkeypatch.setattr(s, "systemDailyCalls", 12)
 
-    async def fake(provider, model, key, messages, temperature, onProgress=None):
-        n = int(messages[1]["content"].split("Write ")[1].split(" ")[0])
+    async def fake(provider, model, key, messages, temperature, onProgress=None, schema=None):
+        n = asked(messages)
         batch = GenBatch(questions=[q(f"Pytanie {i}?") for i in range(n)])
-        return CallResult(batch=batch, raw=batch.model_dump(), tokensIn=1, tokensOut=1)
+        return reply(batch, tokensIn=1, tokensOut=1)
 
     monkeypatch.setattr(llm, "callModel", fake)
 
@@ -52,12 +52,12 @@ async def test_system_key_only_allows_registry_models(client, outbox):
 
 
 async def test_own_key_allows_any_model(client, outbox, monkeypatch):
-    from app.generation import router
+    from app.generation import keys
 
     async def ownKey(db, userId, provider):
         return ("sk-or-v1-wlasny-klucz-uzytkownika", "user")
 
-    monkeypatch.setattr(router, "keyForUse", ownKey)
+    monkeypatch.setattr(keys, "keyForUse", ownKey)
     await registerAndLogin(client, outbox)
     quiz = await newQuiz(client)
     res = await client.post("/api/generation/jobs", json=body(quiz, model="dowolny/model-spoza-listy"))

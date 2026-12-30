@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import type { JobIn } from "@/api/generation";
 import type { QType } from "@/api/quizzes";
 import type { Model } from "@/api/security";
+import { CriticFields } from "@/components/generation/CriticFields";
+import { strategies } from "@/components/generation/strategies";
 import { Field } from "@/components/ui/Field";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +14,7 @@ type Props = {
   modelError?: string; // brak wybranego modelu
 };
 
-const types: QType[] = ["single", "multi", "true_false", "open"];
+const types: QType[] = ["single", "multi", "true_false", "open", "match"];
 const select =
   "w-full border border-line bg-surf2 px-3 py-2 text-fg shadow-ring outline-none focus:border-acc";
 
@@ -66,8 +68,11 @@ export function GenSettings({ form, models, onChange, modelError }: Props) {
             onChange={(e) => onChange({ strategy: e.target.value as JobIn["strategy"] })}
             className={select}
           >
-            <option value="few_shot">{t("settings.few_shot")}</option>
-            <option value="zero_shot">{t("settings.zero_shot")}</option>
+            {strategies.map((s) => (
+              <option key={s} value={s}>
+                {t(`settings.${s}`)}
+              </option>
+            ))}
           </select>
         </label>
         <Field
@@ -81,6 +86,14 @@ export function GenSettings({ form, models, onChange, modelError }: Props) {
           }
         />
       </div>
+      {form.strategy === "critic" && (
+        <CriticFields
+          critic={form.critic}
+          rounds={form.rounds}
+          models={models}
+          onChange={onChange}
+        />
+      )}
 
       <div className="flex flex-col gap-1.5">
         <span className="text-sm text-mut">{t("settings.types")}</span>

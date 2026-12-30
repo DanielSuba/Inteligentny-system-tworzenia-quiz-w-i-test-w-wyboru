@@ -1,62 +1,26 @@
-import math
 import time
 import uuid
 from datetime import UTC, datetime
 
-from rapidfuzz import fuzz
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.embeddings import cosine, embed, usableVectors
-from app.apikeys.service import keyForUse
+from app.ai.embeddings import embed
 from app.common.safety import redact
 from app.db.session import makeSession
-from app.generation import checks, llm
+from app.generation import checks
+from app.generation.calls import Asker, keyFor
+from app.generation.chunks import plan
+from app.generation.llm import CallError
 from app.generation.models import GeneratedQuestion, GenerationJob
-from app.generation.strategies import STRATEGIES, GenRequest
+from app.generation.strategies import STRATEGIES, GenRequest, Made
 from app.quizzes.models import Question
 from app.sources.models import SourceChunk
-from app.sources.service import chunksOf
-
-PER_CALL_MATERIAL = 5  # pytan na jeden fragment materialu
-PER_CALL_TOPIC = 10
-
-
-# wybiera fragmenty: wedlug tematow przewodnich (embeddingi albo tekst) albo rowno z calego materialu
-async def pickChunks(chunks: list[SourceChunk], focus: str, n: int) -> list[SourceChunk]:
-    if not chunks:
-        return []
-    if focus.strip():
-        vec = await embed([focus]) if usableVectors(chunks) else None
-        if vec and len(vec[0]) == len(chunks[0].embedding):
-            ranked = sorted(chunks, key=lambda c: cosine(vec[0], list(c.embedding)), reverse=True)
-        else:
-            ranked = sorted(
-                chunks, key=lambda c: fuzz.partial_ratio(focus.lower(), c.text.lower()), reverse=True
-            )
-        picked = ranked[:n]
-    else:
-        step = len(chunks) / n
-        picked = (
-            [chunks[min(int(i * step), len(chunks) - 1)] for i in range(n)] if n < len(chunks) else chunks
-        )
-    # gdy fragmentow jest mniej niz wywolan, uzywamy ich po kilka razy
-    return [picked[i % len(picked)] for i in range(n)]
-
-
-# plan wywolan: lista (fragment albo None, liczba pytan)
-async def plan(job: GenerationJob, db) -> list[tuple[SourceChunk | None, int]]:
-    count = job.params["count"]
-    per = PER_CALL_MATERIAL if job.sourceMode == "material" else PER_CALL_TOPIC
-    calls = math.ceil(count / per)
-    sizes = [per] * (calls - 1) + [count - per * (calls - 1)]
-    if job.sourceMode == "topic":
-        return [(None, s) for s in sizes]
-    chunks = await pickChunks(await chunksOf(db, job.documentIds), job.params.get("focus", ""), calls)
-    return list(zip(chunks, sizes, strict=True))
 
 
 # zapisuje jedno pytanie z wynikami sprawdzen (cytat, duplikat, reguly typu)
-async def store(db, job, idx, q: dict, chunk, known: list) -> GeneratedQuestion:
+async def store(db: AsyncSession, job: GenerationJob, idx: int, m: Made, chunk, known: list):
+    q = m.question
     _, errors = checks.toQuestionIn(q)
     grounded = score = None
     if chunk is not None:
@@ -70,7 +34,7 @@ async def store(db, job, idx, q: dict, chunk, known: list) -> GeneratedQuestion:
         jobId=job.id,
         idx=idx,
         chunkId=chunk.id if chunk else None,
-        rawOutput=q,
+        callId=m.callId,
         parsed=q,
         grounded=grounded,
         groundingScore=score,
@@ -81,112 +45,121 @@ async def store(db, job, idx, q: dict, chunk, known: list) -> GeneratedQuestion:
     return g
 
 
+def requestOf(job: GenerationJob, count: int, avoid: list[str]) -> GenRequest:
+    p = job.params
+    return GenRequest(
+        count,
+        p["types"],
+        p["difficulty"],
+        p["language"],
+        p.get("focus", ""),
+        p.get("topic", ""),
+        avoid=avoid,
+        rounds=p.get("rounds", 1),
+    )
+
+
 # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 # @@@@@@@@@@@@ Glowna petla zadania @@@@@@@@@@@@
 # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 
+# zajmuje zadanie z kolejki; False, gdy ktos juz je wykonuje
+async def claim(db: AsyncSession, jobId: uuid.UUID) -> bool:
+    res = await db.execute(
+        update(GenerationJob)
+        .where(GenerationJob.id == jobId, GenerationJob.status == "queued")
+        .values(status="running", heartbeatAt=datetime.now(UTC))
+    )
+    await db.commit()
+    return res.rowcount == 1
+
+
 async def runJob(jobId: uuid.UUID) -> None:
     async with makeSession() as db:
-        job = await db.get(GenerationJob, jobId)
-        if not job or job.status != "queued":
+        if not await claim(db, jobId):
             return
-        job.status = "running"
-        job.heartbeatAt = datetime.now(UTC)
-        await db.commit()
+        job = await db.get(GenerationJob, jobId)
         start = time.monotonic()
         try:
-            key = None
-            if job.provider != "lmstudio":
-                found = await keyForUse(db, job.userId, job.provider)
-                key = found[0] if found else None
-                if not key:
-                    raise RuntimeError("no_api_key")
-            strategy = STRATEGIES[job.strategy]
-            p = job.params
-            steps = await plan(job, db)
-            existing = await db.scalars(select(Question.text).where(Question.quizId == job.quizId))
-            known = [(t, None) for t in existing.all()]
-            idx, failures, costs = 0, [], []
-
-            total = max(1, sum(size for _, size in steps))
-
-            for n, (chunk, size) in enumerate(steps):
-                base = idx
-
-                # postep na biezaco: gotowe pytania z calego zadania (strumien z modelu)
-                async def onProgress(done: int, base=base, size=size) -> None:
-                    job.progress = min(99, round(100 * (base + min(done, size)) / total))
-                    job.heartbeatAt = datetime.now(UTC)
-                    await db.commit()
-
-                req = GenRequest(
-                    size, p["types"], p["difficulty"], p["language"], p.get("focus", ""), p.get("topic", "")
-                )
-                try:
-                    res = await llm.callModel(
-                        job.provider,
-                        job.model,
-                        key,
-                        strategy.messages(req, chunk.text if chunk else None),
-                        p["temperature"],
-                        onProgress=onProgress,
-                    )
-                except Exception as e:
-                    failures.append(redact(str(e))[:300])
-                    job.calls += 1
-                    job.heartbeatAt = datetime.now(UTC)
-                    await db.commit()
-                    continue
-                job.calls += 1
-                job.tokensIn += res.tokensIn
-                job.tokensOut += res.tokensOut
-                job.retries += res.retries
-                job.actualProvider = res.actualProvider or job.actualProvider
-                job.tokensEstimated = job.tokensEstimated or res.tokensEstimated
-                if res.cost is not None:
-                    costs.append(res.cost)
-                for q in res.raw["questions"]:
-                    await store(db, job, idx, q, chunk, known)
-                    idx += 1
-                job.progress = min(99, round(100 * idx / total)) if n + 1 < len(steps) else 99
-                job.heartbeatAt = datetime.now(UTC)
-                await db.commit()
-
-            job.costUsd = round(sum(costs), 6) if costs else None
-            job.error = "; ".join(failures) or None
-            job.status = "done" if idx else "error"
+            await generateAll(db, job)
         except Exception as e:
+            await db.rollback()
+            job = await db.get(GenerationJob, jobId, populate_existing=True)
             job.status, job.error = "error", redact(str(e))[:1000]
+            job.apiFailures += 1
         job.durationMs = int((time.monotonic() - start) * 1000)
         job.finishedAt = datetime.now(UTC)
         job.progress = 100
         await db.commit()
 
 
+async def generateAll(db: AsyncSession, job: GenerationJob) -> None:
+    await keyFor(db, job.userId, job.provider)  # brak klucza: blad od razu, bez liczenia prob
+    strategy = STRATEGIES[job.strategy]
+    steps = await plan(job, db)
+    ask = Asker(db, job)
+    # pytania, ktore juz sa w quizie: do szukania duplikatow, a z tego samego fragmentu takze do promptu
+    rows = []
+    if job.quizId:
+        found = await db.execute(
+            select(Question.text, Question.sourceChunkId).where(Question.quizId == job.quizId)
+        )
+        rows = list(found.all())
+    known = [(text, None) for text, _ in rows]
+    asked: dict = {}
+    for text, chunkId in rows:
+        asked.setdefault(chunkId, []).append(text)
+    if job.sourceMode == "topic":
+        asked = {None: []}
+
+    idx, failures, total = 0, [], max(1, sum(size for _, size in steps))
+    for chunk, size in steps:
+        base = idx
+
+        # postep na biezaco: gotowe pytania z calego zadania (strumien z modelu)
+        async def onProgress(done: int, base=base, size=size) -> None:
+            job.progress = min(99, round(100 * (base + min(done, size)) / total))
+            job.heartbeatAt = datetime.now(UTC)
+            await db.commit()
+
+        source = chunk.id if chunk else None
+        ask.chunk, ask.avoid = chunk, list(asked.get(source, []))
+        req = requestOf(job, size, ask.avoid)
+        try:
+            items = await strategy.generate(ask, req, chunk.text if chunk else None, onProgress)
+        except CallError as e:
+            failures.append(str(e)[:300])
+            if e.attempts[-1].status == "api_error":
+                job.apiFailures += 1
+            await db.commit()
+            continue
+        for m in items:
+            await store(db, job, idx, m, chunk, known)
+            asked.setdefault(source, []).append(m.question.get("question", ""))
+            idx += 1
+        job.progress = min(99, round(100 * idx / total))
+        job.heartbeatAt = datetime.now(UTC)
+        await db.commit()
+    job.error = "; ".join(failures) or None
+    job.status = "done" if idx else "error"
+
+
 # nowa wersja jednego pytania (ten sam fragment materialu); stare oznaczane jako zastapione
-async def regenerateOne(db, job: GenerationJob, old: GeneratedQuestion) -> GeneratedQuestion:
-    key = None
-    if job.provider != "lmstudio":
-        found = await keyForUse(db, job.userId, job.provider)
-        if not found:
-            raise RuntimeError("no_api_key")
-        key = found[0]
-    p = job.params
+async def regenerateOne(db: AsyncSession, job: GenerationJob, old: GeneratedQuestion) -> GeneratedQuestion:
     chunk = await db.get(SourceChunk, old.chunkId) if old.chunkId else None
-    req = GenRequest(1, p["types"], p["difficulty"], p["language"], p.get("focus", ""), p.get("topic", ""))
-    messages = STRATEGIES[job.strategy].messages(req, chunk.text if chunk else None)
-    res = await llm.callModel(job.provider, job.model, key, messages, p["temperature"])
-    job.calls += 1
-    job.tokensIn += res.tokensIn
-    job.tokensOut += res.tokensOut
-    job.retries += res.retries
-    rows = await db.scalars(select(GeneratedQuestion).where(GeneratedQuestion.jobId == job.id))
-    others = [g for g in rows.all() if g.id != old.id and g.status != "replaced"]
+    rows = (await db.scalars(select(GeneratedQuestion).where(GeneratedQuestion.jobId == job.id))).all()
+    others = [g for g in rows if g.id != old.id and g.status != "replaced"]
+    # model widzi stare pytanie i sasiednie z tego samego fragmentu, zeby ich nie powtorzyc
+    near = [g for g in rows if g.chunkId == old.chunkId]
+    ask = Asker(db, job, only="regenerate")
+    ask.chunk, ask.avoid = chunk, [g.parsed.get("question", "") for g in sorted(near, key=lambda g: g.idx)]
+    req = requestOf(job, 1, ask.avoid)
+    items = await STRATEGIES[job.strategy].generate(ask, req, chunk.text if chunk else None)
+    if not items:
+        raise RuntimeError("model_error")
     known = [(g.parsed.get("question", ""), None) for g in others]
-    new = await store(
-        db, job, max([g.idx for g in others] + [old.idx]) + 1, res.raw["questions"][0], chunk, known
-    )
+    new = await store(db, job, max(g.idx for g in rows) + 1, items[0], chunk, known)
     old.status = "replaced"
     await db.commit()
     return new

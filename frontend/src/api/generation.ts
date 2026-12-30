@@ -8,7 +8,9 @@ export type JobIn = {
   quizId: string;
   provider: string;
   model: string;
-  strategy: "few_shot" | "zero_shot";
+  strategy: S["JobIn"]["strategy"];
+  critic: { provider: string; model: string } | null; // null = ten sam model
+  rounds: number;
   mode: "material" | "topic";
   documentIds: string[];
   topic: string;
@@ -24,7 +26,8 @@ export type JobIn = {
 export type GenParsed = {
   question: string;
   type: QType;
-  options?: { text: string; isCorrect: boolean }[];
+  options?: { text: string; isCorrect?: boolean; bucket?: string | null }[];
+  buckets?: string[]; // dopasowanie: elementy wskazuja grupe nazwa ("" = pulapka)
   acceptedAnswers?: string[];
   explanation?: string;
   sourceQuote?: string;

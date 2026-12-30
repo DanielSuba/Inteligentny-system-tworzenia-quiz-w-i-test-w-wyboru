@@ -178,6 +178,17 @@ export function toPayload(d: Draft): QuestionIn {
   };
 }
 
+// dopasowanie od modelu: nazwy grup zamienione na numery wiader (nieznana albo pusta = pulapka)
+function matchFrom(p: GenParsed) {
+  const buckets = p.buckets ?? [];
+  const names = buckets.map((b) => b.trim().toLowerCase());
+  const options = (p.options ?? []).map((o) => {
+    const i = names.indexOf((o.bucket ?? "").trim().toLowerCase());
+    return { text: o.text, isCorrect: false, bucket: i < 0 ? null : i };
+  });
+  return { ...matchDefaults, buckets, options };
+}
+
 // pytanie od modelu AI -> szkic do poprawienia w edytorze
 export function fromGenerated(p: GenParsed): Draft {
   return {
@@ -192,11 +203,11 @@ export function fromGenerated(p: GenParsed): Draft {
     options:
       p.type === "open"
         ? []
-        : (p.options ?? []).map((o) => ({ text: o.text, isCorrect: o.isCorrect })),
+        : (p.options ?? []).map((o) => ({ text: o.text, isCorrect: !!o.isCorrect })),
     accepted: p.type === "open" && p.acceptedAnswers?.length ? p.acceptedAnswers : [""],
     fuzzyThreshold: 85,
     caseSensitive: false,
     ignoreAccents: true,
-    ...matchDefaults,
+    ...(p.type === "match" ? matchFrom(p) : matchDefaults),
   };
 }

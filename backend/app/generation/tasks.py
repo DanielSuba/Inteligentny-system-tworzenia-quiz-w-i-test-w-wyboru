@@ -21,3 +21,11 @@ else:
 @broker.task
 async def generateTask(jobId: str) -> None:
     await runJob(uuid.UUID(jobId))
+
+
+# petla eksperymentu (generowanie albo sedzia); import w srodku, bo app.research korzysta z tej kolejki
+@broker.task
+async def experimentTask(expId: str, token: str) -> None:
+    from app.research.worker import runExperiment
+
+    await runExperiment(uuid.UUID(expId), uuid.UUID(token))

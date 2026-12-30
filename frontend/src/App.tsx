@@ -16,6 +16,10 @@ import { TestPage } from "@/pages/TestPage";
 import { ModeSetupPage } from "@/pages/ModeSetupPage";
 import { PlayPage } from "@/pages/PlayPage";
 import { PlayPickPage } from "@/pages/PlayPickPage";
+import { ExperimentNewPage } from "@/pages/ExperimentNewPage";
+import { ExperimentPage } from "@/pages/ExperimentPage";
+import { RatingPage } from "@/pages/RatingPage";
+import { ResearchPage } from "@/pages/ResearchPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ProfilePage } from "@/pages/ProfilePage";
@@ -162,6 +166,38 @@ const router = createBrowserRouter([
         element: (
           <RequireAuth>
             <LearnPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/research",
+        element: (
+          <RequireAuth>
+            <ResearchPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/research/new",
+        element: (
+          <RequireAuth>
+            <ExperimentNewPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/research/:id",
+        element: (
+          <RequireAuth>
+            <ExperimentPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/research/:id/rate",
+        element: (
+          <RequireAuth>
+            <RatingPage />
           </RequireAuth>
         ),
       },
