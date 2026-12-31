@@ -1,6 +1,8 @@
 import time
 from dataclasses import asdict, dataclass, field
 
+from app.game.jeopardy.schemas import JeopardySettings
+from app.game.jeopardy.state import JeopardyState
 from app.game.schemas import GameSettings
 
 
@@ -61,11 +63,12 @@ class GameState:
     answers: dict[str, dict[str, AnswerState]] = field(default_factory=dict)  # indeks pytania -> gracz -> odp
     lastScores: dict[str, int] = field(default_factory=dict)  # wyniki sprzed pytania (zmiana w rankingu)
     skipped: list[int] = field(default_factory=list)
+    jeopardy: JeopardyState | None = None
     lastActivity: int = field(default_factory=nowMs)
 
     @property
-    def cfg(self) -> GameSettings:
-        return GameSettings(**self.settings)
+    def cfg(self) -> GameSettings | JeopardySettings:
+        return (JeopardySettings if self.mode == "jeopardy" else GameSettings)(**self.settings)
 
     @property
     def question(self) -> dict | None:
@@ -91,4 +94,6 @@ class GameState:
         g = GameState(**{k: v for k, v in d.items() if k not in ("players", "answers")})
         g.players = {k: PlayerState(**v) for k, v in d.get("players", {}).items()}
         g.answers = {i: {k: AnswerState(**a) for k, a in m.items()} for i, m in d.get("answers", {}).items()}
+        if d.get("jeopardy"):
+            g.jeopardy = JeopardyState(**d["jeopardy"])
         return g

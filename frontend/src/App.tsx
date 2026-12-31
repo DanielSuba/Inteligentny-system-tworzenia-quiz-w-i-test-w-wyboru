@@ -29,11 +29,14 @@ import { QuizzesPage } from "@/pages/QuizzesPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { SecurityPage } from "@/pages/SecurityPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
+import { ScreenPage } from "@/pages/ScreenPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
 
 // wszystkie adresy aplikacji
 const router = createBrowserRouter([
+  // widok ekranu na telewizor: bez paska aplikacji
+  { path: "/screen/:code", element: <ScreenPage /> },
   {
     element: <AppLayout />,
     children: [

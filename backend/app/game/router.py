@@ -12,9 +12,10 @@ from app.common.storage import Storage, getStorage
 from app.config import getSettings
 from app.db.session import getDb
 from app.game.engine import GameError
+from app.game.events import EventsSchema
 from app.game.manager import manager
 from app.game.questions import gameQuestions
-from app.game.schemas import EventsSchema, GameCreated, GameIn, GameInfo, JoinIn, JoinOut
+from app.game.schemas import GameCreated, GameIn, GameInfo, JoinIn, JoinOut
 from app.learn.service import quizForLearning
 from app.modes.registry import factsOf, isAvailable
 from app.quizzes.service import authorName
@@ -57,17 +58,20 @@ async def createGame(
 @router.get("/games/{code}")
 async def gameInfo(code: str) -> GameInfo:
     try:
-        g = manager.get(code).state
-    except GameError as e:
-        raise fail(e) from None
+        e = manager.get(code)
+        g = e.state
+    except GameError as ex:
+        raise fail(ex) from None
     players = len([p for p in g.players.values() if not p.kicked and not p.isHost])
     return GameInfo(
         code=g.code,
+        mode=g.mode,
         title=g.title,
         phase=g.phase,
         players=players,
         maxPlayers=g.cfg.maxPlayers,
-        joinable=g.phase == "lobby" and players < g.cfg.maxPlayers,
+        joinable=(g.phase == "lobby" or (e.joinLate and g.phase != "finished"))
+        and players < g.cfg.maxPlayers,
     )
 
 

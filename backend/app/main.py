@@ -16,6 +16,7 @@ from app.common.safety import installLogFilter, validationHandler
 from app.common.storage import URL_PREFIX, getStorage
 from app.config import getSettings
 from app.db.session import makeSession
+from app.game.jeopardy.router import router as jeopardyRouter
 from app.game.lifecycle import startGames, stopGames
 from app.game.router import router as gamesRouter
 from app.game.sockets import sio
@@ -91,6 +92,7 @@ app.include_router(learnRouter, prefix="/api")
 app.include_router(modesRouter, prefix="/api")
 app.include_router(testsRouter, prefix="/api")
 app.include_router(gamesRouter, prefix="/api")
+app.include_router(jeopardyRouter, prefix="/api")
 app.include_router(researchRouter, prefix="/api")
 
 # gra w czasie rzeczywistym: socket.io pod /ws/socket.io

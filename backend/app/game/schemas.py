@@ -47,8 +47,9 @@ class GameCreated(BaseModel):
 
 class GameInfo(BaseModel):
     code: str
+    mode: Literal["kahoot", "jeopardy"]
     title: str
-    phase: Phase
+    phase: str
     players: int
     maxPlayers: int
     joinable: bool
@@ -140,7 +141,7 @@ class ViewHost(BaseModel):
 class GameView(BaseModel):
     code: str
     title: str
-    mode: str
+    mode: Literal["kahoot"]
     phase: Phase
     display: Literal["shared_screen", "own_device"]
     index: int
@@ -186,9 +187,3 @@ class HostEvent(BaseModel):
     playerId: str | None = None
     delta: int | None = Field(default=None, ge=-100000, le=100000)
     correct: bool | None = None
-
-
-class EventsSchema(BaseModel):
-    view: GameView
-    answer: AnswerEvent
-    host: HostEvent

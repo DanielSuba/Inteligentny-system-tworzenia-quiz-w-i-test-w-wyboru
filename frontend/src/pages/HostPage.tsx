@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { Notice } from "@/components/ui/Notice";
+import { makeCommand, makeMove, type Ack } from "@/modes/jeopardy/commands";
+import { HostView } from "@/modes/jeopardy/HostView";
 import { cmd } from "@/modes/kahoot/commands";
 import { HostPanel } from "@/modes/kahoot/HostPanel";
 import { HostPlayers } from "@/modes/kahoot/HostPlayers";
@@ -15,9 +18,35 @@ export function HostPage() {
   const { code = "" } = useParams();
   const { t } = useTranslation("game");
   const { view, error, connected, answer, command, serverNow } = useGame({ code, host: true });
+  const [ackError, setAckError] = useState("");
 
   if (error) return <Notice kind="error">{t(`errors.${error}`, { defaultValue: error })}</Notice>;
   if (!view) return <p className="pixel text-mut">{t("common:loading")}</p>;
+
+  if (view.mode === "jeopardy") {
+    const show = (res: Ack) =>
+      setAckError(
+        res.ok ? "" : t([`errors.${res.error}`, `jeopardy:errors.${res.error}`, "errors.unknown"]),
+      );
+    return (
+      <div className="flex flex-col gap-5">
+        <header className="flex flex-wrap items-baseline gap-x-4 border-b border-line pb-3">
+          <h1 className="mr-auto min-w-0 truncate text-xl font-bold">{view.title}</h1>
+          <span className="font-pixel text-[16px] text-mut">
+            {t("lobby.code")} {view.code}
+          </span>
+        </header>
+        {!connected && <Notice kind="info">{t("play.reconnecting")}</Notice>}
+        {ackError && <Notice kind="error">{ackError}</Notice>}
+        <HostView
+          view={view}
+          command={async (action, extra) => show(await command(makeCommand(action, extra)))}
+          move={async (action, key, extra) => show(await answer(makeMove(action, key, extra)))}
+          serverNow={serverNow}
+        />
+      </div>
+    );
+  }
 
   const me = view.me; // host, ktory gra
   return (

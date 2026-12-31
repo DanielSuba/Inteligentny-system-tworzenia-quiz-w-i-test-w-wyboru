@@ -10,11 +10,12 @@ import { cn } from "@/lib/utils";
 type Props = {
   q: NonNullable<GameView["question"]>;
   answered: boolean;
+  textList?: boolean; // odpowiedzi z dluzszym tekstem: na telefonie jedna pod druga
   onAnswer: (a: AnswerEvent) => void;
 };
 
 // pilot gracza: kolorowe ksztalty (wspolny ekran: bez tresci), pole tekstowe dla pytania otwartego
-export function Pilot({ q, answered, onAnswer }: Props) {
+export function Pilot({ q, answered, textList, onAnswer }: Props) {
   const { t } = useTranslation("game");
   const [picked, setPicked] = useState<string[]>([]);
   const [odp, setOdp] = useState("");
@@ -63,7 +64,12 @@ export function Pilot({ q, answered, onAnswer }: Props) {
   return (
     <div className="flex flex-col gap-3">
       {q.type === "multi" && <p className="text-sm text-mut">{t("play.multiHint")}</p>}
-      <div className={cn("grid gap-3", many ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")}>
+      <div
+        className={cn(
+          "grid gap-3",
+          textList ? "sm:grid-cols-2" : many ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2",
+        )}
+      >
         {q.options.map((o, i) => (
           <button
             key={o.key}
@@ -71,13 +77,14 @@ export function Pilot({ q, answered, onAnswer }: Props) {
             aria-pressed={picked.includes(o.key)}
             aria-label={o.text ?? `${letters[i]}`}
             className={cn(
-              "flex min-h-20 items-center gap-3 border-2 px-4 py-3 text-left text-lg font-bold shadow-ring",
+              "flex items-center gap-3 border-2 px-4 py-3 text-left text-lg font-bold shadow-ring",
+              textList ? "min-h-14" : "min-h-20",
               picked.includes(o.key) ? "border-fg" : "border-transparent",
             )}
             style={{ background: answerColor(i), color: "#111" } as CSSProperties}
           >
             <PixelIcon name={shapes[i]} scale={3} />
-            <span className="flex-1">{o.text ?? ""}</span>
+            <span className="min-w-0 flex-1 break-words">{o.text ?? ""}</span>
             <span className="font-pixel text-[16px]">{letters[i]}</span>
           </button>
         ))}

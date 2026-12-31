@@ -9,7 +9,7 @@ from app.game.schemas import (
     ViewQuestion,
     ViewReveal,
 )
-from app.game.state import GameState, nowMs
+from app.game.state import AnswerState, GameState, nowMs
 
 REVEALED = ("reveal", "leaderboard", "finished")
 
@@ -24,9 +24,13 @@ def questionView(game: GameState, withText: bool) -> ViewQuestion | None:
     q = game.question
     if not q or game.phase in ("lobby", "finished"):
         return None
+    return questionBody(q, game.index, withText)
+
+
+def questionBody(q: dict, index: int, withText: bool) -> ViewQuestion:
     return ViewQuestion(
         key=q["key"],
-        index=game.index,
+        index=index,
         type=q["type"],
         text=q["text"] if withText else None,
         media=q["media"] if withText else None,
@@ -45,7 +49,10 @@ def revealView(game: GameState) -> ViewReveal | None:
     q = game.question
     if not q or game.phase not in REVEALED or game.index in game.skipped:
         return None
-    answers = game.current().values()
+    return revealBody(q, list(game.current().values()))
+
+
+def revealBody(q: dict, answers: list[AnswerState]) -> ViewReveal:
     dist = {o["key"]: 0 for o in q["options"]}
     for a in answers:
         for k in a.optionKeys:

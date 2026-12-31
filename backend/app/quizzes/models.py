@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import ARRAY, Boolean, DateTime, ForeignKey, Integer, SmallInteger, String, Text, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -30,6 +31,8 @@ class Quiz(Base):
     disabledModes: Mapped[list[str]] = mapped_column(
         "disabled_modes", ARRAY(String(20)), default=list, server_default="{}"
     )
+    # uklad planszy Jeopardy: {"categories": [{"name", "tiles": [{"questionId", "value"}]}]}
+    jeopardyBoard: Mapped[dict | None] = mapped_column("jeopardy_board", JSONB)
     # nowy quiz jest szkicem do pierwszego pytania albo "Zachowaj"; pusty szkic znika po 24 h
     isDraft: Mapped[bool] = mapped_column("is_draft", default=False, server_default="false")
     originQuizId: Mapped[uuid.UUID | None] = mapped_column(

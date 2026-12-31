@@ -17,7 +17,7 @@
     },
     "jeopardy": {
       "name": "Jeopardy",
-      "desc": "Plansza z kategoriami i punktami."
+      "desc": "Gracze po kolei wybierają pytania z planszy, punkty przyznaje prowadzący."
     },
     "test": {
       "name": "Test z linku",
@@ -37,8 +37,7 @@
     "notForMode": "Tego quizu nie da się użyć w tym trybie."
   },
   "issues": {
-    "min_questions": "potrzeba co najmniej {{need}} pytań (jest {{have}})",
-    "jeopardy_categories": "potrzeba {{need}} kategorii z co najmniej 2 pytaniami (jest {{have}})"
+    "min_questions": "potrzeba co najmniej {{need}} pytań (jest {{have}})"
   },
   "quizModes": {
     "title": "Tryby gry",

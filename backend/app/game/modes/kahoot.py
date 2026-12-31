@@ -1,9 +1,7 @@
-import uuid
-
+from app.game.answers import readAnswer
 from app.game.modes.base import GameMode
 from app.game.schemas import AnswerEvent
 from app.game.state import AnswerState, GameState, PlayerState
-from app.linktest.frozen import grade
 
 # bonus za serie: +10% punktow bazowych za kazda kolejna dobra odpowiedz, maks. 5
 STREAK_STEP = 0.1
@@ -31,21 +29,7 @@ class KahootMode(GameMode):
         return bool(q) and q["type"] == "open" and game.cfg.openGrading == "host" and bool(game.current())
 
     def handleAnswer(self, game: GameState, player: PlayerState, ev: AnswerEvent, ms: int) -> AnswerState:
-        q = game.question
-        byKey = {o["key"]: o["sourceId"] for o in q["options"]}
-        keys = [k for k in dict.fromkeys(ev.optionKeys) if k in byKey]
-        ids = [uuid.UUID(byKey[k]) for k in keys]
-        matches = {k: v for k, v in ev.matches.items() if k in byKey} if q["type"] == "match" else {}
-        ok, fraction = grade(q, ids, ev.odp, {byKey[k]: v for k, v in matches.items()})
-        return AnswerState(
-            playerId=player.id,
-            optionKeys=keys if q["type"] != "match" else [],
-            odp=ev.odp.strip(),
-            matches=matches,
-            correct=ok,
-            fraction=fraction,
-            ms=ms,
-        )
+        return readAnswer(game.question, player.id, ev, ms)
 
     def score(self, game: GameState) -> None:
         q, cfg = game.question, game.cfg

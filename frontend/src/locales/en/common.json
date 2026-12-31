@@ -123,7 +123,8 @@
     "too_many_controls": "You can add up to 60 control questions.",
     "no_control_material": "There are no valid questions to turn into control questions.",
     "unknown_source": "Unknown source.",
-    "not_enough_questions": "Not enough valid questions from this source (at least 5 are needed)."
+    "not_enough_questions": "Not enough valid questions from this source (at least 5 are needed).",
+    "board_outdated": "The board changed: some questions were removed from the quiz. Reload the page."
   },
   "health": {
     "title": "System status",

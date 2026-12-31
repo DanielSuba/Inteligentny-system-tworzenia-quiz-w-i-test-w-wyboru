@@ -8,8 +8,8 @@ from app.auth.sessions import COOKIE, getSessionUser
 from app.config import getSettings
 from app.db.redis import redis
 from app.game.engine import GameError
+from app.game.jeopardy.views import jeopardyView
 from app.game.manager import manager
-from app.game.schemas import AnswerEvent, HostEvent
 from app.game.state import GameState, nowMs
 from app.game.views import gameView
 
@@ -21,6 +21,8 @@ sio = socketio.AsyncServer(
 )
 # polaczenia hosta (ekran/panel; moze byc kilka kart): kod gry -> sid-y
 hostSids: dict[str, set[str]] = {}
+# "widok ekranu" (telewizor): tylko do ogladania, bez tajnych danych
+screenSids: dict[str, set[str]] = {}
 
 
 def cookieUser(environ: dict) -> str | None:
@@ -33,15 +35,27 @@ def cookieUser(environ: dict) -> str | None:
 # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 
+# widok wedlug trybu gry
+def viewFor(game: GameState, playerId: str | None = None, isHost: bool = False) -> dict:
+    if game.mode == "jeopardy":
+        engine = manager.games.get(game.code)
+        ready = isHost and game.phase == "question" and engine is not None and engine.ready()
+        view = jeopardyView(game, playerId, isHost, ready)
+    else:
+        view = gameView(game, playerId, isHost)
+    return view.model_dump(mode="json")
+
+
 # kazdy odbiorca dostaje wlasny widok (host: sterowanie; gracz: tylko to, co mu wolno)
 async def broadcast(game: GameState) -> None:
     hostPlayer = next((p for p in game.players.values() if p.isHost and not p.kicked), None)
     for sid in list(hostSids.get(game.code, ())):
-        view = gameView(game, hostPlayer.id if hostPlayer else None, isHost=True)
-        await sio.emit("state", view.model_dump(mode="json"), to=sid)
+        await sio.emit("state", viewFor(game, hostPlayer.id if hostPlayer else None, True), to=sid)
+    for sid in list(screenSids.get(game.code, ())):
+        await sio.emit("state", viewFor(game), to=sid)
     for p in game.players.values():
         if p.sid and p.connected and not p.kicked and not p.isHost:
-            await sio.emit("state", gameView(game, p.id).model_dump(mode="json"), to=p.sid)
+            await sio.emit("state", viewFor(game, p.id), to=p.sid)
 
 
 async def onKick(game: GameState, playerId: str) -> None:
@@ -60,7 +74,7 @@ manager.onKick = onKick
 # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 
-# gracz: auth = {code, token}; host: auth = {code, host: true} + ciasteczko sesji (konto hosta)
+# gracz: auth = {code, token}; host: {code, host: true} + ciasteczko sesji; ekran: {code, screen: true}
 @sio.event
 async def connect(sid, environ, auth):
     auth = auth or {}
@@ -81,6 +95,13 @@ async def connect(sid, environ, auth):
         hostPlayer = next((p for p in g.players.values() if p.isHost), None)
         if hostPlayer:
             hostPlayer.connected, hostPlayer.lastSeen = True, nowMs()
+    elif auth.get("screen"):
+        if g.mode != "jeopardy":
+            raise socketio.exceptions.ConnectionRefusedError("no_screen")
+        await sio.save_session(sid, {"code": code, "screen": True})
+        screenSids.setdefault(code, set()).add(sid)
+        await sio.emit("state", viewFor(g), to=sid)
+        return
     else:
         try:
             p = manager.byToken(code, str(auth.get("token", "")))
@@ -103,14 +124,15 @@ async def disconnect(sid, reason=None):
     if not e:
         return
     g = e.state
+    if s.get("screen"):
+        screenSids.get(code, set()).discard(sid)
+        return
     async with e.lock:
         if s.get("host"):
             hostSids.get(code, set()).discard(sid)
             if not hostSids.get(code):
                 g.hostConnected = False
-                if g.cfg.pauseOnHostLeave and g.phase == "question" and not g.paused:
-                    e.pause()
-                    g.pausedByHostLeave = True
+                e.hostLeft()
         else:
             p = g.players.get(s.get("playerId", ""))
             if p and p.sid == sid:
@@ -134,7 +156,7 @@ async def answer(sid, data):
     s = await sio.get_session(sid)
     try:
         e = manager.get(s.get("code", ""))
-        ev = AnswerEvent(**(data or {}))
+        ev = e.answerModel(**(data or {}))
         playerId = s.get("playerId")
         if s.get("host"):
             hostPlayer = next((p for p in e.state.players.values() if p.isHost), None)
@@ -155,7 +177,7 @@ async def host(sid, data):
         return {"ok": False, "error": "not_host"}
     try:
         e = manager.get(s["code"])
-        ev = HostEvent(**(data or {}))
+        ev = e.hostModel(**(data or {}))
         async with e.lock:
             await e.host(ev)
         return {"ok": True}

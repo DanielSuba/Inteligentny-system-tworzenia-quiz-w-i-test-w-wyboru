@@ -1,15 +1,11 @@
-from app.modes.base import Issue, Mode, QuizFacts
+from app.modes.base import Issue, Mode, QuizFacts, needQuestions
 
-# plansza: co najmniej tyle kategorii, kazda z co najmniej tyloma pytaniami (wstepnie, etap 8)
-MIN_CATEGORIES = 2
-MIN_PER_CATEGORY = 2
+# plansza ma co najmniej 2 kategorie; uklada ja host przed gra (app/game/jeopardy/layout.py)
+MIN_QUESTIONS = 2
 
 
 def check(f: QuizFacts) -> list[Issue]:
-    full = sum(1 for n in f.categories.values() if n >= MIN_PER_CATEGORY)
-    if full >= MIN_CATEGORIES:
-        return []
-    return [Issue("jeopardy_categories", need=MIN_CATEGORIES, have=full)]
+    return needQuestions(f, MIN_QUESTIONS)
 
 
-MODE = Mode(id="jeopardy", ready=False, check=check)
+MODE = Mode(id="jeopardy", ready=True, check=check)

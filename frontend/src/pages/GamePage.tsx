@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { savePlayer, savedPlayer, type AnswerEvent } from "@/api/games";
 import { Notice } from "@/components/ui/Notice";
+import { makeMove, type Move } from "@/modes/jeopardy/commands";
+import { PlayerView } from "@/modes/jeopardy/PlayerView";
 import { Leaderboard } from "@/modes/kahoot/Leaderboard";
 import { Lobby } from "@/modes/kahoot/Lobby";
 import { Pilot } from "@/modes/kahoot/Pilot";
@@ -21,8 +23,11 @@ export function GamePage() {
 
   async function send(a: AnswerEvent) {
     const res = await answer(a);
-    setAckError(res.ok ? "" : t(`errors.${res.error}`, { defaultValue: res.error }));
+    setAckError(
+      res.ok ? "" : t([`errors.${res.error}`, `jeopardy:errors.${res.error}`, "errors.unknown"]),
+    );
   }
+  const move: Move = (action, key, extra) => send(makeMove(action, key, extra));
 
   if (!token || error === "player_not_found") {
     if (token) savePlayer(code, null);
@@ -38,6 +43,21 @@ export function GamePage() {
   if (kicked) return <Notice kind="error">{t("play.kicked")}</Notice>;
   if (error === "game_not_found") return <Notice kind="error">{t("errors.game_not_found")}</Notice>;
   if (!view) return <p className="pixel text-mut">{t("common:loading")}</p>;
+
+  if (view.mode === "jeopardy") {
+    const seat = view.players.find((p) => p.id === view.me?.id);
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-5">
+        <header className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
+          <span className="truncate font-bold">{seat?.nickname}</span>
+          <span className="font-pixel text-[16px] text-acc">{seat?.score ?? 0}</span>
+        </header>
+        {!connected && <Notice kind="info">{t("play.reconnecting")}</Notice>}
+        {ackError && <Notice kind="error">{ackError}</Notice>}
+        <PlayerView view={view} move={move} serverNow={serverNow} />
+      </div>
+    );
+  }
 
   const me = view.me;
   return (

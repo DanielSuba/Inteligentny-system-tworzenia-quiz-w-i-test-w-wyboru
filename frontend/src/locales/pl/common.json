@@ -123,7 +123,8 @@
     "too_many_controls": "Można dodać najwyżej 60 pytań kontrolnych.",
     "no_control_material": "Brak poprawnych pytań, z których można zrobić pytania kontrolne.",
     "unknown_source": "Nieznane źródło.",
-    "not_enough_questions": "Za mało poprawnych pytań z tego źródła (potrzeba co najmniej 5)."
+    "not_enough_questions": "Za mało poprawnych pytań z tego źródła (potrzeba co najmniej 5).",
+    "board_outdated": "Plansza się zmieniła: część pytań usunięto z quizu. Odśwież stronę."
   },
   "health": {
     "title": "Stan systemu",

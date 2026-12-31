@@ -32,7 +32,11 @@ class Hooks:
 
 # serwer jest zrodlem prawdy: fazy, czas, przyjmowanie odpowiedzi i punkty
 class Engine:
-    def __init__(self, state: GameState, mode: GameMode, hooks: Hooks | None = None):
+    answerModel = AnswerEvent  # modele zdarzen z socketow
+    hostModel = HostEvent
+    joinLate = False  # dolaczanie po starcie gry
+
+    def __init__(self, state: GameState, mode: GameMode | None, hooks: Hooks | None = None):
         self.state = state
         self.mode = mode
         self.hooks = hooks or Hooks()
@@ -217,6 +221,13 @@ class Engine:
             g.startedAtMs = now - max(0, elapsed)
             g.endsAt, g.remainingMs = now + g.remainingMs, None
             self.schedule()
+
+    # ostatnia karta hosta zamknieta w trakcie pytania: pauza (jesli wlaczona)
+    def hostLeft(self) -> None:
+        g = self.state
+        if g.cfg.pauseOnHostLeave and g.phase == "question" and not g.paused:
+            self.pause()
+            g.pausedByHostLeave = True
 
     # po restarcie serwera: wznowienie odliczania albo zakonczenie pytania, ktorego czas minal
     async def restore(self) -> None:

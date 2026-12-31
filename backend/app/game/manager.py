@@ -9,6 +9,8 @@ from redis.asyncio import Redis
 from app.auth.security import hashToken
 from app.game import store
 from app.game.engine import Engine, GameError, Hooks
+from app.game.jeopardy.engine import JeopardyEngine
+from app.game.jeopardy.schemas import JeopardySettings
 from app.game.modes.kahoot import KahootMode
 from app.game.schemas import GameSettings
 from app.game.state import GameState, PlayerState, nowMs
@@ -18,7 +20,13 @@ log = logging.getLogger("apocrypha")
 SNAP = "game:"  # game:<kod> -> snapshot stanu (JSON)
 IDLE_MS = 2 * 3600 * 1000  # gra bez ruchu dluzej niz 2 h wygasa
 LOBBY_GRACE_MS = 60 * 1000  # rozlaczony gracz w lobby znika po 60 s
-MODES = {"kahoot": KahootMode}
+
+
+# silnik dla trybu gry: Jeopardy ma wlasny przebieg, Kahoot wspolny silnik z zasadami trybu
+def makeEngine(state: GameState, hooks: Hooks) -> Engine:
+    if state.mode == "jeopardy":
+        return JeopardyEngine(state, hooks)
+    return Engine(state, KahootMode(), hooks)
 
 
 # zdarzenia silnika -> zapis do bazy, snapshot w Redisie, wysylka (broadcast ustawia modul socketow)
@@ -76,7 +84,13 @@ class GameManager:
                 return code
 
     async def create(
-        self, hostId: str, quizId: str | None, title: str, mode: str, settings: GameSettings, questions: list
+        self,
+        hostId: str,
+        quizId: str | None,
+        title: str,
+        mode: str,
+        settings: GameSettings | JeopardySettings,
+        questions: list,
     ) -> Engine:
         state = GameState(
             id=str(uuid.uuid4()),
@@ -89,7 +103,7 @@ class GameManager:
             questions=questions,
         )
         await store.saveSession(state)
-        engine = Engine(state, MODES[mode](), self.hooks)
+        engine = makeEngine(state, self.hooks)
         self.games[state.code] = engine
         await self.saveSnapshot(state)
         return engine
@@ -102,7 +116,7 @@ class GameManager:
         g = e.state
         async with e.lock:
             nick = nickname.strip()
-            if g.phase != "lobby" and not isHost:
+            if g.phase == "finished" or (g.phase != "lobby" and not e.joinLate and not isHost):
                 raise GameError("game_started")
             if not 2 <= len(nick) <= 24:
                 raise GameError("invalid_nickname")
@@ -153,7 +167,7 @@ class GameManager:
             state = GameState.fromDict(json.loads(raw))
             if state.phase == "finished" or state.code in self.games:
                 continue
-            engine = Engine(state, MODES[state.mode](), self.hooks)
+            engine = makeEngine(state, self.hooks)
             self.games[state.code] = engine
             async with engine.lock:
                 await engine.restore()

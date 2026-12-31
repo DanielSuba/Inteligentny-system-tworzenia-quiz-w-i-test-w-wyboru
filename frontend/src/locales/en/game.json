@@ -99,7 +99,8 @@
     "wrong_phase": "You can't do that right now.",
     "not_player": "You are not playing in this game.",
     "validation_error": "Invalid data.",
-    "not_connected": "Not connected to the game."
+    "not_connected": "Not connected to the game.",
+    "unknown": "That action didn't work."
   },
   "nav": "Join"
 }

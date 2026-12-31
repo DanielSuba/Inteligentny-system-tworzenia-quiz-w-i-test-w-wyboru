@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import type { AnswerEvent, GameView, HostEvent } from "@/api/games";
+import type { JeopardyCommand, JeopardyMove, JeopardyView } from "@/api/jeopardy";
 
-type Auth = { code: string; token?: string; host?: boolean };
+type Auth = { code: string; token?: string; host?: boolean; screen?: boolean };
+// widok zalezy od trybu gry: rozroznia go pole mode
+type View = GameView | JeopardyView;
 type Ack = { ok: boolean; error?: string };
 
 // przesuniecie zegara: kilka pomiarow, wybierany ten z najkrotszym czasem w obie strony
@@ -19,7 +22,7 @@ async function measureOffset(socket: Socket): Promise<number> {
 
 // polaczenie z gra: widok od serwera, przesuniecie zegara, wysylanie odpowiedzi i polecen hosta
 export function useGame(auth: Auth | null) {
-  const [view, setView] = useState<GameView | null>(null);
+  const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState("");
   const [connected, setConnected] = useState(false);
   const [kicked, setKicked] = useState(false);
@@ -28,12 +31,13 @@ export function useGame(auth: Auth | null) {
   const code = auth?.code;
   const token = auth?.token;
   const host = auth?.host;
+  const screen = auth?.screen;
 
   useEffect(() => {
     if (!code) return;
     const s = io({
       path: "/ws/socket.io",
-      auth: { code, token, host },
+      auth: { code, token, host, screen },
       transports: ["websocket"],
       withCredentials: true,
     });
@@ -47,20 +51,20 @@ export function useGame(auth: Auth | null) {
     });
     s.on("disconnect", () => setConnected(false));
     s.on("connect_error", (e) => setError(e.message));
-    s.on("state", (v: GameView) => setView(v));
+    s.on("state", (v: View) => setView(v));
     s.on("kicked", () => setKicked(true));
     return () => {
       s.disconnect();
       socket.current = null;
     };
-  }, [code, token, host]);
+  }, [code, token, host, screen]);
 
-  const answer = useCallback(async (a: AnswerEvent): Promise<Ack> => {
+  const answer = useCallback(async (a: AnswerEvent | JeopardyMove): Promise<Ack> => {
     if (!socket.current) return { ok: false, error: "not_connected" };
     return socket.current.emitWithAck("answer", a);
   }, []);
 
-  const command = useCallback(async (h: HostEvent): Promise<Ack> => {
+  const command = useCallback(async (h: HostEvent | JeopardyCommand): Promise<Ack> => {
     if (!socket.current) return { ok: false, error: "not_connected" };
     return socket.current.emitWithAck("host", h);
   }, []);

@@ -513,6 +513,195 @@
         "title": "BlindQuestion",
         "type": "object"
       },
+      "Board": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/BoardCategory"
+            },
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Categories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "title": "Board",
+        "type": "object"
+      },
+      "BoardCategory": {
+        "properties": {
+          "name": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "tiles": {
+            "items": {
+              "$ref": "#/components/schemas/BoardTile"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Tiles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "tiles"
+        ],
+        "title": "BoardCategory",
+        "type": "object"
+      },
+      "BoardDraft": {
+        "properties": {
+          "canSave": {
+            "title": "Cansave",
+            "type": "boolean"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/DraftCategory"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/BoardQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/BoardTopic"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories",
+          "topics",
+          "questions",
+          "saved",
+          "canSave"
+        ],
+        "title": "BoardDraft",
+        "type": "object"
+      },
+      "BoardQuestion": {
+        "properties": {
+          "difficulty": {
+            "title": "Difficulty",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "quizId": {
+            "title": "Quizid",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "single",
+              "multi",
+              "true_false",
+              "open",
+              "match"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "quizId",
+          "type",
+          "text",
+          "difficulty"
+        ],
+        "title": "BoardQuestion",
+        "type": "object"
+      },
+      "BoardTile": {
+        "properties": {
+          "questionId": {
+            "title": "Questionid",
+            "type": "string"
+          },
+          "value": {
+            "maximum": 10000.0,
+            "minimum": 10.0,
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "questionId",
+          "value"
+        ],
+        "title": "BoardTile",
+        "type": "object"
+      },
+      "BoardTopic": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/DraftCategory"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questionIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questionids",
+            "type": "array"
+          },
+          "quizId": {
+            "title": "Quizid",
+            "type": "string"
+          },
+          "quizTitle": {
+            "title": "Quiztitle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "quizId",
+          "quizTitle",
+          "name",
+          "questionIds",
+          "categories"
+        ],
+        "title": "BoardTopic",
+        "type": "object"
+      },
       "Body_uploadAvatar_api_me_avatar_post": {
         "properties": {
           "file": {
@@ -842,6 +1031,27 @@
         "title": "DocOut",
         "type": "object"
       },
+      "DraftCategory": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tiles": {
+            "items": {
+              "$ref": "#/components/schemas/BoardTile"
+            },
+            "title": "Tiles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "tiles"
+        ],
+        "title": "DraftCategory",
+        "type": "object"
+      },
       "EmailIn": {
         "properties": {
           "email": {
@@ -894,6 +1104,15 @@
           "host": {
             "$ref": "#/components/schemas/HostEvent"
           },
+          "jeopardyCommand": {
+            "$ref": "#/components/schemas/JeopardyCommand"
+          },
+          "jeopardyMove": {
+            "$ref": "#/components/schemas/JeopardyMove"
+          },
+          "jeopardyView": {
+            "$ref": "#/components/schemas/JeopardyView"
+          },
           "view": {
             "$ref": "#/components/schemas/GameView"
           }
@@ -901,7 +1120,10 @@
         "required": [
           "view",
           "answer",
-          "host"
+          "host",
+          "jeopardyView",
+          "jeopardyMove",
+          "jeopardyCommand"
         ],
         "title": "EventsSchema",
         "type": "object"
@@ -1368,15 +1590,15 @@
             "title": "Maxplayers",
             "type": "integer"
           },
-          "phase": {
+          "mode": {
             "enum": [
-              "lobby",
-              "question",
-              "grading",
-              "reveal",
-              "leaderboard",
-              "finished"
+              "kahoot",
+              "jeopardy"
             ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "phase": {
             "title": "Phase",
             "type": "string"
           },
@@ -1391,6 +1613,7 @@
         },
         "required": [
           "code",
+          "mode",
           "title",
           "phase",
           "players",
@@ -1541,6 +1764,7 @@
             ]
           },
           "mode": {
+            "const": "kahoot",
             "title": "Mode",
             "type": "string"
           },
@@ -1960,6 +2184,544 @@
           "options"
         ],
         "title": "ItemStat",
+        "type": "object"
+      },
+      "JeopardyCommand": {
+        "properties": {
+          "action": {
+            "enum": [
+              "start",
+              "pick",
+              "skipPlayer",
+              "setTurn",
+              "order",
+              "shuffleOrder",
+              "close",
+              "judge",
+              "award",
+              "confirm",
+              "reopen",
+              "cancel",
+              "returnTile",
+              "next",
+              "timerStart",
+              "timerStop",
+              "timerRestart",
+              "settings",
+              "adjust",
+              "kick",
+              "end"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "award": {
+            "anyOf": [
+              {
+                "enum": [
+                  "plus",
+                  "zero",
+                  "minus"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Award"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": -100000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "playerId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Playerid"
+          },
+          "playerIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 40,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Playerids"
+          },
+          "questionKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionkey"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JeopardySettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "JeopardyCommand",
+        "type": "object"
+      },
+      "JeopardyHost": {
+        "properties": {
+          "minus": {
+            "title": "Minus",
+            "type": "integer"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ViewResult"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ready",
+          "rows",
+          "minus"
+        ],
+        "title": "JeopardyHost",
+        "type": "object"
+      },
+      "JeopardyIn": {
+        "properties": {
+          "board": {
+            "$ref": "#/components/schemas/Board"
+          },
+          "quizId": {
+            "title": "Quizid",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/JeopardySettings"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          }
+        },
+        "required": [
+          "quizId",
+          "board"
+        ],
+        "title": "JeopardyIn",
+        "type": "object"
+      },
+      "JeopardyMe": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "move": {
+            "enum": [
+              "none",
+              "declared",
+              "answered",
+              "passed",
+              "skipped"
+            ],
+            "title": "Move",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "move",
+          "answer"
+        ],
+        "title": "JeopardyMe",
+        "type": "object"
+      },
+      "JeopardyMove": {
+        "properties": {
+          "action": {
+            "enum": [
+              "pick",
+              "answer",
+              "pass",
+              "optIn"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "matches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 16,
+            "title": "Matches",
+            "type": "object"
+          },
+          "odp": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Odp",
+            "type": "string"
+          },
+          "optionKeys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Optionkeys",
+            "type": "array"
+          },
+          "questionKey": {
+            "title": "Questionkey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionKey",
+          "action"
+        ],
+        "title": "JeopardyMove",
+        "type": "object"
+      },
+      "JeopardySettings": {
+        "properties": {
+          "answerMode": {
+            "default": "pass",
+            "enum": [
+              "pass",
+              "optIn"
+            ],
+            "title": "Answermode",
+            "type": "string"
+          },
+          "autoScore": {
+            "default": false,
+            "title": "Autoscore",
+            "type": "boolean"
+          },
+          "display": {
+            "default": "shared_screen",
+            "enum": [
+              "shared_screen",
+              "own_device"
+            ],
+            "title": "Display",
+            "type": "string"
+          },
+          "hostPlays": {
+            "default": false,
+            "title": "Hostplays",
+            "type": "boolean"
+          },
+          "maxPlayers": {
+            "default": 16,
+            "maximum": 16.0,
+            "minimum": 2.0,
+            "title": "Maxplayers",
+            "type": "integer"
+          },
+          "penaltyPct": {
+            "default": 100,
+            "enum": [
+              0,
+              50,
+              100
+            ],
+            "title": "Penaltypct",
+            "type": "integer"
+          },
+          "stealOrder": {
+            "default": "order",
+            "enum": [
+              "order",
+              "fastest"
+            ],
+            "title": "Stealorder",
+            "type": "string"
+          },
+          "timerOn": {
+            "default": true,
+            "title": "Timeron",
+            "type": "boolean"
+          },
+          "timerS": {
+            "default": 60,
+            "maximum": 600.0,
+            "minimum": 5.0,
+            "title": "Timers",
+            "type": "integer"
+          }
+        },
+        "title": "JeopardySettings",
+        "type": "object"
+      },
+      "JeopardyView": {
+        "properties": {
+          "answerMode": {
+            "enum": [
+              "pass",
+              "optIn"
+            ],
+            "title": "Answermode",
+            "type": "string"
+          },
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "boolean"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/ViewCategory"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JeopardyHost"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mainId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mainid"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JeopardyMe"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "const": "jeopardy",
+            "title": "Mode",
+            "type": "string"
+          },
+          "phase": {
+            "enum": [
+              "lobby",
+              "board",
+              "question",
+              "judging",
+              "reveal",
+              "finished"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/ViewSeat"
+            },
+            "title": "Players",
+            "type": "array"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ViewResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "reveal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ViewReveal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serverNow": {
+            "title": "Servernow",
+            "type": "integer"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/JeopardySettings"
+          },
+          "tilesLeft": {
+            "title": "Tilesleft",
+            "type": "integer"
+          },
+          "timerEndsAt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timerendsat"
+          },
+          "timerLeftMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timerleftms"
+          },
+          "timerS": {
+            "title": "Timers",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "turnId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnid"
+          },
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "mode",
+          "phase",
+          "serverNow",
+          "settings",
+          "categories",
+          "tilesLeft",
+          "players",
+          "turnId",
+          "mainId",
+          "question",
+          "category",
+          "value",
+          "answerMode",
+          "timerEndsAt",
+          "timerLeftMs",
+          "timerS",
+          "cancelled",
+          "reveal",
+          "results",
+          "me",
+          "host"
+        ],
+        "title": "JeopardyView",
         "type": "object"
       },
       "JobIn": {
@@ -5345,6 +6107,27 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "ViewCategory": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tiles": {
+            "items": {
+              "$ref": "#/components/schemas/ViewTile"
+            },
+            "title": "Tiles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "tiles"
+        ],
+        "title": "ViewCategory",
+        "type": "object"
+      },
       "ViewHost": {
         "properties": {
           "answerKey": {
@@ -5573,6 +6356,51 @@
         "title": "ViewQuestion",
         "type": "object"
       },
+      "ViewResult": {
+        "properties": {
+          "correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          },
+          "isMain": {
+            "title": "Ismain",
+            "type": "boolean"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "odp": {
+            "title": "Odp",
+            "type": "string"
+          },
+          "playerId": {
+            "title": "Playerid",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "playerId",
+          "nickname",
+          "isMain",
+          "odp",
+          "correct",
+          "points"
+        ],
+        "title": "ViewResult",
+        "type": "object"
+      },
       "ViewReveal": {
         "properties": {
           "accepted": {
@@ -5626,6 +6454,79 @@
           "correctMatches"
         ],
         "title": "ViewReveal",
+        "type": "object"
+      },
+      "ViewSeat": {
+        "properties": {
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "isHost": {
+            "title": "Ishost",
+            "type": "boolean"
+          },
+          "move": {
+            "enum": [
+              "none",
+              "declared",
+              "answered",
+              "passed",
+              "skipped"
+            ],
+            "title": "Move",
+            "type": "string"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "nickname",
+          "score",
+          "rank",
+          "connected",
+          "isHost",
+          "move"
+        ],
+        "title": "ViewSeat",
+        "type": "object"
+      },
+      "ViewTile": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "done"
+        ],
+        "title": "ViewTile",
         "type": "object"
       },
       "app__auth__schemas__StatusOut": {
@@ -7430,6 +8331,115 @@
         "summary": "Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/jeopardy/games": {
+      "post": {
+        "operationId": "createJeopardy_api_jeopardy_games_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JeopardyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Createjeopardy",
+        "tags": [
+          "games"
+        ]
+      }
+    },
+    "/api/jeopardy/{quizId}/board": {
+      "get": {
+        "operationId": "getBoard_api_jeopardy__quizId__board_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quizId",
+            "required": true,
+            "schema": {
+              "title": "Quizid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Token"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Fresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Getboard",
+        "tags": [
+          "games"
         ]
       }
     },

@@ -638,6 +638,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jeopardy/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Createjeopardy */
+        post: operations["createJeopardy_api_jeopardy_games_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jeopardy/{quizId}/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Getboard */
+        get: operations["getBoard_api_jeopardy__quizId__board_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/learn/quizzes/{quizId}/progress": {
         parameters: {
             query?: never;
@@ -1652,6 +1686,69 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** Board */
+        Board: {
+            /** Categories */
+            categories: components["schemas"]["BoardCategory"][];
+        };
+        /** BoardCategory */
+        BoardCategory: {
+            /** Name */
+            name: string;
+            /** Tiles */
+            tiles: components["schemas"]["BoardTile"][];
+        };
+        /** BoardDraft */
+        BoardDraft: {
+            /** Cansave */
+            canSave: boolean;
+            /** Categories */
+            categories: components["schemas"]["DraftCategory"][];
+            /** Questions */
+            questions: components["schemas"]["BoardQuestion"][];
+            /** Saved */
+            saved: boolean;
+            /** Topics */
+            topics: components["schemas"]["BoardTopic"][];
+        };
+        /** BoardQuestion */
+        BoardQuestion: {
+            /** Difficulty */
+            difficulty: number;
+            /** Id */
+            id: string;
+            /** Quizid */
+            quizId: string;
+            /** Text */
+            text: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "single" | "multi" | "true_false" | "open" | "match";
+        };
+        /** BoardTile */
+        BoardTile: {
+            /** Questionid */
+            questionId: string;
+            /** Value */
+            value: number;
+        };
+        /** BoardTopic */
+        BoardTopic: {
+            /** Categories */
+            categories: components["schemas"]["DraftCategory"][];
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Questionids */
+            questionIds: string[];
+            /** Quizid */
+            quizId: string;
+            /** Quiztitle */
+            quizTitle: string;
+        };
         /** Body_uploadAvatar_api_me_avatar_post */
         Body_uploadAvatar_api_me_avatar_post: {
             /** File */
@@ -1784,6 +1881,13 @@ export interface components {
             /** Tokencount */
             tokenCount: number;
         };
+        /** DraftCategory */
+        DraftCategory: {
+            /** Name */
+            name: string;
+            /** Tiles */
+            tiles: components["schemas"]["BoardTile"][];
+        };
         /** EmailIn */
         EmailIn: {
             /**
@@ -1805,6 +1909,9 @@ export interface components {
         EventsSchema: {
             answer: components["schemas"]["AnswerEvent"];
             host: components["schemas"]["HostEvent"];
+            jeopardyCommand: components["schemas"]["JeopardyCommand"];
+            jeopardyMove: components["schemas"]["JeopardyMove"];
+            jeopardyView: components["schemas"]["JeopardyView"];
             view: components["schemas"]["GameView"];
         };
         /** ExperimentDetail */
@@ -1992,10 +2099,12 @@ export interface components {
             /** Maxplayers */
             maxPlayers: number;
             /**
-             * Phase
+             * Mode
              * @enum {string}
              */
-            phase: "lobby" | "question" | "grading" | "reveal" | "leaderboard" | "finished";
+            mode: "kahoot" | "jeopardy";
+            /** Phase */
+            phase: string;
             /** Players */
             players: number;
             /** Title */
@@ -2085,8 +2194,11 @@ export interface components {
             /** Leaderboard */
             leaderboard: components["schemas"]["LeaderRow"][];
             me: components["schemas"]["ViewMe"] | null;
-            /** Mode */
-            mode: string;
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "kahoot";
             /** Paused */
             paused: boolean;
             /**
@@ -2203,6 +2315,182 @@ export interface components {
              * @enum {string}
              */
             type: "single" | "multi" | "true_false" | "open" | "match";
+        };
+        /** JeopardyCommand */
+        JeopardyCommand: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "start" | "pick" | "skipPlayer" | "setTurn" | "order" | "shuffleOrder" | "close" | "judge" | "award" | "confirm" | "reopen" | "cancel" | "returnTile" | "next" | "timerStart" | "timerStop" | "timerRestart" | "settings" | "adjust" | "kick" | "end";
+            /** Award */
+            award?: ("plus" | "zero" | "minus") | null;
+            /** Correct */
+            correct?: boolean | null;
+            /** Delta */
+            delta?: number | null;
+            /** Playerid */
+            playerId?: string | null;
+            /** Playerids */
+            playerIds?: string[] | null;
+            /** Questionkey */
+            questionKey?: string | null;
+            settings?: components["schemas"]["JeopardySettings"] | null;
+        };
+        /** JeopardyHost */
+        JeopardyHost: {
+            /** Minus */
+            minus: number;
+            /** Ready */
+            ready: boolean;
+            /** Rows */
+            rows: components["schemas"]["ViewResult"][];
+        };
+        /** JeopardyIn */
+        JeopardyIn: {
+            board: components["schemas"]["Board"];
+            /** Quizid */
+            quizId: string;
+            settings?: components["schemas"]["JeopardySettings"];
+            /** Token */
+            token?: string | null;
+        };
+        /** JeopardyMe */
+        JeopardyMe: {
+            answer: components["schemas"]["AnswerEvent"] | null;
+            /** Id */
+            id: string;
+            /**
+             * Move
+             * @enum {string}
+             */
+            move: "none" | "declared" | "answered" | "passed" | "skipped";
+        };
+        /** JeopardyMove */
+        JeopardyMove: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "pick" | "answer" | "pass" | "optIn";
+            /** Matches */
+            matches?: {
+                [key: string]: number;
+            };
+            /**
+             * Odp
+             * @default
+             */
+            odp: string;
+            /** Optionkeys */
+            optionKeys?: string[];
+            /** Questionkey */
+            questionKey: string;
+        };
+        /** JeopardySettings */
+        JeopardySettings: {
+            /**
+             * Answermode
+             * @default pass
+             * @enum {string}
+             */
+            answerMode: "pass" | "optIn";
+            /**
+             * Autoscore
+             * @default false
+             */
+            autoScore: boolean;
+            /**
+             * Display
+             * @default shared_screen
+             * @enum {string}
+             */
+            display: "shared_screen" | "own_device";
+            /**
+             * Hostplays
+             * @default false
+             */
+            hostPlays: boolean;
+            /**
+             * Maxplayers
+             * @default 16
+             */
+            maxPlayers: number;
+            /**
+             * Penaltypct
+             * @default 100
+             * @enum {integer}
+             */
+            penaltyPct: 0 | 50 | 100;
+            /**
+             * Stealorder
+             * @default order
+             * @enum {string}
+             */
+            stealOrder: "order" | "fastest";
+            /**
+             * Timeron
+             * @default true
+             */
+            timerOn: boolean;
+            /**
+             * Timers
+             * @default 60
+             */
+            timerS: number;
+        };
+        /** JeopardyView */
+        JeopardyView: {
+            /**
+             * Answermode
+             * @enum {string}
+             */
+            answerMode: "pass" | "optIn";
+            /** Cancelled */
+            cancelled: boolean;
+            /** Categories */
+            categories: components["schemas"]["ViewCategory"][];
+            /** Category */
+            category: string | null;
+            /** Code */
+            code: string;
+            host: components["schemas"]["JeopardyHost"] | null;
+            /** Mainid */
+            mainId: string | null;
+            me: components["schemas"]["JeopardyMe"] | null;
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "jeopardy";
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "lobby" | "board" | "question" | "judging" | "reveal" | "finished";
+            /** Players */
+            players: components["schemas"]["ViewSeat"][];
+            question: components["schemas"]["ViewQuestion"] | null;
+            /** Results */
+            results: components["schemas"]["ViewResult"][];
+            reveal: components["schemas"]["ViewReveal"] | null;
+            /** Servernow */
+            serverNow: number;
+            settings: components["schemas"]["JeopardySettings"];
+            /** Tilesleft */
+            tilesLeft: number;
+            /** Timerendsat */
+            timerEndsAt: number | null;
+            /** Timerleftms */
+            timerLeftMs: number | null;
+            /** Timers */
+            timerS: number;
+            /** Title */
+            title: string;
+            /** Turnid */
+            turnId: string | null;
+            /** Value */
+            value: number;
         };
         /** JobIn */
         JobIn: {
@@ -3428,6 +3716,13 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** ViewCategory */
+        ViewCategory: {
+            /** Name */
+            name: string;
+            /** Tiles */
+            tiles: components["schemas"]["ViewTile"][];
+        };
         /** ViewHost */
         ViewHost: {
             /** Answerkey */
@@ -3499,6 +3794,21 @@ export interface components {
              */
             type: "single" | "multi" | "true_false" | "open" | "match";
         };
+        /** ViewResult */
+        ViewResult: {
+            /** Correct */
+            correct: boolean | null;
+            /** Ismain */
+            isMain: boolean;
+            /** Nickname */
+            nickname: string;
+            /** Odp */
+            odp: string;
+            /** Playerid */
+            playerId: string;
+            /** Points */
+            points: number;
+        };
         /** ViewReveal */
         ViewReveal: {
             /** Accepted */
@@ -3519,6 +3829,35 @@ export interface components {
             };
             /** Explanation */
             explanation: string;
+        };
+        /** ViewSeat */
+        ViewSeat: {
+            /** Connected */
+            connected: boolean;
+            /** Id */
+            id: string;
+            /** Ishost */
+            isHost: boolean;
+            /**
+             * Move
+             * @enum {string}
+             */
+            move: "none" | "declared" | "answered" | "passed" | "skipped";
+            /** Nickname */
+            nickname: string;
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+        };
+        /** ViewTile */
+        ViewTile: {
+            /** Done */
+            done: boolean;
+            /** Key */
+            key: string;
+            /** Value */
+            value: number;
         };
         /** StatusOut */
         app__auth__schemas__StatusOut: {
@@ -4838,6 +5177,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    createJeopardy_api_jeopardy_games_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JeopardyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getBoard_api_jeopardy__quizId__board_get: {
+        parameters: {
+            query?: {
+                token?: string | null;
+                fresh?: boolean;
+            };
+            header?: never;
+            path: {
+                quizId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

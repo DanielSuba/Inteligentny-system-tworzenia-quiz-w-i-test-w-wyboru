@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next";
 import enAuth from "@/locales/en/auth.json";
 import enGenerate from "@/locales/en/generate.json";
 import enGame from "@/locales/en/game.json";
+import enJeopardy from "@/locales/en/jeopardy.json";
 import enLearn from "@/locales/en/learn.json";
 import enLinktest from "@/locales/en/linktest.json";
 import enPlay from "@/locales/en/play.json";
@@ -14,6 +15,7 @@ import enSecurity from "@/locales/en/security.json";
 import plAuth from "@/locales/pl/auth.json";
 import plGenerate from "@/locales/pl/generate.json";
 import plGame from "@/locales/pl/game.json";
+import plJeopardy from "@/locales/pl/jeopardy.json";
 import plLearn from "@/locales/pl/learn.json";
 import plLinktest from "@/locales/pl/linktest.json";
 import plPlay from "@/locales/pl/play.json";
@@ -35,6 +37,7 @@ export const resources = {
     generate: plGenerate,
     learn: plLearn,
     game: plGame,
+    jeopardy: plJeopardy,
     linktest: plLinktest,
     play: plPlay,
     research: plResearch,
@@ -48,6 +51,7 @@ export const resources = {
     generate: enGenerate,
     learn: enLearn,
     game: enGame,
+    jeopardy: enJeopardy,
     linktest: enLinktest,
     play: enPlay,
     research: enResearch,
@@ -69,6 +73,7 @@ i18n.use(initReactI18next).init({
     "play",
     "linktest",
     "game",
+    "jeopardy",
     "research",
   ],
   defaultNS: "common",

@@ -21,11 +21,10 @@ def test_rules_of_each_mode():
     assert learn.check(empty)[0].code == "min_questions" and not learn.check(one)
     assert kahoot.check(empty) and not kahoot.check(one)
 
-    board = QuizFacts(count=4, categories=Counter(historia=2, chemia=2))
-    assert not jeopardy.check(board)
-    small = QuizFacts(count=4, categories=Counter(historia=3, chemia=1))
-    issue = jeopardy.check(small)[0]
-    assert issue.code == "jeopardy_categories" and issue.need == 2 and issue.have == 1
+    # Jeopardy: plansze uklada host, wiec wystarcza 2 pytania (po jednym na kategorie)
+    assert not jeopardy.check(QuizFacts(count=2))
+    issue = jeopardy.check(one)[0]
+    assert issue.code == "min_questions" and issue.need == 2 and issue.have == 1
 
 
 # @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -41,7 +40,7 @@ async def test_quiz_shows_modes_in_detail_and_list(client, outbox):
         await addQ(client, quiz["id"], {**SINGLE, "category": cat})
     detail = (await client.get(f"/api/quizzes/{quiz['id']}")).json()
     assert modeOf(detail, "learn")["available"] and modeOf(detail, "jeopardy")["possible"]
-    assert modeOf(detail, "kahoot")["ready"] and modeOf(detail, "jeopardy")["ready"] is False
+    assert modeOf(detail, "kahoot")["ready"] and modeOf(detail, "jeopardy")["ready"]
     listed = (await client.get("/api/quizzes")).json()[0]
     assert listed["modes"] == detail["modes"]
 

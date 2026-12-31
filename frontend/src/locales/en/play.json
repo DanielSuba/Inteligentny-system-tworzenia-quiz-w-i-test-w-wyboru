@@ -17,7 +17,7 @@
     },
     "jeopardy": {
       "name": "Jeopardy",
-      "desc": "A board of categories and points."
+      "desc": "Players take turns picking questions from a board; the host awards the points."
     },
     "test": {
       "name": "Link test",
@@ -37,8 +37,7 @@
     "notForMode": "This quiz can't be used in this mode."
   },
   "issues": {
-    "min_questions": "needs at least {{need}} questions (has {{have}})",
-    "jeopardy_categories": "needs {{need}} categories with at least 2 questions (has {{have}})"
+    "min_questions": "needs at least {{need}} questions (has {{have}})"
   },
   "quizModes": {
     "title": "Game modes",

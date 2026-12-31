@@ -99,7 +99,8 @@
     "wrong_phase": "Tego nie można zrobić w tej chwili.",
     "not_player": "Nie grasz w tej grze.",
     "validation_error": "Niepoprawne dane.",
-    "not_connected": "Brak połączenia z grą."
+    "not_connected": "Brak połączenia z grą.",
+    "unknown": "Nie udało się wykonać tej czynności."
   },
   "nav": "Dołącz"
 }
