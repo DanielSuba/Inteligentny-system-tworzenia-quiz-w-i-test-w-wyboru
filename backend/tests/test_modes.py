@@ -21,7 +21,7 @@ def test_rules_of_each_mode():
     assert learn.check(empty)[0].code == "min_questions" and not learn.check(one)
     assert kahoot.check(empty) and not kahoot.check(one)
 
-    # Jeopardy: plansze uklada host, wiec wystarcza 2 pytania (po jednym na kategorie)
+    # Jeopardy: plansze uklada host, wiec wystarcza 2 pytania
     assert not jeopardy.check(QuizFacts(count=2))
     issue = jeopardy.check(one)[0]
     assert issue.code == "min_questions" and issue.need == 2 and issue.have == 1

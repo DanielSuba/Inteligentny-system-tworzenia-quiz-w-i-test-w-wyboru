@@ -45,8 +45,8 @@
   },
   "editor": {
     "title": "Board",
-    "hint": "2 to 6 categories with up to 10 questions each. The layout is saved in the quiz.",
-    "hintForeign": "2 to 6 categories with up to 10 questions each. This isn't your quiz, so the layout applies to this game only.",
+    "hint": "1 to 6 categories with up to 10 questions each. The layout is saved in the quiz.",
+    "hintForeign": "1 to 6 categories with up to 10 questions each. This isn't your quiz, so the layout applies to this game only.",
     "rebuild": "Rebuild",
     "rebuildConfirm": "Rebuild the board? The current layout will be lost.",
     "name": "Category {{n}}",
@@ -60,7 +60,7 @@
     "removeCategory": "Remove category {{name}}",
     "empty": "No questions in this category.",
     "unused": "Off the board: {{n}}",
-    "fewCategories": "The board needs at least 2 categories.",
+    "fewCategories": "The board needs at least one category.",
     "noName": "Name every category.",
     "emptyCategory": "Every category needs at least one question. Remove the empty one.",
     "badValue": "A value must be between 10 and 10000."

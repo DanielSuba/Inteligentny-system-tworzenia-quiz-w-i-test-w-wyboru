@@ -7,7 +7,7 @@ from app.quizzes.schemas import QType
 
 JeopardyPhase = Literal["lobby", "board", "question", "judging", "reveal", "finished"]
 
-MIN_CATS, MAX_CATS, MAX_TILES = 2, 6, 10
+MIN_CATS, MAX_CATS, MAX_TILES = 1, 6, 10
 
 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
 # $$$$$$$$$$$$$$ Ustawienia $$$$$$$$$$$$$$
@@ -68,7 +68,7 @@ class BoardQuestion(BaseModel):
     difficulty: int
 
 
-# propozycja planszy; luzniejsza niz Board (maly quiz moze nie miec dwoch kategorii)
+# propozycja planszy; luzniejsza niz Board (quiz moze nie miec jeszcze pytan)
 class DraftCategory(BaseModel):
     name: str
     tiles: list[BoardTile]

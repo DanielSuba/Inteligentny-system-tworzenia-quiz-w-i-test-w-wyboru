@@ -124,7 +124,9 @@
     "no_control_material": "There are no valid questions to turn into control questions.",
     "unknown_source": "Unknown source.",
     "not_enough_questions": "Not enough valid questions from this source (at least 5 are needed).",
-    "board_outdated": "The board changed: some questions were removed from the quiz. Reload the page."
+    "board_outdated": "The board changed: some questions were removed from the quiz. Reload the page.",
+    "import_too_large": "The file is too large (1 MB max).",
+    "external_job": "A question from a chat can't be regenerated in the app."
   },
   "health": {
     "title": "System status",

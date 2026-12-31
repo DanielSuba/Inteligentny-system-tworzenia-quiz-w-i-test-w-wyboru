@@ -416,6 +416,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/external/format": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fileformat */
+        get: operations["fileFormat_api_external_format_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/external/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importquestions */
+        post: operations["importQuestions_api_external_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/external/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makeprompt */
+        post: operations["makePrompt_api_external_prompt_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/games": {
         parameters: {
             query?: never;
@@ -1486,6 +1537,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptAllIn */
+        AcceptAllIn: {
+            /** Images */
+            images?: {
+                [key: string]: boolean;
+            };
+        };
         /** Agreement */
         Agreement: {
             /** Criterion */
@@ -2069,6 +2127,37 @@ export interface components {
              */
             status: "ready" | "running" | "paused" | "done";
         };
+        /** FileError */
+        FileError: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "json" | "noQuestions" | "version" | "missing" | "empty" | "tooLong" | "tooMany" | "badValue" | "badType";
+            /**
+             * Field
+             * @default
+             */
+            field: string;
+            /**
+             * Info
+             * @default
+             */
+            info: string;
+            /** Question */
+            question?: number | null;
+        };
+        /** FormatOut */
+        FormatOut: {
+            /** Example */
+            example: string;
+            /** Jsonschema */
+            jsonSchema: {
+                [key: string]: unknown;
+            };
+            /** Version */
+            version: number;
+        };
         /** GameCreated */
         GameCreated: {
             /** Code */
@@ -2279,6 +2368,39 @@ export interface components {
             playerId?: string | null;
             /** Seconds */
             seconds?: number | null;
+        };
+        /** ImportFailed */
+        ImportFailed: {
+            /**
+             * Detail
+             * @default import_invalid
+             * @constant
+             */
+            detail: "import_invalid";
+            /** Errors */
+            errors: components["schemas"]["FileError"][];
+        };
+        /** ImportIn */
+        ImportIn: {
+            /** Documentids */
+            documentIds?: string[];
+            /**
+             * Model
+             * @default
+             */
+            model: string;
+            /**
+             * Quizid
+             * Format: uuid
+             */
+            quizId: string;
+            /** Text */
+            text: string;
+            /**
+             * Topic
+             * @default
+             */
+            topic: string;
         };
         /** IssueOut */
         IssueOut: {
@@ -2989,6 +3111,68 @@ export interface components {
              * @enum {string}
              */
             type: "single" | "multi" | "true_false" | "open" | "match";
+        };
+        /** PromptIn */
+        PromptIn: {
+            /**
+             * Categories
+             * @default
+             */
+            categories: string;
+            /**
+             * Count
+             * @default 10
+             */
+            count: number;
+            /**
+             * Difficulty
+             * @default 0
+             */
+            difficulty: number;
+            /** Documentids */
+            documentIds?: string[];
+            /**
+             * Focus
+             * @default
+             */
+            focus: string;
+            /**
+             * Language
+             * @default pl
+             * @enum {string}
+             */
+            language: "pl" | "en";
+            /** Media */
+            media?: ("image" | "audio" | "video")[];
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "material" | "topic";
+            /**
+             * Topic
+             * @default
+             */
+            topic: string;
+            /** Types */
+            types?: ("single" | "multi" | "true_false" | "open" | "match")[];
+        };
+        /** PromptOut */
+        PromptOut: {
+            /** Prompt */
+            prompt: string;
+            /** Tokens */
+            tokens: number;
+            /**
+             * Totalchunks
+             * @default 0
+             */
+            totalChunks: number;
+            /**
+             * Usedchunks
+             * @default 0
+             */
+            usedChunks: number;
         };
         /** QuestionIn */
         QuestionIn: {
@@ -4755,6 +4939,92 @@ export interface operations {
             };
         };
     };
+    fileFormat_api_external_format_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormatOut"];
+                };
+            };
+        };
+    };
+    importQuestions_api_external_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportFailed"];
+                };
+            };
+        };
+    };
+    makePrompt_api_external_prompt_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     createGame_api_games_post: {
         parameters: {
             query?: never;
@@ -5137,7 +5407,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AcceptAllIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

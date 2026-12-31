@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import enAuth from "@/locales/en/auth.json";
+import enExternal from "@/locales/en/external.json";
 import enGenerate from "@/locales/en/generate.json";
 import enGame from "@/locales/en/game.json";
 import enJeopardy from "@/locales/en/jeopardy.json";
@@ -13,6 +14,7 @@ import enProfile from "@/locales/en/profile.json";
 import enQuiz from "@/locales/en/quiz.json";
 import enSecurity from "@/locales/en/security.json";
 import plAuth from "@/locales/pl/auth.json";
+import plExternal from "@/locales/pl/external.json";
 import plGenerate from "@/locales/pl/generate.json";
 import plGame from "@/locales/pl/game.json";
 import plJeopardy from "@/locales/pl/jeopardy.json";
@@ -35,6 +37,7 @@ export const resources = {
     quiz: plQuiz,
     security: plSecurity,
     generate: plGenerate,
+    external: plExternal,
     learn: plLearn,
     game: plGame,
     jeopardy: plJeopardy,
@@ -49,6 +52,7 @@ export const resources = {
     quiz: enQuiz,
     security: enSecurity,
     generate: enGenerate,
+    external: enExternal,
     learn: enLearn,
     game: enGame,
     jeopardy: enJeopardy,
@@ -69,6 +73,7 @@ i18n.use(initReactI18next).init({
     "quiz",
     "security",
     "generate",
+    "external",
     "learn",
     "play",
     "linktest",

@@ -47,8 +47,8 @@
   },
   "editor": {
     "title": "Plansza",
-    "hint": "Od 2 do 6 kategorii, w każdej do 10 pytań. Układ zapisze się w quizie.",
-    "hintForeign": "Od 2 do 6 kategorii, w każdej do 10 pytań. To nie Twój quiz, więc układ będzie tylko w tej grze.",
+    "hint": "Od 1 do 6 kategorii, w każdej do 10 pytań. Układ zapisze się w quizie.",
+    "hintForeign": "Od 1 do 6 kategorii, w każdej do 10 pytań. To nie Twój quiz, więc układ będzie tylko w tej grze.",
     "rebuild": "Ułóż od nowa",
     "rebuildConfirm": "Ułożyć planszę od nowa? Obecny układ zniknie.",
     "name": "Kategoria {{n}}",
@@ -62,7 +62,7 @@
     "removeCategory": "Usuń kategorię {{name}}",
     "empty": "Brak pytań w tej kategorii.",
     "unused": "Poza planszą: {{n}}",
-    "fewCategories": "Plansza musi mieć co najmniej 2 kategorie.",
+    "fewCategories": "Plansza musi mieć co najmniej jedną kategorię.",
     "noName": "Nadaj nazwę każdej kategorii.",
     "emptyCategory": "Każda kategoria musi mieć co najmniej jedno pytanie. Pustą usuń.",
     "badValue": "Wartość pola musi być od 10 do 10000."

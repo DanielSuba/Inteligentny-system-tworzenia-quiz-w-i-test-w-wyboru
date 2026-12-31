@@ -3,6 +3,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { GuestOnly, RequireAuth } from "@/components/layout/guards";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
+import { ExternalPage } from "@/pages/ExternalPage";
 import { GeneratePage } from "@/pages/GeneratePage";
 import { GenerationReviewPage } from "@/pages/GenerationReviewPage";
 import { HealthPage } from "@/pages/HealthPage";
@@ -105,6 +106,14 @@ const router = createBrowserRouter([
         element: (
           <RequireAuth>
             <GeneratePage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/quizzes/:id/external",
+        element: (
+          <RequireAuth>
+            <ExternalPage />
           </RequireAuth>
         ),
       },

@@ -84,6 +84,17 @@ http://localhost:8025 (wiadomości nie wychodzą do prawdziwych skrzynek).
 **Wyłączanie:** `Ctrl+C` w obu oknach, potem `docker compose stop`. Dane zostają. Nie używaj
 `docker compose down -v`, bo usuwa bazę.
 
+## Pytania z Claude, ChatGPT itp. (bez klucza API)
+
+1. W edytorze quizu kliknij „Pytania z czatu AI”, wpisz temat (albo wybierz materiał) i „Utwórz prompt”.
+2. Skopiuj prompt do czatu, a jego odpowiedź wklej na tej samej stronie albo wczytaj jako plik `.json`.
+3. Przejrzyj pytania i przyjmij je do quizu. Kategorie wpisane w prompcie będą tematami w Jeopardy.
+
+Czat może też dodać obrazy, muzykę i wideo: zaznacz je w „Media w pytaniach” i włącz w czacie wyszukiwanie
+w internecie. Aplikacja sprawdzi, czy linki działają, ale to, czy pasują do pytania, oceń w recenzji.
+
+Opis formatu, przykład i schemat pliku są na dole tej strony, w sekcji „Format pliku”.
+
 ## Gra na telefonach
 
 Telefony muszą być w tej samej sieci co komputer: to samo Wi-Fi albo hotspot laptopa. Internet nie jest potrzebny.
@@ -152,7 +163,7 @@ Telefony muszą być w tej samej sieci co komputer: to samo Wi-Fi albo hotspot l
 
 ```
 backend/            FastAPI (Python)
-  app/              kod: config, db, auth, quizzes, generation, ai, learn, modes, linktest, game, research, common
+  app/              kod: config, db, auth, quizzes, generation, ai, learn, modes, linktest, game, research, external, common
   migrations/       migracje Alembic
   tests/
 frontend/           React + TypeScript + Vite + Tailwind

@@ -16,6 +16,7 @@ from app.common.safety import installLogFilter, validationHandler
 from app.common.storage import URL_PREFIX, getStorage
 from app.config import getSettings
 from app.db.session import makeSession
+from app.external.router import router as externalRouter
 from app.game.jeopardy.router import router as jeopardyRouter
 from app.game.lifecycle import startGames, stopGames
 from app.game.router import router as gamesRouter
@@ -88,6 +89,7 @@ app.include_router(keysRouter, prefix="/api")
 app.include_router(aiRouter, prefix="/api")
 app.include_router(sourcesRouter, prefix="/api")
 app.include_router(generationRouter, prefix="/api")
+app.include_router(externalRouter, prefix="/api")
 app.include_router(learnRouter, prefix="/api")
 app.include_router(modesRouter, prefix="/api")
 app.include_router(testsRouter, prefix="/api")

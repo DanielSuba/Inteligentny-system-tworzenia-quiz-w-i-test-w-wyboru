@@ -1,6 +1,6 @@
 import type { BoardCategory, BoardTopic } from "@/api/jeopardy";
 
-export const MIN_CATS = 2;
+export const MIN_CATS = 1;
 export const MAX_CATS = 6;
 export const MAX_TILES = 10;
 const STEP = 100;

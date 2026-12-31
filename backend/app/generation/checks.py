@@ -103,6 +103,9 @@ def toQuestionIn(parsed: dict) -> tuple[QuestionIn | None, list[str]]:
         "text": (parsed.get("question") or "")[:500],
         "explanation": (parsed.get("explanation") or "")[:1000],
         "difficulty": parsed.get("difficulty") or 2,
+        "category": (parsed.get("category") or "").strip()[:50] or None,
+        # link sprawdzony przy wczytaniu pliku z czatu
+        "mediaId": ((parsed.get("media") or {}).get("item") or {}).get("id"),
         "options": [
             {"text": o.get("text", "")[:200], "isCorrect": bool(o.get("isCorrect"))}
             for o in parsed.get("options", [])

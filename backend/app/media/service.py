@@ -90,13 +90,20 @@ def spotifyId(url: str) -> str | None:
     return f"{m.group(1)}/{m.group(2)}" if m else None
 
 
-# zapisuje media z linku; YouTube, SoundCloud i Spotify rozpoznawane automatycznie
-async def addLink(db: AsyncSession, user: User, data: MediaLinkIn, store: Storage) -> MediaOut:
+# media z linku; YouTube, SoundCloud i Spotify rozpoznawane automatycznie
+def fromLink(user: User, data: MediaLinkIn) -> Media:
     if urlparse(data.url).scheme not in ("http", "https"):
         raise HTTPException(400, "invalid_url")
     vid, linkStart = youtubeId(data.url)
     m = Media(
-        ownerId=user.id, kind=data.kind, source="link", url=data.url, startS=data.startS, endS=data.endS
+        id=uuid.uuid4(),
+        ownerId=user.id,
+        kind=data.kind,
+        source="link",
+        url=data.url,
+        startS=data.startS,
+        endS=data.endS,
+        hideVideo=False,
     )
     if vid:
         # YouTube jako muzyka albo wideo; obrazem byc nie moze
@@ -111,6 +118,11 @@ async def addLink(db: AsyncSession, user: User, data: MediaLinkIn, store: Storag
             raise HTTPException(400, "invalid_url")
         m.source = "soundcloud" if isSoundcloud(data.url) else "spotify"
         m.embedId = spotifyId(data.url)
+    return m
+
+
+async def addLink(db: AsyncSession, user: User, data: MediaLinkIn, store: Storage) -> MediaOut:
+    m = fromLink(user, data)
     db.add(m)
     await db.commit()
     return toOut(m, store)

@@ -1,6 +1,23 @@
 {
   "components": {
     "schemas": {
+      "AcceptAllIn": {
+        "properties": {
+          "images": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "maxProperties": 500,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Images",
+            "type": "object"
+          }
+        },
+        "title": "AcceptAllIn",
+        "type": "object"
+      },
       "Agreement": {
         "properties": {
           "criterion": {
@@ -520,7 +537,7 @@
               "$ref": "#/components/schemas/BoardCategory"
             },
             "maxItems": 6,
-            "minItems": 2,
+            "minItems": 1,
             "title": "Categories",
             "type": "array"
           }
@@ -1517,6 +1534,75 @@
         "title": "ExperimentOut",
         "type": "object"
       },
+      "FileError": {
+        "properties": {
+          "code": {
+            "enum": [
+              "json",
+              "noQuestions",
+              "version",
+              "missing",
+              "empty",
+              "tooLong",
+              "tooMany",
+              "badValue",
+              "badType"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "default": "",
+            "title": "Field",
+            "type": "string"
+          },
+          "info": {
+            "default": "",
+            "title": "Info",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "FileError",
+        "type": "object"
+      },
+      "FormatOut": {
+        "properties": {
+          "example": {
+            "title": "Example",
+            "type": "string"
+          },
+          "jsonSchema": {
+            "additionalProperties": true,
+            "title": "Jsonschema",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "example",
+          "jsonSchema"
+        ],
+        "title": "FormatOut",
+        "type": "object"
+      },
       "GameCreated": {
         "properties": {
           "code": {
@@ -2064,6 +2150,68 @@
           "action"
         ],
         "title": "HostEvent",
+        "type": "object"
+      },
+      "ImportFailed": {
+        "properties": {
+          "detail": {
+            "const": "import_invalid",
+            "default": "import_invalid",
+            "title": "Detail",
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FileError"
+            },
+            "title": "Errors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "title": "ImportFailed",
+        "type": "object"
+      },
+      "ImportIn": {
+        "properties": {
+          "documentIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Documentids",
+            "type": "array"
+          },
+          "model": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Model",
+            "type": "string"
+          },
+          "quizId": {
+            "format": "uuid",
+            "title": "Quizid",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "topic": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quizId",
+          "text"
+        ],
+        "title": "ImportIn",
         "type": "object"
       },
       "IssueOut": {
@@ -4120,6 +4268,129 @@
           "buckets"
         ],
         "title": "PlayerQuestionOut",
+        "type": "object"
+      },
+      "PromptIn": {
+        "properties": {
+          "categories": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Categories",
+            "type": "string"
+          },
+          "count": {
+            "default": 10,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "difficulty": {
+            "default": 0,
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Difficulty",
+            "type": "integer"
+          },
+          "documentIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Documentids",
+            "type": "array"
+          },
+          "focus": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Focus",
+            "type": "string"
+          },
+          "language": {
+            "default": "pl",
+            "enum": [
+              "pl",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "media": {
+            "items": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Media",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "material",
+              "topic"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "topic": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Topic",
+            "type": "string"
+          },
+          "types": {
+            "items": {
+              "enum": [
+                "single",
+                "multi",
+                "true_false",
+                "open",
+                "match"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "PromptIn",
+        "type": "object"
+      },
+      "PromptOut": {
+        "properties": {
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "totalChunks": {
+            "default": 0,
+            "title": "Totalchunks",
+            "type": "integer"
+          },
+          "usedChunks": {
+            "default": 0,
+            "title": "Usedchunks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt",
+          "tokens"
+        ],
+        "title": "PromptOut",
         "type": "object"
       },
       "QuestionIn": {
@@ -7765,6 +8036,109 @@
         ]
       }
     },
+    "/api/external/format": {
+      "get": {
+        "operationId": "fileFormat_api_external_format_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Fileformat",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/external/import": {
+      "post": {
+        "operationId": "importQuestions_api_external_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportFailed"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Importquestions",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/external/prompt": {
+      "post": {
+        "operationId": "makePrompt_api_external_prompt_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Makeprompt",
+        "tags": [
+          "external"
+        ]
+      }
+    },
     "/api/games": {
       "post": {
         "operationId": "createGame_api_games_post",
@@ -8285,6 +8659,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AcceptAllIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

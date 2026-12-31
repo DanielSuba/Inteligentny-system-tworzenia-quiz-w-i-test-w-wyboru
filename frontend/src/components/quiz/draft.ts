@@ -198,8 +198,8 @@ export function fromGenerated(p: GenParsed): Draft {
     difficulty: p.difficulty ?? 2,
     timeLimitS: "",
     points: "",
-    category: "",
-    media: null,
+    category: p.category ?? "",
+    media: p.media?.item ?? null,
     options:
       p.type === "open"
         ? []

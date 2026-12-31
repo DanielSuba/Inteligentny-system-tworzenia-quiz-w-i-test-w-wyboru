@@ -52,6 +52,11 @@ class EstimateOut(BaseModel):
     costUsd: float | None
 
 
+# obrazy z linkow obejrzane w przegladarce: id pytania -> czy obraz sie wczytal
+class AcceptAllIn(BaseModel):
+    images: dict[uuid.UUID, bool] = Field(default_factory=dict, max_length=500)
+
+
 class GenQuestionOut(BaseModel):
     id: uuid.UUID
     idx: int

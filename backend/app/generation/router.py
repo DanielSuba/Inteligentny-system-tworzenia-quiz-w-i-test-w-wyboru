@@ -18,7 +18,7 @@ from app.generation.chunks import sizesOf
 from app.generation.create import newJob
 from app.generation.keys import keySourceOf
 from app.generation.models import GeneratedQuestion, GenerationJob
-from app.generation.schemas import EstimateOut, GenQuestionOut, JobIn, JobOut
+from app.generation.schemas import AcceptAllIn, EstimateOut, GenQuestionOut, JobIn, JobOut
 from app.generation.stale import expireStale
 from app.generation.tasks import generateTask
 from app.quizzes.convert import questionOut
@@ -157,9 +157,18 @@ async def rejectQuestion(
 
 
 # przyjmuje wszystkie poprawne pytania, ktore czekaja na recenzje (reszta zostaje do recznej decyzji)
+# czy link do mediow dziala: wedlug serwera, a gdy serwis go nie wpuscil, wedlug przegladarki
+def mediaOk(g: GeneratedQuestion, images: dict[uuid.UUID, bool]) -> bool:
+    m = g.parsed.get("media") or {}
+    return not m.get("error") and images.get(g.id, not m.get("unverified"))
+
+
 @router.post("/generation/jobs/{jobId}/accept-all")
 async def acceptAll(
-    jobId: uuid.UUID, user: User = Depends(getCurrentUser), db: AsyncSession = Depends(getDb)
+    jobId: uuid.UUID,
+    data: AcceptAllIn | None = None,
+    user: User = Depends(getCurrentUser),
+    db: AsyncSession = Depends(getDb),
 ) -> dict:
     job = await db.get(GenerationJob, jobId)
     if not job or job.userId != user.id:
@@ -172,8 +181,16 @@ async def acceptAll(
             )
         )
     ).all()
-    # hurtem tylko pytania bez zastrzezen: bez bledow, z cytatem w materiale (gdy byl material), bez duplikatu
-    ids = [g.id for g in pending if not g.validationErrors and g.grounded is not False and not g.duplicateOf]
+    # hurtem tylko pytania bez zastrzezen: bez bledow, z cytatem w materiale (gdy byl material),
+    # bez duplikatu, z dzialajacym linkiem do mediow (gdy byl)
+    ids = [
+        g.id
+        for g in pending
+        if not g.validationErrors
+        and g.grounded is not False
+        and not g.duplicateOf
+        and mediaOk(g, data.images if data else {})
+    ]
     for gid in ids:
         await review.accept(db, user, gid, None)
     return {"accepted": len(ids), "skipped": len(pending) - len(ids)}
@@ -191,6 +208,8 @@ async def regenerate(
     if g.status != "pending":
         raise HTTPException(409, "already_reviewed")
     review.checkReviewable(job)
+    if job.provider == "external":
+        raise HTTPException(409, "external_job")  # pytania z czatu: aplikacja nie zna modelu
     # na kluczu systemowym wywolania licza sie do limitu dziennego
     if job.keySource == "system":
         calls = est.callsFor(job.strategy, 1, job.params.get("rounds", 1))

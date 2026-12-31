@@ -82,7 +82,6 @@ def test_board_without_categories_and_limits():
     assert [c.name for c in cats] == ["Kategoria 1", "Kategoria 2"]
     assert [len(c.tiles) for c in cats] == [10, 2]
     assert [len(c.tiles) for c in propose(quizOf(*[(None, 1, None)] * 25))] == [10, 10, 5]
-    assert len(propose(quizOf((None, 1, None), (None, 1, None)))) == 2
     big = propose(quizOf(*[(f"K{i % 8}", 1, None) for i in range(96)]))
     assert len(big) == 6 and all([t.value for t in c.tiles] == list(range(100, 1001, 100)) for c in big)
     # jedna kategoria: reszta pytan tworzy kolejna
@@ -106,8 +105,9 @@ def test_full_categories_first():
         ("Quiz 2", 10),
         ("Quiz 3", 1),
     ]
-    # do 10 pytan: dwie kategorie, bo tyle wymaga plansza
-    assert [len(c.tiles) for c in propose(quizOf(*[(None, 1, None)] * 10))] == [5, 5]
+    # do 10 pytan: jedna kategoria, bez dzielenia na pol
+    assert [len(c.tiles) for c in propose(quizOf(*[(None, 1, None)] * 10))] == [10]
+    assert [len(c.tiles) for c in propose(quizOf(*[(None, 1, None)] * 11))] == [10, 1]
     # nazwane kategorie tez sie dziela, ale nie wypychaja innych z planszy
     many = propose(quizOf(*[("A", 1, None)] * 60, *[("B", 1, None)] * 3))
     assert [len(c.tiles) for c in many] == [10] * 5 + [3] and many[-1].name == "B"
@@ -132,7 +132,8 @@ def test_saved_board_drops_deleted_questions():
 
 def test_board_validation():
     tile = {"questionId": "x", "value": 100}
+    assert Board(categories=[{"name": "A", "tiles": [tile]}])  # jedna kategoria wystarczy
     with pytest.raises(ValidationError):
-        Board(categories=[{"name": "A", "tiles": [tile]}])  # jedna kategoria
+        Board(categories=[])
     with pytest.raises(ValidationError):
         Board(categories=[{"name": "A", "tiles": [tile]}, {"name": "B", "tiles": [tile]}])  # powtorka

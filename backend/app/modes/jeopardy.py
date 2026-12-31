@@ -1,6 +1,6 @@
 from app.modes.base import Issue, Mode, QuizFacts, needQuestions
 
-# plansza ma co najmniej 2 kategorie; uklada ja host przed gra (app/game/jeopardy/layout.py)
+# gra na jedno pytanie nie ma sensu; plansze uklada host przed gra (app/game/jeopardy/layout.py)
 MIN_QUESTIONS = 2
 
 

@@ -109,6 +109,9 @@ export function GeneratePage() {
           ← {quiz?.title ?? ""}
         </Link>
         <h1 className="pixel mr-auto uppercase">{t("title")}</h1>
+        <Link to={`/quizzes/${id}/external`} className="text-sm text-acc hover:underline">
+          {t("external:noKey")}
+        </Link>
       </div>
 
       <section className="flex flex-col gap-4 border-t border-line pt-5">

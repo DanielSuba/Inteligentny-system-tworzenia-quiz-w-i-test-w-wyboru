@@ -1,7 +1,6 @@
 from app.game.jeopardy.schemas import (
     MAX_CATS,
     MAX_TILES,
-    MIN_CATS,
     Board,
     BoardDraft,
     BoardQuestion,
@@ -28,15 +27,12 @@ def tiles(questions: list[Question]) -> list[BoardTile]:
 
 # dzieli pytania na pelne kategorie po 10, reszta w ostatniej (21 -> 10, 10, 1);
 # rozdaje po kolei od najlatwiejszych, zeby kazda kategoria miala rozna trudnosc
-def split(questions: list[Question], limit: int = MAX_CATS, atLeast: int = 1) -> list[list[Question]]:
+def split(questions: list[Question], limit: int = MAX_CATS) -> list[list[Question]]:
     ordered = sorted(questions, key=lambda q: (q.difficulty, q.position))
     room = limit * MAX_TILES
     if len(ordered) > room:
         ordered = [ordered[i * (len(ordered) - 1) // (room - 1)] for i in range(room)]
     size, n = MAX_TILES, -(-len(ordered) // MAX_TILES)
-    if n < atLeast:
-        n = min(atLeast, len(ordered))
-        size = -(-len(ordered) // n)
     sizes = [size] * (n - 1) + [len(ordered) - size * (n - 1)]
     out: list[list[Question]] = [[] for _ in sizes]
     i = 0
@@ -93,9 +89,9 @@ def propose(quiz: Quiz) -> list[DraftCategory]:
     parts = [(k, g, c) for g, (name, qs) in enumerate(groups) for k, c in enumerate(named(name, qs))]
     parts = sorted(parts, key=lambda p: p[:2])[:MAX_CATS]
     out = [c for _, _, c in sorted(parts, key=lambda p: (p[1], p[0]))]
-    if len(out) < MIN_CATS and loose:
+    if len(out) < 2 and loose:
         word = NAMES.get(quiz.language, NAMES["en"])
-        rest = split(loose, MAX_CATS - len(out), MIN_CATS - len(out))
+        rest = split(loose, MAX_CATS - len(out))
         first = len(out) + 1
         out += [DraftCategory(name=f"{word} {first + i}", tiles=tiles(p)) for i, p in enumerate(rest)]
     return out

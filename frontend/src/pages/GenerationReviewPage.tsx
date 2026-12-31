@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import {
@@ -55,6 +55,9 @@ export function GenerationReviewPage() {
     await load();
   }
 
+  // obrazy z linkow sprawdzone przez przegladarke (id pytania -> czy sie wczytal)
+  const images = useRef<Record<string, boolean>>({});
+
   // komunikat po "przyjmij wszystkie": ile przyjeto, ile zostalo do recznej decyzji
   const acceptedInfo = (r: { accepted: number; skipped: number }) =>
     t("review.acceptedAll", { n: r.accepted }) +
@@ -67,6 +70,7 @@ export function GenerationReviewPage() {
       <p className="pixel text-mut">{t("common:loading")}</p>
     );
 
+  const external = job.provider === "external"; // pytania z zewnetrznego czatu
   const total = Number(job.params.count) || 0;
   const visible = job.questions.filter((q) => q.status !== "replaced");
   const pending = visible.filter((q) => q.status === "pending");
@@ -82,13 +86,16 @@ export function GenerationReviewPage() {
       </div>
 
       <p className="text-sm text-mut">
-        {t("review.stats", {
-          model: job.model,
-          calls: job.calls,
-          tin: job.tokensIn,
-          tout: job.tokensOut,
-          s: (job.durationMs / 1000).toFixed(1),
-        })}
+        {external
+          ? t("external:reviewStats", { count: total }) +
+            (job.model === "external" ? "" : ` · ${job.model}`)
+          : t("review.stats", {
+              model: job.model,
+              calls: job.calls,
+              tin: job.tokensIn,
+              tout: job.tokensOut,
+              s: (job.durationMs / 1000).toFixed(1),
+            })}
         {job.costUsd != null && t("review.cost", { c: job.costUsd })}
         {job.tokensEstimated && t("review.estimated")}
       </p>
@@ -132,14 +139,18 @@ export function GenerationReviewPage() {
       {pending.length > 0 && !working && (
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
           <span className="text-sm text-mut">{t("review.pending", { n: pending.length })}</span>
-          <Button onClick={() => act(async () => setInfo(acceptedInfo(await acceptAll(job.id))))}>
+          <Button
+            onClick={() =>
+              act(async () => setInfo(acceptedInfo(await acceptAll(job.id, images.current))))
+            }
+          >
             {t("review.acceptAll")}
           </Button>
           <Button
             variant="secondary"
             onClick={() =>
               act(async () => {
-                const res = await acceptAll(job.id);
+                const res = await acceptAll(job.id, images.current);
                 // pominiete pytania zostaja do recznej decyzji: wtedy zostajemy w recenzji
                 if (res.skipped) setInfo(acceptedInfo(res));
                 else navigate(playUrl("learn", job.quizId ?? ""));
@@ -165,8 +176,11 @@ export function GenerationReviewPage() {
             key={g.id}
             g={g}
             onAccept={(edited?: QuestionIn) => act(() => acceptGenerated(g.id, edited))}
+            onImage={(ok) => {
+              images.current[g.id] = ok;
+            }}
             onReject={() => act(() => rejectGenerated(g.id))}
-            onRegenerate={() => act(() => regenerate(g.id))}
+            onRegenerate={external ? undefined : () => act(() => regenerate(g.id))}
           />
         ))}
       </ol>

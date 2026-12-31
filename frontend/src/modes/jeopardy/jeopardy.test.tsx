@@ -95,7 +95,8 @@ describe("ukladanie planszy", () => {
     expect(unused(off, [{ id: "1" }, { id: "3" }])).toEqual([{ id: "3" }]);
     expect(boardError(off)).toBe("emptyCategory");
     expect(boardError(cats)).toBeNull();
-    expect(boardError(cats.slice(1))).toBe("fewCategories");
+    expect(boardError(cats.slice(0, 1))).toBeNull();
+    expect(boardError([])).toBe("fewCategories");
     expect(boardError([{ ...cats[0], name: " " }, cats[1]])).toBe("noName");
   });
 

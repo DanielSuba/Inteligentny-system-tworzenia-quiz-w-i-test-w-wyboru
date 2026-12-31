@@ -170,6 +170,9 @@ export function QuizEditorPage() {
         >
           {t("generate:open")}
         </Link>
+        <Link to={`/quizzes/${quiz.id}/external`} className="text-sm text-acc hover:underline">
+          {t("external:open")}
+        </Link>
         <Link to={`/quizzes/${quiz.id}/preview`} className="text-sm text-acc hover:underline">
           {t("list.preview")}
         </Link>
@@ -180,7 +183,7 @@ export function QuizEditorPage() {
         />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="flex flex-col gap-6">
           <EditorSection id="questions" title={t("editor.questions")} defaultOpen>
             <QuestionList

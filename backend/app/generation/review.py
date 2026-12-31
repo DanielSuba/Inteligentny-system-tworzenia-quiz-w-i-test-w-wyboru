@@ -29,7 +29,7 @@ def checkReviewable(job: GenerationJob) -> None:
         raise HTTPException(409, "experiment_job")
 
 
-# przyjecie pytania (bez zmian albo po edycji): trafia do quizu jako pytanie z AI
+# przyjecie pytania (bez zmian albo po edycji): trafia do quizu jako pytanie z AI albo z czatu
 async def accept(db: AsyncSession, user: User, gid: uuid.UUID, edited: QuestionIn | None) -> Question:
     g, job = await getOwnGenerated(db, user, gid)
     checkReviewable(job)
@@ -41,6 +41,7 @@ async def accept(db: AsyncSession, user: User, gid: uuid.UUID, edited: QuestionI
         raise HTTPException(422, "generated_invalid")
     # wartosci zapamietane przed zapisem (addQuestion odswieza obiekty sesji)
     jobId, quizId, chunkId, parsed = job.id, job.quizId, g.chunkId, dict(g.parsed)
+    origin = "external" if job.provider == "external" else "ai"
     finalDict = final.model_dump(mode="json")
     changed = edited is not None and checks.asText(finalDict) != checks.asText(
         original.model_dump() if original else parsed
@@ -49,7 +50,7 @@ async def accept(db: AsyncSession, user: User, gid: uuid.UUID, edited: QuestionI
 
     q = await quizService.addQuestion(db, user, quizId, final)
     qid = q.id
-    q.origin, q.generationJobId, q.sourceChunkId = "ai", jobId, chunkId
+    q.origin, q.generationJobId, q.sourceChunkId = origin, jobId, chunkId
     q.generatedQuestionId = gid
     q.sourceQuote = parsed.get("sourceQuote") or None
     g = await db.get(GeneratedQuestion, gid)

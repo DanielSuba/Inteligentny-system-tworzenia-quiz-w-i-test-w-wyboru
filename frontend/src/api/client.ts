@@ -2,9 +2,11 @@
 export class ApiError extends Error {
   status: number;
   code: string;
+  data: unknown; // cala odpowiedz (np. lista bledow w pliku)
 
-  constructor(status: number, code: string) {
+  constructor(status: number, code: string, data: unknown = null) {
     super(code);
+    this.data = data;
     this.status = status;
     this.code = code;
   }
@@ -57,7 +59,7 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
       const badEmail = detail.some((d: { loc?: string[] }) => d.loc?.includes("email"));
       code = badEmail ? "invalid_email" : "validation_error";
     }
-    throw new ApiError(res.status, code);
+    throw new ApiError(res.status, code, data);
   }
   return data as T;
 }

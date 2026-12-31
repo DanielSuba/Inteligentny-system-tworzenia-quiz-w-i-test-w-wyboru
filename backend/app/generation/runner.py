@@ -19,13 +19,16 @@ from app.sources.models import SourceChunk
 
 
 # zapisuje jedno pytanie z wynikami sprawdzen (cytat, duplikat, reguly typu)
-async def store(db: AsyncSession, job: GenerationJob, idx: int, m: Made, chunk, known: list):
+# copyCheck: czy szukac pytan przepisanych z przykladow few-shot
+async def store(
+    db: AsyncSession, job: GenerationJob, idx: int, m: Made, chunk, known: list, copyCheck: bool = True
+):
     q = m.question
     _, errors = checks.toQuestionIn(q)
     grounded = score = None
     if chunk is not None:
         grounded, score = checks.grounding(q.get("sourceQuote", ""), chunk.text)
-    if checks.copiedExample(q, grounded):
+    if copyCheck and checks.copiedExample(q, grounded):
         errors = [*errors, checks.COPIED]
     vec = (await embed([q.get("question", "")]) or [None])[0]
     dup = checks.findDuplicate(q.get("question", ""), vec, known)

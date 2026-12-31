@@ -1,4 +1,5 @@
 import { api } from "@/api/client";
+import type { Media, MediaKind } from "@/api/media";
 import type { Question, QuestionIn, QType } from "@/api/quizzes";
 import type { S } from "@/api/types";
 
@@ -22,6 +23,16 @@ export type JobIn = {
   temperature: number;
 };
 
+// link do mediow od czatu, sprawdzony przy wczytaniu; item jest, gdy link dziala
+export type GenMedia = {
+  kind: MediaKind;
+  url: string;
+  title?: string;
+  error?: string | null;
+  unverified?: boolean; // serwis nie wpuscil serwera, link sprawdza przegladarka
+  item?: Media;
+};
+
 // pytanie w formacie zwracanym przez model
 export type GenParsed = {
   question: string;
@@ -34,6 +45,8 @@ export type GenParsed = {
   difficulty?: number;
   bloomLevel?: string;
   topic?: string;
+  category?: string; // tylko pytania z pliku
+  media?: GenMedia; // tylko pytania z pliku
 };
 
 // parsed: pytanie od modelu (backend zwraca je jako ogolny slownik)
@@ -67,7 +80,8 @@ export const rejectGenerated = (id: string) =>
   api<void>(`/generated/${id}/reject`, { method: "POST" });
 export const regenerate = (id: string) =>
   api<GenQuestion>(`/generated/${id}/regenerate`, { method: "POST" });
-export const acceptAll = (jobId: string) =>
+// images: ktore obrazy z linkow wczytaly sie w przegladarce
+export const acceptAll = (jobId: string, images: Record<string, boolean> = {}) =>
   api<{ accepted: number; skipped: number }>(`/generation/jobs/${jobId}/accept-all`, {
-    method: "POST",
+    json: { images },
   });

@@ -88,7 +88,7 @@
     "reading": "The model is reading the material…",
     "thinking": "The model is starting to write…",
     "estimated": " (estimated tokens)",
-    "skippedAll": " · left for manual review: {{n}} (no quote in the material, possible duplicates or errors)",
+    "skippedAll": " · left for manual review: {{n}} (no quote in the material, possible duplicates, broken links or errors)",
     "acceptAllHint": "Questions without a quote in the material and possible duplicates must be accepted manually.",
     "decoys": "No group"
   },

@@ -13,10 +13,12 @@ type Props = {
 export function Board({ view, onPick, big = false }: Props) {
   const { t } = useTranslation("jeopardy");
   // telewizor: cala plansza i lista graczy maja sie zmiescic bez przewijania
-  const rows = Math.max(1, ...view.categories.map((c) => c.tiles.length));
+  const longest = Math.max(1, ...view.categories.map((c) => c.tiles.length));
+  // telefon: przy wielu pytaniach po 5 pol w rzedzie; jedna kategoria tak samo na kazdym ekranie
+  const cols = longest > 6 ? 5 : longest;
+  const single = view.categories.length === 1;
+  const rows = single ? Math.ceil(longest / cols) : longest;
   const many = rows > 6; // nizsze pola i mniejsze odstepy
-  // telefon: przy wielu pytaniach po 5 pol w rzedzie
-  const cols = many ? 5 : rows;
   const other = 24 + 3 * Math.ceil(view.players.length / 4); // naglowki i gracze w rem
   const tile = `clamp(${many ? 1.75 : 2.25}rem, calc((100vh - ${other}rem) / ${rows}), 6rem)`;
   return (
@@ -36,7 +38,8 @@ export function Board({ view, onPick, big = false }: Props) {
           </h3>
           <div
             className={cn(
-              "grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-2 sm:grid-cols-1",
+              "grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-2",
+              !single && "sm:grid-cols-1",
               many ? "sm:gap-1.5" : "sm:gap-3",
             )}
           >
